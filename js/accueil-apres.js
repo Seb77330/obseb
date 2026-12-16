@@ -2,7 +2,9 @@
    - Traduire les sous-titres (anglais, espagnol, allemand) : modèles Opus-MT calculés sur ton ordinateur ;
    - Chapitres YouTube : le live découpé en parties, chacune nommée par ses mots les plus marquants ;
    - Résumé : les phrases clés du live, dans l'ordre, et le temps de parole de chacun.
-   Les chapitres et le résumé sont calculés ici, tout de suite, sans aucun téléchargement. */
+   Les chapitres et le résumé sont calculés ici. Si Chrome a son IA intégrée (API Summarizer, Chrome 138 ou plus
+   récent sur un ordinateur assez puissant), c'est elle qui nomme les chapitres et écrit le résumé, toujours sur
+   l'ordinateur, sans rien envoyer ; sinon, on se sert des mots et des phrases du live, tout de suite. */
 'use strict';
 (() => {
   const atelier = $('#atelier-st');
@@ -71,8 +73,32 @@
   const tc = ms => { const s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, x = String(s % 60).padStart(2, '0'); return h ? `${h}:${String(m).padStart(2, '0')}:${x}` : `${String(m).padStart(2, '0')}:${x}`; };
   const majuscule = t => t.charAt(0).toUpperCase() + t.slice(1);
 
+  /* ----- L'IA de Chrome (Summarizer), si elle est là ----- */
+  const CONTEXTE_IA = 'Transcription automatique d\'un live en français (cinéma, séries, pop culture), avec le nom de la personne qui parle. Elle peut contenir des fautes de transcription.';
+  async function resumeurChrome(type, longueur) {
+    if (!('Summarizer' in self)) return null;
+    const options = { type, length: longueur, format: 'plain-text', expectedInputLanguages: ['fr'], outputLanguage: 'fr', sharedContext: CONTEXTE_IA };
+    try {
+      if (await Summarizer.availability(options) === 'unavailable') return null;
+      return await Summarizer.create(Object.assign({}, options, {
+        monitor(m) { m.addEventListener('downloadprogress', e => { etat.textContent = `Préparation de l'IA de Chrome (une seule fois) : ${Math.round((e.loaded || 0) * 100)} %`; }); },
+      }));
+    } catch (e) { return null; }
+  }
+  /* le live en morceaux de texte que l'IA peut lire d'un coup */
+  function morceaux(segs, max = 6000) {
+    const sortie = []; let cour = null;
+    for (const s of segs) {
+      const ligne = `${s.nom ? s.nom + ' : ' : ''}${String(s.t).trim()}\n`.slice(0, max);
+      if (!cour || cour.texte.length + ligne.length > max) { cour = { a: s.a, texte: '' }; sortie.push(cour); }
+      cour.texte += ligne;
+    }
+    return sortie;
+  }
+  const nettoyerIA = t => String(t || '').replace(/^["«\s*-]+|["»\s]+$/g, '').replace(/\.$/, '').replace(/\s+/g, ' ').trim();
+
   /* ----- Chapitres ----- */
-  $('#ap-chapitres').onclick = () => {
+  $('#ap-chapitres').onclick = async () => {
     const segs = segsTries();
     if (!segs.length) return toast('Pas de sous-titres pour ce live');
     const duree = segs[segs.length - 1].b;
@@ -97,17 +123,36 @@
     const compte = parties.map(p => { const c = new Map(); for (const s of p) for (const m of mots(s.t)) c.set(m, (c.get(m) || 0) + 1); return c; });
     const partout = new Map(); for (const c of compte) for (const m of c.keys()) partout.set(m, (partout.get(m) || 0) + 1);
     const ecrit = ecritures(segs);
-    const lignes = debuts.map((d, k) => {
-      if (k === 0) return `00:00 Introduction`;
+    const titresMots = debuts.map((d, k) => {
+      if (k === 0) return 'Introduction';
       const top = [...compte[k]].map(([m, n]) => [m, n * Math.log(1 + parties.length / partout.get(m))]).sort((a, b) => b[1] - a[1]).slice(0, 3).map(x => ecrit(x[0]));
-      const titre = top.length ? majuscule(top.length > 1 ? top.slice(0, -1).join(', ') + ' et ' + top[top.length - 1] : top[0]) : 'Suite';
-      return `${tc(d)} ${titre}`;
+      return top.length ? majuscule(top.length > 1 ? top.slice(0, -1).join(', ') + ' et ' + top[top.length - 1] : top[0]) : 'Suite';
     });
-    montrer(lignes.join('\n') + '\n\n(Chapitres proposés à partir des mots du live : relis-les et renomme-les avant de les coller dans la description YouTube.)', base() + '-chapitres.txt');
+    // avec l'IA de Chrome : un vrai titre par partie (« Le casting de Dune 3 »), sinon les mots marquants
+    const bouton = $('#ap-chapitres'); bouton.disabled = true;
+    let titres = titresMots, parIA = 0;
+    try {
+      const ia = await resumeurChrome('headline', 'short');
+      if (ia) {
+        titres = titresMots.slice();
+        for (let k = 1; k < parties.length; k++) {
+          etat.textContent = `L'IA de Chrome nomme les chapitres : ${k} sur ${parties.length - 1}`;
+          try {
+            const t = nettoyerIA(await ia.summarize(morceaux(parties[k])[0].texte, { context: 'Écris un titre de chapitre YouTube très court, moins de 8 mots.' }));
+            if (t && t.length <= 80) { titres[k] = majuscule(t); parIA++; }
+          } catch (e) { /* on garde les mots marquants pour cette partie */ }
+        }
+        if (ia.destroy) ia.destroy();
+      }
+    } finally { bouton.disabled = false; etat.textContent = ''; }
+    const lignes = debuts.map((d, k) => `${tc(d)} ${titres[k]}`);
+    const note = parIA ? '(Titres proposés par l\'IA de Chrome, sur ton ordinateur : relis-les avant de les coller dans la description YouTube.)'
+      : '(Chapitres proposés à partir des mots du live : relis-les et renomme-les avant de les coller dans la description YouTube.)';
+    montrer(lignes.join('\n') + '\n\n' + note, base() + '-chapitres.txt');
   };
 
   /* ----- Résumé ----- */
-  $('#ap-resume').onclick = () => {
+  $('#ap-resume').onclick = async () => {
     const segs = segsTries();
     if (!segs.length) return toast('Pas de sous-titres pour ce live');
     const phrases = [];
@@ -132,16 +177,43 @@
     const duree = segs[segs.length - 1].b;
     const ecrit = ecritures(segs);
     const sujets = [...freq].sort((a, b) => b[1] - a[1]).slice(0, 6).map(x => ecrit(x[0]));
+    // avec l'IA de Chrome : « En bref » et les points clés, morceau par morceau
+    const ia = [];
+    const bouton = $('#ap-resume'); bouton.disabled = true;
+    try {
+      const points = await resumeurChrome('key-points', 'medium');
+      if (points) {
+        const bouts = morceaux(segs), tous = [];
+        for (let i = 0; i < bouts.length; i++) {
+          etat.textContent = `L'IA de Chrome lit le live : ${i + 1} sur ${bouts.length}`;
+          try { const r = String(await points.summarize(bouts[i].texte) || '').trim(); if (r) tous.push({ a: bouts[i].a, r }); } catch (e) { /* morceau sauté */ }
+        }
+        if (points.destroy) points.destroy();
+        if (tous.length) {
+          const bref = await resumeurChrome('tldr', 'medium');
+          let enBref = '';
+          if (bref) {
+            etat.textContent = 'L\'IA de Chrome écrit le résumé…';
+            try { enBref = String(await bref.summarize(tous.map(x => x.r).join('\n').slice(0, 6000)) || '').trim(); } catch (e) { /* sans « En bref » */ }
+            if (bref.destroy) bref.destroy();
+          }
+          if (enBref) ia.push('En bref : ' + enBref, '');
+          ia.push('Ce qui s\'est dit :', ...tous.map(x => `[${tc(x.a)}]\n${x.r}`), '');
+        }
+      }
+    } finally { bouton.disabled = false; etat.textContent = ''; }
     const lignes = [
       `${atSession && atSession.titre || 'Live'} · ${Math.max(1, Math.round(duree / 60000))} min`,
       '',
+      ...ia,
       'Qui a parlé : ' + [...temps].sort((a, b) => b[1] - a[1]).map(([n, t]) => `${n} ${Math.round(t * 100 / total)} %`).join(', '),
       sujets.length ? 'Mots qui reviennent : ' + sujets.join(', ') : '',
       '',
-      'Les phrases clés :',
+      ia.length ? 'Les phrases du live :' : 'Les phrases clés :',
       ...cles.map(p => `- [${tc(p.a)}] ${p.nom ? p.nom + ' : ' : ''}${p.t}`),
       '',
-      '(Résumé fait avec les phrases du live elles-mêmes, sans rien inventer : relis-le avant de le publier.)',
+      ia.length ? '(Résumé écrit par l\'IA de Chrome sur ton ordinateur, à partir des sous-titres : elle peut se tromper, relis-le avant de le publier.)'
+        : '(Résumé fait avec les phrases du live elles-mêmes, sans rien inventer : relis-le avant de le publier.)',
     ].filter((l, i, t) => l || t[i - 1]);
     montrer(lignes.join('\n'), base() + '-resume.txt');
   };
