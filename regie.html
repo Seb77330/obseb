@@ -843,9 +843,24 @@
         <label class="ligne-case" title="Décoche pour les garder seulement pour le replay."><input type="checkbox" id="st-ecran"> <span><b>Les afficher à l'écran</b></span></label>
         <div class="st-moteur"><label for="st-moteur">Transcription :</label><select id="st-moteur">
           <option value="navigateur">par le navigateur (Chrome, Edge)</option>
-          <option value="whisper">Whisper, sur chaque ordinateur (bêta)</option>
+          <option value="whisper">Whisper rapide, sur chaque ordinateur</option>
+          <option value="whisper-turbo">Whisper précis, grand modèle (bêta)</option>
         </select></div>
         <p class="aide" id="st-moteur-info"></p>
+        <div class="st-moteur" id="st-langue-ligne" title="Avec Whisper, la langue de chaque personne peut être reconnue toute seule (utile avec un invité qui parle anglais)."><label for="st-langue">On parle :</label><select id="st-langue">
+          <option value="fr">français</option>
+          <option value="auto">langue reconnue toute seule</option>
+        </select></div>
+        <div class="st-moteur" title="Traduit sur ton ordinateur par Chrome, sans rien envoyer. Le replay garde les sous-titres d'origine."><label for="st-trad">À l'écran :</label><select id="st-trad">
+          <option value="">dans la langue parlée</option>
+          <option value="en">traduits en anglais</option>
+          <option value="es">traduits en espagnol</option>
+          <option value="it">traduits en italien</option>
+          <option value="de">traduits en allemand</option>
+          <option value="pt">traduits en portugais</option>
+          <option value="nl">traduits en néerlandais</option>
+        </select></div>
+        <p class="aide" id="st-trad-info" hidden></p>
         <label class="ligne-case" title="On reconnaît qui parle d'un coup d'œil. Clique sur une pastille pour changer la couleur."><input type="checkbox" id="st-couleurs"> <span><b>Une couleur par personne</b></span></label>
         <div class="st-palette" id="st-palette"></div>
         <div class="wp-source" style="margin-top:8px" title="Après le direct, corrige et télécharge les sous-titres dans « Lives terminés », pendant 10 jours."><span class="voyant" id="st-voyant"></span><span id="st-etat"></span></div>
@@ -1201,7 +1216,7 @@
 <script src="js/typo.js?v=f3f2b542" data-auto="non"></script>
 <script src="js/reglages-media.js?v=efad26cf"></script>
 <script src="js/enregistrement-local.js?v=815cd7b4"></script>
-<script src="js/sous-titres.js?v=12f18d0d"></script>
+<script src="js/sous-titres.js?v=b5985c39"></script>
 <script src="js/regie.js?v=8275ea08"></script>
 <script src="js/fonds3d.js?v=3f9e3809"></script>
 <script src="js/habillages.js?v=c066d580"></script>
@@ -1233,12 +1248,12 @@
 <script src="js/regie-eclat.js?v=a5eb7527"></script>
 <script src="js/regie-watch.js?v=2f3c6da8"></script>
 <script src="js/regie-etat.js?v=ed91ae08"></script>
-<script src="js/regie-st.js?v=01e052da"></script>
+<script src="js/regie-st.js?v=af043191"></script>
 <script src="js/regie-ecran.js?v=50522a44"></script>
 <script src="js/regie-simple.js?v=3f363f58"></script>
 <script src="js/regie-securite.js?v=13ef7dd8"></script>
 <script src="js/aide-config.js?v=85ddffac"></script>
-<script src="js/aide-faq.js?v=2aa6c349"></script>
+<script src="js/aide-faq.js?v=f964c314"></script>
 <script src="js/aide.js?v=d5159d99" data-place="regie"></script>
 </body>
 </html>

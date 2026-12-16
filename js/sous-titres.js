@@ -1,7 +1,9 @@
 /* Sous-titres : chacun est transcrit sur son propre ordinateur, au choix de l'animateur :
    - « navigateur » : la reconnaissance vocale de Chrome et d'Edge (gratuite) ;
    - « whisper » : le modèle Whisper, calculé sur l'ordinateur (js/whisper-travail.js) : la voix ne part nulle part,
-     et ça marche aussi dans Firefox et Safari. Le modèle se télécharge une fois (≈ 80 Mo).
+     et ça marche aussi dans Firefox et Safari. Le modèle se télécharge une fois (≈ 80 Mo) ;
+   - « whisper-turbo » : le grand modèle Whisper (≈ 760 Mo, carte graphique), bien plus juste en français.
+     Sans carte graphique compatible, on repasse tout seul sur le petit modèle.
    Comme chaque personne est écoutée sur son ordinateur, on sait toujours qui parle, même quand plusieurs parlent à la fois.
    Ce fichier sert à la régie (ta voix) et à la page invité (la voix de chaque invité). */
 'use strict';
@@ -9,14 +11,19 @@
 /* surTexte({ t: texte, f: 1 si la phrase est terminée, n: numéro de la phrase })
    surEtat('ecoute' | 'arret' | 'refuse' | 'chargement' (avec le pourcentage) | 'erreur' (avec le message))
    piste() : (facultatif) la piste audio du micro choisi ; sans elle, le navigateur écoute le micro par défaut de l'ordinateur
-   moteur() : (facultatif) 'navigateur' (par défaut) ou 'whisper' */
-function creerEcoute(surTexte, surEtat, piste, moteur) {
+   moteur() : (facultatif) 'navigateur' (par défaut), 'whisper' ou 'whisper-turbo'
+   langue() : (facultatif) 'fr' (par défaut) ou 'auto' : avec Whisper, la langue parlée est reconnue toute seule */
+const MOTEURS_ST = ['navigateur', 'whisper', 'whisper-turbo'];
+const moteurST = m => MOTEURS_ST.includes(m) ? m : 'navigateur';
+const estWhisper = m => m === 'whisper' || m === 'whisper-turbo';
+function creerEcoute(surTexte, surEtat, piste, moteur, langue) {
   const nav = creerEcouteNavigateur(surTexte, surEtat, piste);
-  let wh = null, enCours = null;
-  const choisi = () => (moteur && moteur() === 'whisper' && whisperPossible() ? 'whisper' : 'navigateur');
-  const ecoute = m => m === 'whisper' ? (wh || (wh = creerEcouteWhisper(surTexte, surEtat, piste))) : nav;
+  const wh = {};
+  let enCours = null;
+  const choisi = () => { const m = moteurST(moteur && moteur()); return estWhisper(m) && !whisperPossible() ? 'navigateur' : m; };
+  const ecoute = m => estWhisper(m) ? (wh[m] || (wh[m] = creerEcouteWhisper(surTexte, surEtat, piste, m === 'whisper-turbo' ? 'turbo' : 'base', langue))) : nav;
   return {
-    get dispo() { return choisi() === 'whisper' ? true : nav.dispo; },
+    get dispo() { return estWhisper(choisi()) ? true : nav.dispo; },
     get moteur() { return choisi(); },
     actif: () => !!enCours,
     demarrer() { if (enCours) return; enCours = choisi(); ecoute(enCours).demarrer(); },
@@ -65,10 +72,10 @@ function creerEcouteNavigateur(surTexte, surEtat, piste) {
 
 /* ----- Whisper : on découpe la voix en phrases (pause de 0,7 s, ou 12 s au plus) et on les transcrit une par une ----- */
 const HALLUCINATIONS_WHISPER = /amara\.org|sous-titr(es|age)s? (réalisés?|faits?|par)|merci d'avoir regardé|abonnez-vous|n'oubliez pas de (vous|t')abonner|^[\s.…!?,-]*$|^[[(].*[\])]$/i;
-function creerEcouteWhisper(surTexte, surEtat, piste) {
+function creerEcouteWhisper(surTexte, surEtat, piste, modele, langue) {
   const SR = 16000;
   let voulu = false, travail = null, pret = false, ctx = null, src = null, proc = null, flux = null, fluxAMoi = false;
-  let n = 0, idMorceau = 0, occupe = false;
+  let n = 0, idMorceau = 0, occupe = false, utilise = '';
   const file = [], fichiers = new Map();
   // détection de la voix : un seuil qui suit le bruit de fond de la pièce
   let fond = 0.004, parle = false, silence = 0, total = 0, morceaux = [], avant = [];
@@ -82,7 +89,8 @@ function creerEcouteWhisper(surTexte, surEtat, piste) {
         let c = 0, t = 0; for (const [a, b] of fichiers.values()) { c += a; t += b; }
         if (surEtat && voulu) surEtat('chargement', t ? Math.round(c * 100 / t) : 0);
       } else if (data.type === 'pret') {
-        pret = true; if (surEtat && voulu) surEtat('ecoute');
+        pret = true; utilise = data.modele || modele;
+        if (surEtat && voulu) surEtat('ecoute', utilise);
       } else if (data.type === 'texte') {
         occupe = false;
         const t = String(data.texte || '').replace(/\s+/g, ' ').trim();
@@ -101,7 +109,7 @@ function creerEcouteWhisper(surTexte, surEtat, piste) {
     if (occupe || !file.length || !travail) return;
     occupe = true;
     const audio = file.shift();
-    travail.postMessage({ type: 'audio', id: ++idMorceau, audio }, [audio.buffer]);
+    travail.postMessage({ type: 'audio', id: ++idMorceau, audio, modele, langue: langue && langue() === 'auto' ? 'auto' : 'fr' }, [audio.buffer]);
   }
   function finirPhrase() {
     const long = morceaux.reduce((a, m) => a + m.length, 0);
@@ -163,8 +171,8 @@ function creerEcouteWhisper(surTexte, surEtat, piste) {
     async demarrer() {
       if (voulu) return;
       voulu = true;
-      travailleur().postMessage({ type: 'charger' });
-      if (surEtat) surEtat(pret ? 'ecoute' : 'chargement', 0);
+      travailleur().postMessage({ type: 'charger', modele });
+      if (surEtat) surEtat(pret ? 'ecoute' : 'chargement', pret ? utilise : 0);
       try { await ouvrirMicro(); }
       catch (e) { voulu = false; couperMicro(); if (surEtat) surEtat('refuse'); }
     },
