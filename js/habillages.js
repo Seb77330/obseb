@@ -16,7 +16,8 @@ const HABILLAGES = {
     { id: 'premiere', nom: 'Avant-première', desc: 'Projecteurs qui balaient, poussière dans la lumière' },
     { id: 'bandeannonce', nom: 'Bande-annonce', desc: 'En 3D : faisceaux dans la brume, reflet d\'objectif, titre en métal', d3: 'a' },
     { id: 'plateau', nom: 'Plateau TV', desc: 'En 3D : studio avec mur LED et sol qui brille, ouverture en lames', d3: 'b' },
-    { id: 'motion', nom: 'Motion', desc: 'En 3D : gouttes de métal liquide derrière une carte en verre', d3: 'c' }
+    { id: 'motion', nom: 'Motion', desc: 'En 3D : gouttes de métal liquide derrière une carte en verre', d3: 'c' },
+    { id: 'desert', nom: 'Désert', desc: 'En 3D : dunes au crépuscule, sable soufflé, titre qui sort de la brume', d3: 'd' }
   ],
   fin: [
     { id: 'classique', nom: 'Classique', desc: 'Merci, le titre et ton compte' },
@@ -29,12 +30,13 @@ const HABILLAGES = {
     { id: 'rideau', nom: 'Rideau', desc: 'Le rideau rouge se ferme, un projecteur sur le merci' },
     { id: 'bandeannonce', nom: 'Bande-annonce', desc: 'En 3D : faisceaux dans la brume, générique en métal', d3: 'a' },
     { id: 'plateau', nom: 'Plateau TV', desc: 'En 3D : studio avec mur LED, MERCI géant, ouverture en lames', d3: 'b' },
-    { id: 'motion', nom: 'Motion', desc: 'En 3D : gouttes de métal liquide, À très vite sur verre', d3: 'c' }
+    { id: 'motion', nom: 'Motion', desc: 'En 3D : gouttes de métal liquide, À très vite sur verre', d3: 'c' },
+    { id: 'desert', nom: 'Désert', desc: 'En 3D : le soleil se couche sur les dunes, générique lent', d3: 'd' }
   ]
 };
 /* Nombre de visuels par formule (le même pour l'intro et l'outro).
-   Les 3 derniers sont en 3D : réservés à la Pro (ouverts à tous pendant la bêta). */
-const HABILLAGES_FORMULE = { gratuit: 1, essentiel: 3, pro: 11, regie: 11, entreprise: 11, beta: 11 };
+   Les 4 derniers sont en 3D : réservés à la Pro (ouverts à tous pendant la bêta). */
+const HABILLAGES_FORMULE = { gratuit: 1, essentiel: 3, pro: 12, regie: 12, entreprise: 12, beta: 12 };
 const NOMS_FORMULES_HB = { 1: 'Gratuit', 3: 'Essentiel', 8: 'Pro' };
 function nbHabillages() {
   const f = typeof formuleActuelle === 'function' ? formuleActuelle() : 'beta';
@@ -42,7 +44,7 @@ function nbHabillages() {
 }
 /* La formule qu'il faut pour le visuel numéro i (à partir de 0) */
 function formulePourHabillage(i) { return i < 1 ? 'Gratuit' : i < 3 ? 'Essentiel' : 'Pro'; }
-/* Visuel en 3D (calculé par la carte graphique) ? Renvoie la lettre du fond (a, b, c) ou '' */
+/* Visuel en 3D (calculé par la carte graphique) ? Renvoie la lettre du fond (a, b, c, d) ou '' */
 function habillage3D(scene, id) { const h = HABILLAGES[scene].find(x => x.id === id); return (h && h.d3) || ''; }
 function habillageAutorise(scene, id) {
   const i = HABILLAGES[scene].findIndex(h => h.id === id);
@@ -82,7 +84,8 @@ function decorHabillage(scene, id, ctx) {
       premiere: `<div class="hb-faisceaux"><b></b><b></b><b></b></div><div class="hb-poussiere">${poussiere(46)}</div><div class="hb-sol-lum"></div>`,
       bandeannonce: `<canvas class="hb-3d"></canvas><div class="hb-cache h"></div><div class="hb-cache b"></div>`,
       plateau: `<canvas class="hb-3d"></canvas><div class="hb-lames"><b></b><b></b><b></b></div>`,
-      motion: `<canvas class="hb-3d"></canvas><div class="hb-verre"></div>`
+      motion: `<canvas class="hb-3d"></canvas><div class="hb-verre"></div>`,
+      desert: `<canvas class="hb-3d"></canvas><div class="hb-cache h"></div><div class="hb-cache b"></div><div class="hb-chaleur"></div>`
     },
     fin: {
       classique: '',
@@ -95,7 +98,8 @@ function decorHabillage(scene, id, ctx) {
       rideau: `<div class="hb-rideau g"></div><div class="hb-rideau d"></div><div class="hb-lambrequin"></div><div class="hb-spot"></div>`,
       bandeannonce: `<canvas class="hb-3d"></canvas><div class="hb-cache h"></div><div class="hb-cache b"></div>`,
       plateau: `<canvas class="hb-3d"></canvas><div class="hb-lames"><b></b><b></b><b></b></div>`,
-      motion: `<canvas class="hb-3d"></canvas><div class="hb-verre"></div>`
+      motion: `<canvas class="hb-3d"></canvas><div class="hb-verre"></div>`,
+      desert: `<canvas class="hb-3d"></canvas><div class="hb-cache h"></div><div class="hb-cache b"></div><div class="hb-chaleur"></div>`
     }
   };
   return D[scene][id] || '';
@@ -116,6 +120,13 @@ function piecesHabillage(scene, id, ctx) {
     return `<div class="hb-bandeau" aria-hidden="true"><b>${T('introBandeau').toUpperCase()}</b><div class="hb-fil"><div>${fil}${fil}${fil}${fil}</div></div></div>`;
   }
   if (scene === 'fin' && id === 'plateau') return `<div class="hb-bandeau" aria-hidden="true"><b>${T('finBandeau').toUpperCase()}</b><div class="hb-fil"><div>${rep(8, () => `<span>${e(ctx.handle || '')}</span>`)}</div></div></div>`;
+  if (id === 'desert') {
+    // les autres personnes à l'antenne, en une ligne large et fine (l'animateur est déjà nommé au-dessus)
+    const autres = (ctx.invites || []).filter(n => n && n !== ctx.hote).slice(0, 10);
+    if (!autres.length) return '';
+    const debut = scene === 'fin' ? `${T('finPresente')} ${e(ctx.hote || '')} · ${T('finAvec')}` : T('finAvec');
+    return `<div class="hb-avec" aria-hidden="true"><em>${debut}</em>${autres.map(n => `<span>${e(n)}</span>`).join('<i></i>')}</div>`;
+  }
   if (scene === 'fin' && id === 'generique') {
     const autres = (ctx.invites || []).filter(n => n && n !== ctx.hote);
     const bloc = `<div class="hb-g-bloc">
@@ -173,6 +184,7 @@ const VIGNETTES_HB = {
   bandeannonce: '<rect class="n" x="0" y="0" width="64" height="5"/><rect class="n" x="0" y="31" width="64" height="5"/><path class="a b" d="M10 5L18 31h6zM54 5L46 31h-6z"/><path class="l" d="M4 17h56"/><rect class="t" x="20" y="14" width="24" height="5" rx="1"/>',
   plateau: '<path class="f" d="M0 24L64 24L64 36L0 36z"/><path class="l" d="M0 30h64M12 24L4 36M32 24v12M52 24l8 12"/><rect class="v" x="6" y="6" width="34" height="14" rx="1"/><circle class="a s" cx="51" cy="13" r="7"/><rect class="t" x="9" y="9" width="22" height="4" rx="1"/>',
   motion: '<circle class="a b" cx="14" cy="10" r="9"/><circle class="t b" cx="52" cy="27" r="8"/><circle class="a" cx="46" cy="9" r="5"/><rect class="v" x="14" y="11" width="36" height="16" rx="5"/><rect class="t" x="19" y="16" width="20" height="4" rx="1"/>',
+  desert: '<rect class="n" x="0" y="0" width="64" height="4"/><rect class="n" x="0" y="32" width="64" height="4"/><circle class="a b" cx="44" cy="16" r="5"/><path class="a" d="M0 26c10-6 18-7 28-2s20 2 36-4V32H0z"/><path class="f" d="M0 30c14-5 24-2 36 0s18-3 28-2V32H0z"/><rect class="t" x="14" y="11" width="22" height="2" rx="1"/>',
   rideau: '<path class="r" d="M0 0h28c-3 12 -1 24 -6 36H0z"/><path class="r" d="M64 0H36c3 12 1 24 6 36h22z"/><rect class="r" x="0" y="0" width="64" height="5"/><ellipse class="a b" cx="32" cy="30" rx="12" ry="3"/><rect class="t" x="25" y="16" width="14" height="4" rx="1"/>'
 };
 function vignetteHabillage(id) {

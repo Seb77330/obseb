@@ -124,6 +124,91 @@ void main(){
   c=finition(c*F,p);
   gl_FragColor=vec4(c,1.);
 }`,
+/* D : désert au crépuscule (façon Arrakis) : dunes en couches, crêtes nettes, sable soufflé, brume chaude,
+   soleil voilé, deux lunes, et de temps en temps le sable qui ondule au loin, comme si quelque chose passait dessous. */
+d: `
+float n1(float x){ float i=floor(x), f=fract(x); f=f*f*(3.-2.*f); return mix(h21(vec2(i,3.7)),h21(vec2(i+1.,3.7)),f); }
+float crete(float x){
+  float v=0., a=.62, fr=1.;
+  for(int i=0;i<3;i++){ float n=n1(x*fr+float(i)*13.1)*2.-1.; float r=1.-sqrt(n*n+.012); v+=a*r*r; fr*=2.15; a*=.33; }
+  return v;
+}
+float vague(float x){
+  float ph=fract(T/26.); float wx=mix(-1.7,1.7,ph);
+  float on=smoothstep(0.,.1,ph)*smoothstep(1.,.88,ph);
+  return on*exp(-pow((x-wx)/.12,2.))*(.026+.005*sin(T*2.3+x*30.));
+}
+void main(){
+  vec2 p=(gl_FragCoord.xy-.5*R)/R.y;
+  vec3 sable=mix(vec3(1.15,.55,.22),A*1.2,.4);
+  vec3 brume=mix(vec3(1.5,.92,.55),sable,.25);
+  vec3 ombre=mix(vec3(.11,.045,.025),A*.12,.3);
+  float hz=-.07;
+  vec2 sol=vec2(min(.36,.3*R.x/R.y),hz+.17);
+  float dy=p.y-hz;
+  vec3 c=mix(brume*1.08,mix(vec3(.55,.2,.09),A*.5,.3),smoothstep(0.,.42,dy));
+  c=mix(c,vec3(.13,.045,.03),smoothstep(.3,.8,dy));
+  float ds=length(p-sol);
+  c+=vec3(1.5,1.1,.75)*(smoothstep(.06,.052,ds)*.8+exp(-ds*9.)*.6+exp(-ds*2.6)*.3)*E;
+  c+=vec3(1.3,.82,.5)*exp(-abs(dy)*11.)*.45;
+  float vo=fbm(vec2(p.x*1.2-T*.025,p.y*6.)*1.7);
+  c=mix(c,brume,smoothstep(.4,.9,vo)*.4*smoothstep(.45,0.,dy));
+  vec2 l1=vec2(-.62,.36), l2=vec2(-.5,.41);
+  c+=vec3(1.,.88,.75)*(smoothstep(.024,.02,length(p-l1))*.18+smoothstep(.012,.009,length(p-l2))*.15+exp(-length(p-l1)*30.)*.06)*E;
+  float cam=T*.011;
+  float px=1.6/R.y;
+  float xr=p.x*1.3+cam*.4+40.;
+  float roc=hz+.008+.075*pow(n1(xr),3.)*smoothstep(.2,.6,n1(xr*.31))+.008*n1(xr*14.)+.004*n1(xr*37.);
+  c=mix(c,mix(brume*.62,c,.35),smoothstep(px,-px,p.y-roc));
+  for(int i=0;i<4;i++){
+    float k=float(i);
+    float prof=1.-k/3.;
+    float base=hz-.02-k*.05-k*k*.012;
+    float amp=.03+k*.03+k*k*.012;
+    float fq=2.8-k*.6;
+    float x=p.x*fq+cam*(1.+k*2.4)+k*7.3;
+    float h=base+amp*crete(x);
+    if(i==1) h+=vague(p.x);
+    float cov=smoothstep(px,-px,p.y-h);
+    if(cov>0.){
+      float d=clamp((h-p.y)/(amp*1.3+.04),0.,1.);
+      float xs=x-d*.12;
+      float e=.02;
+      float pente=(n1(xs+e)-n1(xs-e))/(2.*e)+.35*(n1(xs*2.15+13.1+e)-n1(xs*2.15+13.1-e))/(2.*e);
+      float face=smoothstep(-.5,.6,pente);
+      vec3 lum=mix(sable*.42,brume*.85,prof*.65);
+      vec3 noir=mix(ombre,sable*.32,prof*.7);
+      vec3 col=mix(noir,lum,face*(.45+.55*prof))*(1.-.5*d*(1.-prof));
+      float rides=sin(p.x*fq*70.+p.y*140.+n1(x*7.)*9.);
+      col*=1.+rides*.06*(1.-prof)*(.3+face);
+      float bord=exp(-max(h-p.y,0.)*(320.-k*60.));
+      col+=vec3(1.6,1.05,.62)*bord*(.5+.4*(1.-prof))*E;
+      col=mix(col,brume*.95,clamp(prof*.8,0.,1.)*(1.-d*.3));
+      c=mix(c,col,cov);
+    }
+    float au=p.y-h;
+    if(au>0.&&au<.25){
+      float pan=fbm(vec2(x*2.6-T*(.45+k*.3),au*(30.-k*6.)-T*.25+k*3.))*exp(-au*(24.-k*4.));
+      c=mix(c,brume*1.05,clamp(pan*pan*1.8*E*(.35+.35*(1.-prof)),0.,.55));
+    }
+  }
+  float ph=fract(T/26.); float wx=mix(-1.7,1.7,ph);
+  float on=smoothstep(0.,.1,ph)*smoothstep(1.,.88,ph);
+  float nuage=fbm(vec2((p.x-wx)*7.-T*.5,p.y*10.))*exp(-pow((p.x-wx+.1)/.2,2.))*exp(-abs(p.y-hz+.07)*12.)*on;
+  c=mix(c,brume,clamp(nuage*1.4*E,0.,.5));
+  float voile=fbm(vec2(p.x*1.1-T*.08,p.y*7.+T*.02)*2.)*fbm(vec2(p.x*2.7-T*.15,p.y*3.)+4.);
+  c=mix(c,brume,clamp(voile*.5*E*smoothstep(.5,-.3,p.y),0.,.3));
+  for(int l=0;l<2;l++){
+    float k=float(l), sc=24.+k*22.;
+    vec2 q=p*sc+vec2(-T*(1.3+k*.9),T*.06+sin(T*.3+k)*.2);
+    vec2 id=floor(q), gv=fract(q)-.5;
+    float hh=h21(id+k*31.);
+    float g=smoothstep(.07,.0,length(gv-(vec2(h21(id+1.3),h21(id+5.9))-.5)*.7))*step(.87,hh);
+    c+=brume*g*.22*E;
+  }
+  c=finition(c*F,p);
+  gl_FragColor=vec4(c,1.);
+}`,
 /* C : métal liquide (gouttes qui fusionnent), reflets irisés */
 c: `
 float smin(float a,float b,float k){ float h=clamp(.5+.5*(b-a)/k,0.,1.); return mix(b,a,h)-k*h*(1.-h); }

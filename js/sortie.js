@@ -956,7 +956,7 @@ let fond3dDirect = null;
 if (theme.fond3d && typeof lancerFond3D === 'function') {
   fond3dDirect = document.createElement('canvas'); fond3dDirect.className = 'fond-3d';
   $('#stage').insertBefore(fond3dDirect, $('#stage').firstChild);
-  if (!lancerFond3D(fond3dDirect, theme.fond3d, .5)) { fond3dDirect.remove(); fond3dDirect = null; }
+  if (!lancerFond3D(fond3dDirect, theme.fond3d, theme.fond3dForce || .5)) { fond3dDirect.remove(); fond3dDirect = null; }
 }
 function gererHabillages(st, scene) {
   if (fond3dDirect) fond3dDirect.classList.toggle('cachee', scene === 'intro' || scene === 'fin');

@@ -488,3 +488,47 @@ body.vertical .plein[data-style="motion"] .grand-titre { max-width: 840px; }
 .plein.hb-entree[data-style="motion"] > :is(.info, .compte, .hote, .handle) { animation: hb3-saute 1s 1.1s cubic-bezier(.2,1.6,.4,1) both !important; }
 @keyframes hb3-saute { from { transform: translateY(70px) scale(.6) rotate(-4deg); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .plein .hb-lames { display: none; } }
+
+/* =====================================================================
+   DÉSERT (intro et outro, fond 3D « d ») : dunes au crépuscule, bandes de cinéma,
+   titre large et fin qui sort de la brume, lent comme un plan de désert.
+   ===================================================================== */
+.plein[data-style="desert"] .hb-fond { background: linear-gradient(180deg, #2a1208 0%, #8a4a22 38%, #e9b678 52%, #7a3f1c 62%, #1d0d06 100%); }
+.plein[data-style="desert"] canvas.hb-3d { animation: hbd-avance 90s linear infinite alternate; transform-origin: 62% 60%; }
+@keyframes hbd-avance { to { transform: scale(1.12); } }
+/* voile sombre en haut et en bas : le texte reste lisible sur le ciel clair */
+.hb-chaleur { position: absolute; inset: 0; z-index: 2; pointer-events: none;
+  background: radial-gradient(70% 38% at 50% 44%, rgba(20,8,3,.32), transparent 75%), linear-gradient(180deg, rgba(12,5,2,.5), transparent 28%, transparent 70%, rgba(12,5,2,.55)); }
+.plein[data-style="desert"] .hb-cache { background: #050302; }
+.plein[data-style="desert"] { gap: 0; }
+.plein[data-style="desert"] .sur-titre { font-family: var(--font-body); font-weight: 500; font-size: 17px; letter-spacing: .9em; padding-left: .9em; color: rgba(255,240,220,.82); text-shadow: 0 1px 12px rgba(0,0,0,.6); text-transform: uppercase; }
+.plein[data-style="desert"] .grand-titre { font-weight: 400; color: #fbf1e2; letter-spacing: .32em; padding-left: .32em; line-height: 1.12; text-transform: uppercase;
+  text-shadow: 0 0 40px rgba(255,190,120,.35), 0 4px 30px rgba(0,0,0,.55); margin: 34px 0 0; }
+.plein[data-style="desert"] .ligne { width: 2px; height: 70px; border-radius: 0; margin: 34px auto 26px; background: linear-gradient(180deg, transparent, var(--accent), transparent); box-shadow: 0 0 14px var(--accent); }
+.plein[data-style="desert"] .info { font-family: var(--font-body); font-size: 15px; font-weight: 500; letter-spacing: .6em; padding-left: .6em; color: rgba(255,236,210,.66); text-transform: uppercase; }
+#intro[data-style="desert"] .compte { font-family: var(--font-title); font-weight: 400; letter-spacing: .22em; padding-left: .22em; color: #fff7ea; font-size: calc(92px * var(--kt, 1)); margin-top: 12px;
+  text-shadow: 0 0 60px rgba(255,170,90,.5), 0 2px 20px rgba(0,0,0,.6); font-variant-numeric: tabular-nums; }
+#intro[data-style="desert"] .ligne { position: relative; overflow: hidden; background: rgba(255,240,220,.16); box-shadow: none; }
+#intro[data-style="desert"] .ligne::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, #fff3dc, var(--accent)); transform-origin: 50% 0; transform: scaleY(calc(1 - var(--p, 0))); box-shadow: 0 0 12px var(--accent); }
+.plein[data-style="desert"] .hote { font-family: var(--font-body); font-weight: 600; font-size: 18px; letter-spacing: .6em; padding-left: .6em; color: color-mix(in srgb, var(--accent) 55%, #fff); text-transform: uppercase; margin-top: 26px; text-shadow: 0 1px 10px rgba(0,0,0,.6); }
+.plein[data-style="desert"] .handle { font-family: var(--font-title); font-weight: 400; letter-spacing: .18em; text-transform: uppercase; font-size: 34px; color: #fff3dc; text-shadow: 0 0 30px rgba(255,170,90,.45), 0 2px 16px rgba(0,0,0,.6); }
+#fin[data-style="desert"] .grand-titre { font-size: calc(96px * var(--kt, 1)); }
+/* les autres personnes à l'antenne */
+.hb-avec { position: absolute; left: 6%; right: 6%; bottom: 17%; z-index: 4; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px 0;
+  font: 500 17px var(--font-body); letter-spacing: .38em; text-transform: uppercase; color: rgba(255,240,220,.9); text-shadow: 0 1px 10px rgba(0,0,0,.7); }
+.hb-avec em { font-style: normal; color: color-mix(in srgb, var(--accent) 60%, #fff); margin-right: 1.4em; }
+.hb-avec i { width: 6px; height: 6px; margin: 0 1.6em 0 1.2em; background: var(--accent); transform: rotate(45deg); box-shadow: 0 0 10px var(--accent); }
+body.vertical .hb-avec { bottom: 11%; font-size: 24px; flex-direction: column; gap: 14px; }
+body.vertical .hb-avec i { display: none; } body.vertical .hb-avec em { margin: 0 0 6px; }
+body.vertical .plein[data-style="desert"] .grand-titre { letter-spacing: .16em; padding-left: .16em; }
+body.vertical .plein[data-style="desert"] :is(.sur-titre, .info, .hote) { font-size: 22px; letter-spacing: .4em; padding-left: .4em; }
+/* chorégraphie d'entrée : les bandes se ferment, le titre se resserre en sortant de la brume, le reste suit */
+.plein.hb-entree[data-style="desert"] canvas.hb-3d.actif { animation: hbd-jour 3.5s ease both, hbd-avance 90s 3.5s linear infinite alternate; }
+@keyframes hbd-jour { from { opacity: 0; filter: brightness(.2) blur(6px); } }
+.plein.hb-entree[data-style="desert"] > .sur-titre { animation: hbd-brume 2.6s 1.2s cubic-bezier(.2,.7,.1,1) both !important; }
+.plein.hb-entree[data-style="desert"] > .grand-titre { animation: hbd-titre 4.2s 1.6s cubic-bezier(.16,.8,.12,1) both !important; }
+.plein.hb-entree[data-style="desert"] > :is(.ligne, .info, .compte, .hote, .handle) { animation: hbd-brume 2.4s 3.6s ease both !important; }
+.plein.hb-entree[data-style="desert"] .hb-avec { animation: hbd-brume 2.4s 4.4s ease both; }
+@keyframes hbd-titre { 0% { opacity: 0; letter-spacing: .9em; filter: blur(18px); } 45% { opacity: 1; } 100% { filter: blur(0); } }
+@keyframes hbd-brume { from { opacity: 0; filter: blur(10px); transform: translateY(10px); } }
+@media (prefers-reduced-motion: reduce) { .plein[data-style="desert"] canvas.hb-3d { animation: none !important; } }
