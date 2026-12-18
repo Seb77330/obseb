@@ -17,7 +17,7 @@
   seg.onclick = e => {
     const b = e.target.closest('button'); if (!b) return;
     mode = b.dataset.m; try { localStorage.setItem(CLE, mode); } catch (err) { /* rien */ }
-    appliquer(); majPlis();
+    appliquer(); majPlis(); majPop();
     if (typeof toast === 'function') toast(mode === 'simple' ? 'Régie simple : l\'essentiel, le reste est replié' : 'Régie complète : tout est affiché');
   };
   /* Les plis : fermés en Simple, ouverts en Complète (un clic les ouvre toujours) */
@@ -34,8 +34,17 @@
     plus.onclick = () => { cs.classList.toggle('tout'); maj(); };
     cs.after(plus); maj();
   }
+  /* téléphone : le choix Simple / Complète passe dans « Plus » (la barre du haut est trop étroite) */
+  const pop = document.getElementById('plus-pop');
+  let btnPop = null;
+  if (pop) {
+    btnPop = document.createElement('button'); btnPop.type = 'button'; btnPop.className = 'plus-mode';
+    btnPop.onclick = () => { const b = seg.querySelector(`[data-m="${mode === 'simple' ? 'complet' : 'simple'}"]`); pop.hidden = true; seg.onclick({ target: b }); };
+    pop.appendChild(btnPop);
+  }
+  const majPop = () => { if (btnPop) btnPop.innerHTML = `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>${mode === 'simple' ? 'Afficher la régie complète' : 'Revenir à la régie simple'}</span>`; };
   const visuel = document.getElementById('btn-visuel');
   if (visuel) visuel.before(seg);
-  appliquer(); majPlis(); bulles();
+  appliquer(); majPlis(); bulles(); majPop();
   new MutationObserver(bulles).observe(document.getElementById('sources') || document.body, { childList: true, subtree: true });
 })();

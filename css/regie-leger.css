@@ -298,3 +298,47 @@ body.regie-simple #etat-studio:not(:has(> button:not(.pousse):not([data-niveau="
 .mod-compte { margin-left: 6px; padding: 0 6px; border-radius: 5px; background: var(--ui-line); color: var(--ui-muted); font-size: 11px; text-transform: none; letter-spacing: 0; }
 .mod-mots-titre { display: block; margin: 8px 0 4px; font-size: 12.5px; color: var(--ui-muted); }
 #mod-mots { width: 100%; resize: vertical; }
+
+/* ----- Prise en main (18/12) : moins de choses à la fois, rien n'est enlevé ----- */
+/* un seul « Démarrer ma caméra » sur ordinateur : celui du réglage, à gauche (sur téléphone, celui de l'aperçu reste) */
+@media (min-width: 1001px) { body.regie-simple #cam-appel { display: none !important; } }
+/* les outils : cinq onglets + « Plus » (Watch, QR, Musique) sur ordinateur aussi */
+@media (min-width: 1001px) {
+  body.regie-simple #col-droite { position: relative; }
+  body.regie-simple .onglets { grid-template-columns: repeat(6, 1fr); }
+  body.regie-simple .onglets .tel-plus:not([data-tab="comptes"]) { display: none !important; }
+  body.regie-simple .onglets #onglet-plus { display: flex !important; }
+  body.regie-simple .onglets #onglet-plus.actif, body.regie-simple .onglets #onglet-plus[aria-expanded="true"] { background: var(--ui-panel2); color: var(--ui-accent); box-shadow: inset 0 -2px 0 var(--ui-accent); }
+  body.regie-simple .plus-pop:not([hidden]) { display: grid !important; gap: 4px; position: absolute; top: 58px; right: 8px; width: 220px; z-index: 40; padding: 6px; background: var(--ui-panel); border: 1px solid var(--ui-line2); border-radius: 12px; box-shadow: 0 14px 40px rgba(0,0,0,.5); }
+  body.regie-simple .plus-pop button { display: flex; align-items: center; gap: 10px; padding: 10px 12px; font-size: 14px; text-align: left; background: none; border: 0; border-radius: 8px; position: relative; }
+  body.regie-simple .plus-pop button:hover { background: var(--ui-panel2); }
+  body.regie-simple .plus-pop button.actif { color: var(--ui-accent); background: var(--ui-panel2); }
+  body.regie-simple .plus-pop .ic { width: 18px; height: 18px; }
+  body.regie-simple .plus-pop .point { position: static; margin-left: auto; width: 7px; height: 7px; border-radius: 50%; background: var(--ui-red); }
+  body.regie-simple .plus-pop [data-vers="comptes"], body.regie-simple .plus-pop [data-aide] { display: none; }
+}
+/* Diffusion : « Effacer mes clés » devient un petit lien discret */
+body.regie-simple [data-onglet="comptes"] button.rouge { background: none !important; border: 0 !important; color: var(--ui-muted) !important; padding: 4px 0 !important; text-decoration: underline; font-size: 12px; }
+body.regie-simple [data-onglet="comptes"] button.rouge:hover { color: var(--ui-red) !important; }
+/* ----- Visite guidée (js/regie-visite.js) ----- */
+.vg-voile { position: fixed; z-index: 1000; border-radius: 14px; box-shadow: 0 0 0 4000px rgba(0,0,0,.62), 0 0 0 2px var(--ui-accent); transition: all .28s cubic-bezier(.2,.8,.2,1); cursor: pointer; }
+.vg-bulle { position: fixed; z-index: 1001; width: min(320px, calc(100vw - 20px)); padding: 14px 16px 12px; background: var(--ui-panel); color: var(--ui-text); border: 1px solid var(--ui-line2); border-radius: 14px; box-shadow: 0 18px 50px rgba(0,0,0,.55); transition: left .28s cubic-bezier(.2,.8,.2,1), top .28s cubic-bezier(.2,.8,.2,1); }
+.vg-bulle b { display: block; font-size: 16px; margin: 6px 0 4px; }
+.vg-bulle p { margin: 0 0 12px; font-size: 13.5px; line-height: 1.5; color: var(--ui-muted); }
+.vg-tete, .vg-pied { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.vg-num { font-size: 11px; letter-spacing: .12em; color: var(--ui-accent); font-weight: 600; }
+.vg-passer, .vg-retour { background: none !important; border: 0 !important; color: var(--ui-muted) !important; font-size: 12.5px; padding: 4px 2px !important; }
+.vg-passer:hover, .vg-retour:hover { color: var(--ui-text) !important; }
+.vg-pied .vg-retour[hidden] { visibility: hidden; display: inline-block; }
+.vg-suite { padding: 8px 16px !important; }
+.aide-visite { font-size: 12px; padding: 4px 10px; border-radius: 8px; border: 1px solid var(--ui-line2); background: none; color: var(--ui-text); cursor: pointer; margin-left: auto; margin-right: 6px; }
+@media (prefers-reduced-motion: reduce) { .vg-voile, .vg-bulle { transition: none; } }
+/* ----- Téléphone : la barre du haut tenait plus large que l'écran (Inviter, Enregistrer et Direct sortaient à droite) ----- */
+@media (max-width: 600px) {
+  header .regie-mode, header .puce-beta { display: none !important; }
+  #btn-visuel > span, #btn-rec > span { display: none; }
+  #btn-visuel, #btn-rec { padding: 9px 10px; }
+  header .outils-haut { gap: 2px; }
+}
+.plus-pop .plus-mode { grid-column: 1 / -1; }
+@media (min-width: 601px) { .plus-pop .plus-mode { display: none !important; } }
