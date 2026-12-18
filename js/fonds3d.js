@@ -184,7 +184,8 @@ let fonds3dT0 = performance.now(), fonds3dAvant = 0, fonds3dBoucle = false;
    pleine définition : le ciel, le soleil, les lunes et le grain restent nets même quand le relief est calculé plus petit. */
 const FONDS3D_REGLAGES = {
   a: { depart: .38, min: .18, max: .5, large: 1280 }, b: { depart: .38, min: .18, max: .5, large: 1280 }, c: { depart: .3, min: .18, max: .5, large: 1280 },
-  d: { depart: .5, min: .25, max: 1, large: 1920, mesure: true, puissance: 'default' }
+  d: { depart: .5, min: .25, max: 1, large: 1920, mesure: true, puissance: 'default',
+       calme: T => { const tt = (T + 29) % 55; return tt < 23 ? T + 23 - tt : T; } }     // une image fixe se prend quand rien ne passe sous le sable
 };
 const FONDS3D_ESSAI = /[?&]d3=max\b/.test(location.search);    // essais et captures : pleine définition, sans réglage automatique
 const FONDS3D_FINESSE = +((/[?&]d3e=([\d.]+)/.exec(location.search) || [])[1] || 0);   // essais : finesse imposée
@@ -197,9 +198,9 @@ const FONDS3D_TFIXE = (/[?&]d3t=([\d.]+)/.exec(location.search) || [])[1];      
    (elle vient de sauter : le minuteur a été changé). */
 const FONDS3D_AMB = { sol: { de: 7, vers: 7, t0: 0, duree: 0 }, ecl: { de: 0, vers: 0, t0: 0, duree: 0 }, brume: { de: 0, vers: 0, t0: 0, duree: 0 } };
 const FONDS3D_VU = { sol: 7, ecl: 0, brume: 0, quand: -1e9 };          // ce que la dernière image a montré
-function fonds3dValeur(k, now) {
+function fonds3dValeur(k, now, arrivee) {
   const a = FONDS3D_AMB[k], vers = typeof a.vers === 'function' ? a.vers() : a.vers;
-  if (!a.duree || now >= a.t0 + a.duree) return vers;
+  if (arrivee || !a.duree || now >= a.t0 + a.duree) return vers;
   const x = Math.max(0, (now - a.t0) / a.duree);
   return a.de + (vers - a.de) * x * x * (3 - 2 * x);
 }
@@ -211,12 +212,23 @@ function fonds3dAmbiance(o) {
     const de = o.relance && now - FONDS3D_VU.quand < 1500 ? FONDS3D_VU[k] : fonds3dValeur(k, now);
     FONDS3D_AMB[k] = { de, vers: v, t0: now, duree };
   }
-  for (const f of FONDS3D_ACTIFS) if (f.fige) f.refaire = now + duree;     // une image fixe se refait une fois l'ambiance arrivée
+  /* Image fixe (ordinateur trop juste) : elle montre tout de suite la nouvelle lumière. Le minuteur a changé : on la refait sur place.
+     La scène a changé : fondu au noir, et l'image suivante se dessine pendant le noir (classe « change », voir scene.css). */
+  for (const f of FONDS3D_ACTIFS) {
+    if (!f.fige || f.fx !== 'd') continue;
+    if (o.relance || f.cv.classList.contains('change')) { if (!f.refaire || f.refaire < now) f.refaire = now; }
+    else { f.cv.classList.add('change'); f.refaire = now + FONDS3D_NOIR; }
+  }
 }
-/* Image fixe (ordinateur trop juste) et ciel qui bouge : on la refait quand le ciel a vraiment changé, pas plus d'une fois toutes les 4 s */
+/* Image fixe (ordinateur trop juste) et ciel qui bouge : on la refait quand le ciel a vraiment changé, pas plus d'une fois toutes les 4 s.
+   L'éclipse totale, elle, arrive à l'heure : c'est l'image de 0:00. */
+const FONDS3D_NOIR = 750;                        // durée du fondu au noir d'une image fixe (ms), un peu plus que la transition CSS
 function fonds3dCielBouge(f, now) {
-  if (!f.u || !f.u.uM || f.refaire || now - f.figeQuand < 4000) return false;     // seul le désert a un ciel
-  return Math.abs(fonds3dValeur('sol', now) - f.figeSol) > .3 || Math.abs(fonds3dValeur('ecl', now) - f.figeEcl) > .05;
+  if (!f.u || !f.u.uM || f.refaire) return false;     // seul le désert a un ciel
+  const sol = fonds3dValeur('sol', now, true), ecl = fonds3dValeur('ecl', now, true);
+  if ((ecl >= .999) !== (f.figeEcl >= .999)) return true;
+  if (now - f.figeQuand < 4000) return false;
+  return Math.abs(sol - f.figeSol) > .3 || Math.abs(ecl - f.figeEcl) > .05;
 }
 
 function fonds3dCouleur(el) {
@@ -285,7 +297,7 @@ function lancerFond3D(cv, fx, force = 1, opt = {}) {
   if (!gl) return false;
   const max = Math.min(reg.max, opt.max || reg.max);
   const f = { cv, gl, fx, force, reg, max, opt, u: null, fin: null, cible: null, attente: null, echelle: FONDS3D_FINESSE || (FONDS3D_ESSAI ? max : Math.min(reg.depart, max)), temps: [], fige: false, mort: false,
-    couleur: fonds3dCouleur(cv), image: 0, sonde: 2, lourd: 0, refaire: 0, figeSol: 0, figeEcl: 0, figeQuand: 0, px: new Uint8Array(4), trousCle: '', trousStables: 0, zones: null, masque: false, troue: false, memo: {} };
+    couleur: fonds3dCouleur(cv), image: 0, sonde: 2, lourd: 0, refaire: 0, figeSol: 0, figeEcl: 0, figeQuand: 0, figeT: 0, px: new Uint8Array(4), trousCle: '', trousStables: 0, zones: null, masque: false, troue: false, memo: {} };
   fonds3dPreparer(f);
   if (typeof FONDS3D[fx] === 'string') {
     if (fonds3dPret(f, true) !== true) return false;       // les fonds simples répondent tout de suite, comme avant
@@ -294,7 +306,7 @@ function lancerFond3D(cv, fx, force = 1, opt = {}) {
   FONDS3D_ACTIFS.push(f);
   // carte graphique réinitialisée (veille, pilote) : on repart proprement plutôt que de rester noir
   cv.addEventListener('webglcontextlost', e => e.preventDefault());
-  cv.addEventListener('webglcontextrestored', () => { fonds3dPreparer(f); f.image = 0; f.sonde = 2; });
+  cv.addEventListener('webglcontextrestored', () => { fonds3dPreparer(f); f.image = 0; f.sonde = 2; if (f.fige) f.refaire = 1; });
   // une caméra qui bouge, s'estompe ou s'en va : on rebouche derrière elle tout de suite, avant même que la page ne l'affiche
   if (opt.trous && opt.racines && typeof MutationObserver === 'function') {
     const obs = new MutationObserver(() => { if (fonds3dBouge(f)) fonds3dDessiner(f, performance.now(), true); });
@@ -397,12 +409,14 @@ function fonds3dDessiner(f, now, entier) {
     if (p === null) { f.mort = true; f.cv.classList.remove('actif'); if (f.opt.echec) f.opt.echec(); return; }
   }
   if (f.fige) { if (!f.refaire || now < f.refaire) return; f.refaire = 0; entier = true; }
-  const T = FONDS3D_TFIXE ? +FONDS3D_TFIXE : (now - fonds3dT0) / 1000;
+  // une image fixe garde le même paysage d'une fois sur l'autre : seule la lumière change
+  if (f.fige && !f.figeT) { const t = (now - fonds3dT0) / 1000; f.figeT = f.reg.calme ? f.reg.calme(t) : t; }
+  const T = FONDS3D_TFIXE ? +FONDS3D_TFIXE : f.fige ? f.figeT : (now - fonds3dT0) / 1000;
   // taille réelle à l'écran (la page est mise à l'échelle : on se base sur ce qui est vraiment affiché)
   const r = f.cv.getBoundingClientRect();
   const plein = Math.min(f.reg.large, r.width * Math.min(devicePixelRatio || 1, 2));
   const t1 = performance.now();
-  const sol = fonds3dValeur('sol', now), ecl = fonds3dValeur('ecl', now), brume = fonds3dValeur('brume', now);
+  const sol = fonds3dValeur('sol', now, f.fige), ecl = fonds3dValeur('ecl', now, f.fige), brume = fonds3dValeur('brume', now, f.fige);
   FONDS3D_VU.sol = sol; FONDS3D_VU.ecl = ecl; FONDS3D_VU.brume = brume; FONDS3D_VU.quand = now;
   if (f.fige) { f.figeSol = sol; f.figeEcl = ecl; f.figeQuand = now; }
   const uniformes = (u, w, h) => {
@@ -475,6 +489,7 @@ function fonds3dDessiner(f, now, entier) {
     f.troue = !!zones;
   }
   if (!f.image++) f.cv.classList.add('actif');
+  if (f.fige) f.cv.classList.remove('change');
   if (!f.reg.mesure) { f.temps.push(performance.now() - t1); return; }
   // le désert : de temps en temps, on attend la fin réelle du dessin pour savoir ce qu'il coûte
   if (FONDS3D_ESSAI || FONDS3D_FINESSE || f.fige || entier || (f.masque && !zones) || --f.sonde > 0) return;
@@ -488,7 +503,8 @@ function fonds3dRegler(f, ms) {
   if (ms > 15) {
     if (f.echelle <= f.reg.min + .001) {
       // au plus petit et toujours trop lourd : trois mesures de suite, puis une seule belle image, fixe
-      if (ms > 26 && ++f.lourd >= 3) { f.fige = true; f.echelle = Math.min(f.max, .8); f.refaire = 1; f.cv.classList.add('fige'); return; }
+      // (fondu au noir, et la belle image revient : pas de saut à l'écran)
+      if (ms > 26 && ++f.lourd >= 3) { f.fige = true; f.echelle = Math.min(f.max, .8); f.refaire = performance.now() + FONDS3D_NOIR; f.cv.classList.add('fige', 'change'); return; }
     } else f.lourd = 0;
     f.echelle = Math.max(f.reg.min, f.echelle * Math.min(.92, Math.max(.6, Math.sqrt(11 / ms))));
     f.sonde = 6;
