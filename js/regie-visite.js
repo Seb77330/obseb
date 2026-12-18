@@ -13,6 +13,7 @@
     { sel: '#btn-visuel', titre: 'Le visuel', texte: 'Le thème, les couleurs, ton logo et les textes de l\'intro. Ça se règle avant le direct.' },
     { sel: '#btn-invite', titre: 'Inviter', texte: 'Un lien à envoyer à tes potes : ils arrivent en coulisses, sans compte.' },
     { sel: '#btn-direct', titre: 'Le direct', texte: 'Quand tout est prêt, c\'est ici. Tu peux aussi seulement enregistrer, juste à côté.' },
+    { sel: '.explic-carte:not(.plie) .explic-liste', titre: 'Ton live, pas à pas', texte: 'Les 7 étapes pour faire ton live, qui se cochent toutes seules. « Montre-moi » t\'emmène au bon endroit. Le bouton « Explications » en haut les éteint ou les rallume.' },
     { sel: '.regie-mode', titre: 'Simple ou Complète', texte: 'En Simple, les réglages rares sont repliés. « Complète » affiche tout. Rien n\'est jamais enlevé.' },
   ];
   const visible = el => { if (!el) return false; const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== 'hidden'; };
@@ -79,7 +80,7 @@
   const tete = document.querySelector('.aide-panneau .aide-tete');
   if (tete) {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'aide-visite'; b.textContent = 'Visite guidée';
-    b.title = 'Te montre où sont les choses dans la régie, en 8 bulles';
+    b.title = 'Te montre où sont les choses dans la régie, en quelques bulles';
     b.onclick = () => { const f = tete.querySelector('.aide-fermer:not(.aide-son)'); if (f) f.click(); setTimeout(lancer, 150); };
     tete.querySelector('.aide-tout') ? tete.querySelector('.aide-tout').before(b) : tete.appendChild(b);
   }
