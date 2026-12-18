@@ -490,45 +490,81 @@ body.vertical .plein[data-style="motion"] .grand-titre { max-width: 840px; }
 @media (prefers-reduced-motion: reduce) { .plein .hb-lames { display: none; } }
 
 /* =====================================================================
-   DÉSERT (intro et outro, fond 3D « d ») : dunes au crépuscule, bandes de cinéma,
-   titre large et fin qui sort de la brume, lent comme un plan de désert.
+   DÉSERT (intro et outro, fond 3D « d ») : on survole un vrai désert en 3D vers le soleil.
+   Le ciel reste libre (soleil, lunes, éclipse) ; le titre se pose en bas, sur les dunes,
+   le générique des invités à gauche, le compte à rebours à droite, comme un début de film.
    ===================================================================== */
-.plein[data-style="desert"] .hb-fond { background: linear-gradient(180deg, #2a1208 0%, #8a4a22 38%, #e9b678 52%, #7a3f1c 62%, #1d0d06 100%); }
-.plein[data-style="desert"] canvas.hb-3d { animation: hbd-avance 90s linear infinite alternate; transform-origin: 62% 60%; }
-@keyframes hbd-avance { to { transform: scale(1.12); } }
-/* voile sombre en haut et en bas : le texte reste lisible sur le ciel clair */
+.plein[data-style="desert"] { gap: 0; justify-content: flex-end; padding: 0 150px 352px; }
+.plein[data-style="desert"] .hb-fond { background: linear-gradient(180deg, #2a1a22 0%, #8a5a3a 30%, #e9b678 44%, #a9682f 52%, #4a2412 78%, #150a05 100%); }
+.plein[data-style="desert"] .hb-cache { background: #040202; }
+/* thème Désert : le désert du plateau continue derrière l'intro et l'outro, la section n'a plus de fond à elle */
+.plein[data-style="desert"].hb-commun, .plein[data-style="desert"].hb-commun .hb-fond { background: none; }
+/* voile : le bas de l'image s'assombrit pour porter le texte, le ciel reste clair */
 .hb-chaleur { position: absolute; inset: 0; z-index: 2; pointer-events: none;
-  background: radial-gradient(70% 38% at 50% 44%, rgba(20,8,3,.32), transparent 75%), linear-gradient(180deg, rgba(12,5,2,.5), transparent 28%, transparent 70%, rgba(12,5,2,.55)); }
-.plein[data-style="desert"] .hb-cache { background: #050302; }
-.plein[data-style="desert"] { gap: 0; }
-.plein[data-style="desert"] .sur-titre { font-family: var(--font-body); font-weight: 500; font-size: 17px; letter-spacing: .9em; padding-left: .9em; color: rgba(255,240,220,.82); text-shadow: 0 1px 12px rgba(0,0,0,.6); text-transform: uppercase; }
-.plein[data-style="desert"] .grand-titre { font-weight: 400; color: #fbf1e2; letter-spacing: .32em; padding-left: .32em; line-height: 1.12; text-transform: uppercase;
-  text-shadow: 0 0 40px rgba(255,190,120,.35), 0 4px 30px rgba(0,0,0,.55); margin: 34px 0 0; }
-.plein[data-style="desert"] .ligne { width: 2px; height: 70px; border-radius: 0; margin: 34px auto 26px; background: linear-gradient(180deg, transparent, var(--accent), transparent); box-shadow: 0 0 14px var(--accent); }
-.plein[data-style="desert"] .info { font-family: var(--font-body); font-size: 15px; font-weight: 500; letter-spacing: .6em; padding-left: .6em; color: rgba(255,236,210,.66); text-transform: uppercase; }
-#intro[data-style="desert"] .compte { font-family: var(--font-title); font-weight: 400; letter-spacing: .22em; padding-left: .22em; color: #fff7ea; font-size: calc(92px * var(--kt, 1)); margin-top: 12px;
-  text-shadow: 0 0 60px rgba(255,170,90,.5), 0 2px 20px rgba(0,0,0,.6); font-variant-numeric: tabular-nums; }
-#intro[data-style="desert"] .ligne { position: relative; overflow: hidden; background: rgba(255,240,220,.16); box-shadow: none; }
-#intro[data-style="desert"] .ligne::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, #fff3dc, var(--accent)); transform-origin: 50% 0; transform: scaleY(calc(1 - var(--p, 0))); box-shadow: 0 0 12px var(--accent); }
-.plein[data-style="desert"] .hote { font-family: var(--font-body); font-weight: 600; font-size: 18px; letter-spacing: .6em; padding-left: .6em; color: color-mix(in srgb, var(--accent) 55%, #fff); text-transform: uppercase; margin-top: 26px; text-shadow: 0 1px 10px rgba(0,0,0,.6); }
-.plein[data-style="desert"] .handle { font-family: var(--font-title); font-weight: 400; letter-spacing: .18em; text-transform: uppercase; font-size: 34px; color: #fff3dc; text-shadow: 0 0 30px rgba(255,170,90,.45), 0 2px 16px rgba(0,0,0,.6); }
-#fin[data-style="desert"] .grand-titre { font-size: calc(96px * var(--kt, 1)); }
-/* les autres personnes à l'antenne */
-.hb-avec { position: absolute; left: 6%; right: 6%; bottom: 17%; z-index: 4; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px 0;
-  font: 500 17px var(--font-body); letter-spacing: .38em; text-transform: uppercase; color: rgba(255,240,220,.9); text-shadow: 0 1px 10px rgba(0,0,0,.7); }
-.hb-avec em { font-style: normal; color: color-mix(in srgb, var(--accent) 60%, #fff); margin-right: 1.4em; }
-.hb-avec i { width: 6px; height: 6px; margin: 0 1.6em 0 1.2em; background: var(--accent); transform: rotate(45deg); box-shadow: 0 0 10px var(--accent); }
-body.vertical .hb-avec { bottom: 11%; font-size: 24px; flex-direction: column; gap: 14px; }
-body.vertical .hb-avec i { display: none; } body.vertical .hb-avec em { margin: 0 0 6px; }
-body.vertical .plein[data-style="desert"] .grand-titre { letter-spacing: .16em; padding-left: .16em; }
-body.vertical .plein[data-style="desert"] :is(.sur-titre, .info, .hote) { font-size: 22px; letter-spacing: .4em; padding-left: .4em; }
-/* chorégraphie d'entrée : les bandes se ferment, le titre se resserre en sortant de la brume, le reste suit */
-.plein.hb-entree[data-style="desert"] canvas.hb-3d.actif { animation: hbd-jour 3.5s ease both, hbd-avance 90s 3.5s linear infinite alternate; }
-@keyframes hbd-jour { from { opacity: 0; filter: brightness(.2) blur(6px); } }
-.plein.hb-entree[data-style="desert"] > .sur-titre { animation: hbd-brume 2.6s 1.2s cubic-bezier(.2,.7,.1,1) both !important; }
-.plein.hb-entree[data-style="desert"] > .grand-titre { animation: hbd-titre 4.2s 1.6s cubic-bezier(.16,.8,.12,1) both !important; }
-.plein.hb-entree[data-style="desert"] > :is(.ligne, .info, .compte, .hote, .handle) { animation: hbd-brume 2.4s 3.6s ease both !important; }
-.plein.hb-entree[data-style="desert"] .hb-avec { animation: hbd-brume 2.4s 4.4s ease both; }
-@keyframes hbd-titre { 0% { opacity: 0; letter-spacing: .9em; filter: blur(18px); } 45% { opacity: 1; } 100% { filter: blur(0); } }
-@keyframes hbd-brume { from { opacity: 0; filter: blur(10px); transform: translateY(10px); } }
-@media (prefers-reduced-motion: reduce) { .plein[data-style="desert"] canvas.hb-3d { animation: none !important; } }
+  background: radial-gradient(62% 30% at 50% 59%, rgba(10,4,2,.34), transparent 78%), linear-gradient(180deg, rgba(10,4,2,.14), transparent 20%, transparent 46%, rgba(10,4,2,.3) 64%, rgba(8,3,1,.6) 100%); }
+#fin[data-style="desert"] .hb-chaleur { opacity: .5; }
+.plein[data-style="desert"] .sur-titre { font-family: var(--font-body); font-weight: 500; font-size: 15px; letter-spacing: .95em; padding-left: .95em; margin: 0 0 30px; color: rgba(255,236,206,.78); text-shadow: 0 1px 14px rgba(0,0,0,.75); text-transform: uppercase; }
+.plein[data-style="desert"] .grand-titre { font-weight: 400; font-size: calc(118px * var(--kt, 1)); color: #fdf3e3; letter-spacing: .3em; padding-left: .3em; line-height: 1.16; text-transform: uppercase; margin: 0; max-width: 1620px;
+  text-shadow: 0 0 46px rgba(255,186,110,.4), 0 3px 26px rgba(0,0,0,.7); }
+.hbd-mot { display: inline-block; white-space: nowrap; }
+.hbd-l { display: inline-block; }
+/* l'ornement : un trait fin, et au milieu un petit soleil que sa lune vient couvrir au fil du compte à rebours */
+.plein[data-style="desert"] .ligne { position: relative; overflow: visible; width: 480px; height: 1px; border-radius: 0; margin: 36px auto 0; box-shadow: none;
+  background: linear-gradient(90deg, transparent, rgba(255,236,206,.62) 24%, rgba(255,236,206,.62) 45%, transparent 46.5%, transparent 53.5%, rgba(255,236,206,.62) 55%, rgba(255,236,206,.62) 76%, transparent); }
+.plein[data-style="desert"] .ligne::before, .plein[data-style="desert"] .ligne::after { content: ''; position: absolute; left: 50%; top: 50%; width: 13px; height: 13px; margin: -6.5px 0 0 -6.5px; border-radius: 50%; }
+.plein[data-style="desert"] .ligne::before { background: #ffe9c2; box-shadow: 0 0 14px 3px rgba(255,186,104,.85), 0 0 3px 1px #fff3dc; }
+.plein[data-style="desert"] .ligne::after { width: 14px; height: 14px; margin: -7px 0 0 -7px; background: #0e0704; box-shadow: inset 0 0 0 1px rgba(255,236,206,.5); transform: translateX(calc((1 - var(--p, 0)) * 19px)); transition: transform .4s linear; }
+#fin[data-style="desert"] .ligne::after { transform: translateX(5px); box-shadow: none; }
+/* à droite : le compte à rebours */
+.plein[data-style="desert"] > .info, .plein[data-style="desert"] > .compte, .plein[data-style="desert"] > .handle { position: absolute; right: 150px; margin: 0; text-align: right; }
+.plein[data-style="desert"] .info { bottom: 266px; font-family: var(--font-body); font-size: 13px; font-weight: 500; letter-spacing: .5em; margin-right: -.5em; color: color-mix(in srgb, var(--accent) 45%, #fff3dc); text-transform: uppercase; text-shadow: 0 1px 10px rgba(0,0,0,.8); }
+#intro[data-style="desert"] .compte { bottom: 176px; font-family: var(--font-title); font-weight: 400; line-height: 1; letter-spacing: .14em; margin-right: -.14em; color: #fff6e8; font-size: calc(104px * var(--kt, 1));
+  text-shadow: 0 0 50px rgba(255,170,90,.5), 0 2px 18px rgba(0,0,0,.7); font-variant-numeric: tabular-nums; }
+#intro[data-style="desert"][data-compte="aucun"] .info { bottom: 182px; }
+#intro[data-style="desert"][data-compte="fini"] .compte { font-size: calc(46px * var(--kt, 1)); letter-spacing: .34em; margin-right: -.34em; text-transform: uppercase; bottom: 184px; }
+.plein[data-style="desert"] .hote { display: none !important; }
+#fin[data-style="desert"] .info { bottom: 236px; }
+.plein[data-style="desert"] .handle { bottom: 178px; font-family: var(--font-title); font-weight: 400; letter-spacing: .16em; margin-right: -.16em; text-transform: uppercase; font-size: calc(46px * var(--kt, 1)); color: #fff3dc; text-shadow: 0 0 30px rgba(140,170,255,.4), 0 2px 16px rgba(0,0,0,.7); }
+/* à gauche : le générique, une carte à la fois */
+.hbd-generique { position: absolute; left: 150px; bottom: 176px; width: 700px; height: 84px; z-index: 4; text-align: left; }
+.hbd-carte { position: absolute; left: 0; bottom: 0; opacity: 0; white-space: nowrap; will-change: opacity, transform; }
+.hbd-carte.seule { opacity: 1; }
+.hbd-carte em { display: block; font: 500 13px var(--font-body); font-style: normal; letter-spacing: .5em; text-transform: uppercase; color: color-mix(in srgb, var(--accent) 45%, #fff3dc); margin-bottom: 14px; text-shadow: 0 1px 10px rgba(0,0,0,.8); }
+.hbd-carte b { display: block; font: 400 calc(40px * var(--kt, 1))/1 var(--font-title); letter-spacing: .24em; text-transform: uppercase; color: #fdf3e3; text-shadow: 0 0 30px rgba(255,186,110,.35), 0 2px 16px rgba(0,0,0,.75); }
+/* dans la bande noire du bas : le compte, tout petit */
+.hbd-pied { position: absolute; left: 0; right: 0; bottom: 58px; z-index: 4; text-align: center; font: 500 13px var(--font-body); letter-spacing: .7em; padding-left: .7em; text-transform: uppercase; color: rgba(255,236,206,.46); }
+/* l'éclipse (dernière minute du compte à rebours) : le texte prend la lumière froide de la couronne */
+#intro[data-style="desert"] .grand-titre, #intro[data-style="desert"] .compte { transition: text-shadow 3s ease, color 3s ease; }
+#intro[data-style="desert"][data-eclipse="totale"] .grand-titre { color: #fff; text-shadow: 0 0 60px rgba(255,226,190,.75), 0 0 18px rgba(255,240,220,.35), 0 3px 26px rgba(0,0,0,.8); }
+#intro[data-style="desert"][data-eclipse="totale"] .compte { text-shadow: 0 0 60px rgba(255,226,190,.85), 0 2px 18px rgba(0,0,0,.8); }
+/* image verticale : tout se range au centre, le générique sous le compte à rebours */
+body.vertical .plein[data-style="desert"] { padding: 0 70px 640px; }
+body.vertical .plein[data-style="desert"] .grand-titre { font-size: calc(104px * var(--kt, 1)); letter-spacing: .16em; padding-left: .16em; }
+body.vertical .plein[data-style="desert"] .sur-titre { font-size: 19px; letter-spacing: .5em; padding-left: .5em; }
+body.vertical .plein[data-style="desert"] .ligne { width: 420px; margin-top: 50px; }
+body.vertical .plein[data-style="desert"] > :is(.info, .compte, .handle) { left: 0; right: 0; text-align: center; margin-right: 0; }
+body.vertical .plein[data-style="desert"] .info { bottom: 520px; font-size: 19px; padding-left: .5em; }
+body.vertical #intro[data-style="desert"] .compte { bottom: 380px; font-size: calc(170px * var(--kt, 1)); padding-left: .14em; }
+body.vertical #intro[data-style="desert"][data-compte="aucun"] .info { bottom: 420px; }
+body.vertical #intro[data-style="desert"][data-compte="fini"] .compte { bottom: 410px; font-size: calc(70px * var(--kt, 1)); padding-left: .34em; }
+body.vertical #fin[data-style="desert"] .info { bottom: 500px; }
+body.vertical .plein[data-style="desert"] .handle { bottom: 400px; font-size: calc(62px * var(--kt, 1)); padding-left: .16em; }
+body.vertical .hbd-generique { left: 0; right: 0; width: auto; bottom: 200px; height: 110px; text-align: center; }
+body.vertical .hbd-carte { left: 0; right: 0; }
+body.vertical .hbd-carte em { font-size: 18px; } body.vertical .hbd-carte b { font-size: calc(58px * var(--kt, 1)); padding-left: .24em; }
+body.vertical .hbd-pied { bottom: 62px; font-size: 17px; }
+/* chorégraphie d'entrée : on ouvre les yeux sur le désert, le titre arrive lettre par lettre, le trait se tire, puis le reste */
+.plein.hb-entree[data-style="desert"] canvas.hb-3d.actif { animation: hbd-jour 3.2s cubic-bezier(.3,.1,.2,1) both; }
+@keyframes hbd-jour { from { opacity: 0; filter: brightness(.3); } }
+.plein.hb-entree[data-style="desert"] > .sur-titre { animation: hbd-brume 2.2s .9s cubic-bezier(.2,.7,.1,1) both !important; }
+.plein.hb-entree[data-style="desert"] > .grand-titre { animation: none !important; }
+.plein.hb-entree[data-style="desert"] .hbd-l { animation: hbd-lettre 1.5s calc(1.3s + var(--i) * 62ms) cubic-bezier(.16,.8,.2,1) both, hbd-eclat 11s calc(9s + var(--i) * 90ms) ease-in-out infinite; }
+@keyframes hbd-lettre { from { opacity: 0; filter: blur(16px); transform: translateY(.34em) scale(1.12); } 60% { opacity: 1; } }
+@keyframes hbd-eclat { 0%, 9%, 100% { text-shadow: inherit; color: inherit; } 4% { color: #fff; text-shadow: 0 0 26px rgba(255,226,180,.95), 0 0 60px rgba(255,186,110,.6); } }
+.plein.hb-entree[data-style="desert"] > .ligne { animation: hbd-trait 1.5s 3.1s cubic-bezier(.2,.8,.1,1) both !important; }
+@keyframes hbd-trait { from { opacity: 0; transform: scaleX(.05); } }
+.plein.hb-entree[data-style="desert"] > :is(.info, .compte, .handle) { animation: hbd-brume 2s 3.7s ease both !important; }
+.plein.hb-entree[data-style="desert"] .hbd-generique { animation: hbd-brume 2s 4.3s ease both; }
+.plein.hb-entree[data-style="desert"] .hbd-pied { animation: hb-fondu 2.4s 4.6s ease both; }
+@keyframes hbd-brume { from { opacity: 0; filter: blur(10px); transform: translateY(12px); } }
+@media (prefers-reduced-motion: reduce) { .plein[data-style="desert"] .hbd-l { animation: none !important; } }

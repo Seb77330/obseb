@@ -951,19 +951,59 @@ function gererEffet() {
 
 /* ----- Visuels de l'intro et de l'outro (js/habillages.js) ----- */
 let sceneAvant = null;
-/* Thème en 3D : fond calculé par la carte graphique derrière les caméras (js/fonds3d.js), en pause pendant l'intro et l'outro */
+/* Thème en 3D : fond calculé par la carte graphique derrière les caméras (js/fonds3d.js), en pause pendant l'intro et l'outro.
+   Le désert (fond « d ») est à part : c'est un seul monde, qui continue derrière l'intro et l'outro du même nom,
+   et la carte graphique ne calcule que ce qui dépasse des caméras. */
 let fond3dDirect = null;
+const DESERT = theme.fond3d === 'd';
 if (theme.fond3d && typeof lancerFond3D === 'function') {
   fond3dDirect = document.createElement('canvas'); fond3dDirect.className = 'fond-3d';
   $('#stage').insertBefore(fond3dDirect, $('#stage').firstChild);
-  if (!lancerFond3D(fond3dDirect, theme.fond3d, theme.fond3dForce || .5)) { fond3dDirect.remove(); fond3dDirect = null; }
+  const opt = DESERT ? { racines: [$('#tuiles'), $('#ecran')], trous: () => sceneAvant === 'intro' || sceneAvant === 'fin' ? [] : document.querySelectorAll('#tuiles > .tuile, #ecran > .tuile') } : {};
+  if (!lancerFond3D(fond3dDirect, theme.fond3d, DESERT ? 1 : .5, opt)) { fond3dDirect.remove(); fond3dDirect = null; }
+}
+/* Le désert en 3D suit le live : après-midi puis heure dorée pendant l'intro, soleil un peu plus bas et un peu de brume
+   derrière les caméras, nuit et étoiles pour l'outro. On passe de l'un à l'autre en douceur (le soleil se couche vraiment). */
+let ambianceAvant = null, compteAvant = null;
+/* Pendant l'intro, le ciel est l'horloge du compte à rebours, quelle que soit sa durée (2 minutes ou une heure, même trajet) :
+   le soleil descend du premier au dernier instant, de 12° à 4° (la lumière se réchauffe, les ombres s'allongent) et,
+   dans le dernier tiers, une lune vient le couvrir à vitesse constante. L'éclipse est totale à zéro.
+   Sans compte à rebours : heure dorée, sans éclipse. */
+const CIEL_INTRO = { haut: 12, bas: 4, eclipse: .35, repos: 7 };
+function cielIntro() {
+  if (!etat || !etat.fin) return { sol: CIEL_INTRO.repos, ecl: 0 };
+  const ms = etat.fin - Date.now(), total = etat.fin - (etat.debutCompte || etat.fin);
+  const part = ms <= 0 ? 1 : total > 0 ? Math.min(1, Math.max(0, 1 - ms / total)) : 0;
+  return { sol: CIEL_INTRO.haut - (CIEL_INTRO.haut - CIEL_INTRO.bas) * part, ecl: Math.min(1, Math.max(0, (part - 1 + CIEL_INTRO.eclipse) / CIEL_INTRO.eclipse)) };
+}
+const SOL_INTRO = () => cielIntro().sol, ECL_INTRO = () => cielIntro().ecl;      // lues à chaque image par js/fonds3d.js
+function ambianceDesert(scene, st) {
+  if (typeof fonds3dAmbiance !== 'function') return;
+  const sorte = scene === 'intro' ? 'intro' : scene === 'fin' ? 'fin' : 'direct';
+  const compte = (st.fin || 0) + ':' + (st.debutCompte || 0);
+  if (sorte === ambianceAvant) {
+    // minuteur changé pendant l'intro : le soleil rejoint sa nouvelle place en douceur au lieu de sauter
+    if (sorte === 'intro' && compte !== compteAvant) fonds3dAmbiance({ sol: SOL_INTRO, ecl: ECL_INTRO, duree: 2.5, relance: true });
+    compteAvant = compte;
+    return;
+  }
+  const debut = ambianceAvant === null;
+  ambianceAvant = sorte; compteAvant = compte;
+  if (debut) fonds3dAmbiance({ brume: 1 });                    // à l'ouverture, le désert sort de la brume
+  if (sorte === 'intro') { fonds3dAmbiance({ sol: SOL_INTRO, ecl: ECL_INTRO, duree: debut ? 0 : 6 }); fonds3dAmbiance({ brume: 0, duree: debut ? 4.5 : 6 }); }
+  else if (sorte === 'fin') { fonds3dAmbiance({ sol: -9, ecl: 0, duree: debut ? 0 : 9 }); fonds3dAmbiance({ brume: 0, duree: debut ? 4.5 : 9 }); }
+  else { fonds3dAmbiance({ sol: 6, ecl: 0, duree: debut ? 0 : 7 }); fonds3dAmbiance({ brume: .12, duree: debut ? 4.5 : 7 }); }
 }
 function gererHabillages(st, scene) {
-  if (fond3dDirect) fond3dDirect.classList.toggle('cachee', scene === 'intro' || scene === 'fin');
+  ambianceDesert(scene, st);
   // un thème 3D apporte son intro et son outro tant qu'on n'en a pas choisi d'autres
   if (!st.introStyle && theme.introStyle) st.introStyle = theme.introStyle;
   if (!st.outroStyle && theme.outroStyle) st.outroStyle = theme.outroStyle;
-  const ctx = { titre: session.titre, hote: session.hote, handle: session.handle || HANDLE_DEFAUT, vertical: VERTICAL, t: k => texteDe(session, k),
+  // le désert du plateau reste à l'écran derrière l'intro et l'outro « Désert » ; les autres visuels ont leur propre fond
+  const commun = !!fond3dDirect && DESERT;
+  const garde = sc => commun && habillageDe(sc, sc === 'intro' ? st.introStyle : st.outroStyle) === 'desert';
+  if (fond3dDirect) fond3dDirect.classList.toggle('cachee', (scene === 'intro' && !garde('intro')) || (scene === 'fin' && !garde('fin')));
+  const ctx = { titre: session.titre, hote: session.hote, handle: session.handle || HANDLE_DEFAUT, vertical: VERTICAL, t: k => texteDe(session, k), fondCommun: commun,
     invites: (st.onair || []).map(id => (st.noms || {})[id]).filter(Boolean) };
   const avantI = $('#intro').dataset.style, avantF = $('#fin').dataset.style;
   poserHabillage($('#intro'), 'intro', st.introStyle, ctx);
@@ -977,6 +1017,8 @@ function gererHabillages(st, scene) {
 /* ----- Compte à rebours de l'intro ----- */
 function compteARebours() {
   const el = $('#compte'), info = $('#intro-info'), intro = $('#intro');
+  // le désert en 3D : le ciel suit le minuteur tout seul (cielIntro) ; ici, seulement l'éclat du titre pendant l'éclipse
+  if (ambianceAvant === 'intro') { const ecl = cielIntro().ecl; intro.dataset.eclipse = ecl >= 1 ? 'totale' : ecl > .3 ? 'en-cours' : ''; }
   if (!etat || !etat.fin) { el.textContent = ''; info.textContent = texteDe(session, 'introInfo'); intro.dataset.compte = 'aucun'; intro.style.setProperty('--p', 0); return; }
   const ms = etat.fin - Date.now();
   // --p : la part du temps déjà écoulée (0 au départ, 1 à la fin), pour les anneaux et les barres des visuels

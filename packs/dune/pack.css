@@ -31,6 +31,8 @@
 [data-pack="dune"] .tuile.parle .nom, [data-pack="dune"][data-plateau="mur"] .tuile.parle .nom { color: color-mix(in srgb, var(--accent) 45%, #fff); background: linear-gradient(0deg, rgba(10,4,1,.82), rgba(10,4,1,.45) 55%, transparent); }
 [data-pack="dune"] .tuile.parle .nom::before { background: var(--accent); box-shadow: 0 0 12px var(--accent); }
 [data-pack="dune"] .tuile.petite .nom, [data-pack="dune"][data-plateau="mur"] .tuile.petite .nom { font-size: 14px; letter-spacing: .24em; padding: 26px 12px 10px 32px; background-position: 0 0; background-size: auto; }
+/* petite caméra qui parle : le plateau « mur » y pose une pastille de 7 px, qui répéterait notre dégradé en rayures */
+[data-pack="dune"][data-plateau="mur"] .tuile.tuile.petite.parle .nom { background-position: 0 0; background-size: auto; }
 [data-pack="dune"] .tuile.petite .nom::before { left: 14px; bottom: 13px; width: 6px; height: 6px; }
 [data-pack="dune"] body.vertical .tuile .nom { font-size: 26px; }
 [data-pack="dune"] .tuile .attente { background: radial-gradient(ellipse at 50% 70%, #3a1d0c, #0d0704 70%); color: #b39a7d; }

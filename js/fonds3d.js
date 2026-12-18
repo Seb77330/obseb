@@ -1,4 +1,5 @@
-/* MESA : fonds en 3D calculés par la carte graphique (WebGL) pour les visuels Bande-annonce, Plateau et Motion.
+/* MESA : fonds en 3D calculés par la carte graphique (WebGL) pour les visuels Bande-annonce, Plateau, Motion
+   et Désert (ce dernier, plus lourd, a son propre fichier : js/fonds3d-desert.js).
    Optimisé pour presque toutes les machines : dessin en petite taille puis agrandi, 30 images par seconde au plus,
    rien quand la scène n'est pas à l'écran, finesse qui baisse toute seule si l'ordinateur peine, image fixe en dernier recours.
    Seules les couleurs du thème (--accent) entrent dans le calcul. */
@@ -124,91 +125,6 @@ void main(){
   c=finition(c*F,p);
   gl_FragColor=vec4(c,1.);
 }`,
-/* D : désert au crépuscule (façon Arrakis) : dunes en couches, crêtes nettes, sable soufflé, brume chaude,
-   soleil voilé, deux lunes, et de temps en temps le sable qui ondule au loin, comme si quelque chose passait dessous. */
-d: `
-float n1(float x){ float i=floor(x), f=fract(x); f=f*f*(3.-2.*f); return mix(h21(vec2(i,3.7)),h21(vec2(i+1.,3.7)),f); }
-float crete(float x){
-  float v=0., a=.62, fr=1.;
-  for(int i=0;i<3;i++){ float n=n1(x*fr+float(i)*13.1)*2.-1.; float r=1.-sqrt(n*n+.012); v+=a*r*r; fr*=2.15; a*=.33; }
-  return v;
-}
-float vague(float x){
-  float ph=fract(T/26.); float wx=mix(-1.7,1.7,ph);
-  float on=smoothstep(0.,.1,ph)*smoothstep(1.,.88,ph);
-  return on*exp(-pow((x-wx)/.12,2.))*(.026+.005*sin(T*2.3+x*30.));
-}
-void main(){
-  vec2 p=(gl_FragCoord.xy-.5*R)/R.y;
-  vec3 sable=mix(vec3(1.15,.55,.22),A*1.2,.4);
-  vec3 brume=mix(vec3(1.5,.92,.55),sable,.25);
-  vec3 ombre=mix(vec3(.11,.045,.025),A*.12,.3);
-  float hz=-.07;
-  vec2 sol=vec2(min(.36,.3*R.x/R.y),hz+.17);
-  float dy=p.y-hz;
-  vec3 c=mix(brume*1.08,mix(vec3(.55,.2,.09),A*.5,.3),smoothstep(0.,.42,dy));
-  c=mix(c,vec3(.13,.045,.03),smoothstep(.3,.8,dy));
-  float ds=length(p-sol);
-  c+=vec3(1.5,1.1,.75)*(smoothstep(.06,.052,ds)*.8+exp(-ds*9.)*.6+exp(-ds*2.6)*.3)*E;
-  c+=vec3(1.3,.82,.5)*exp(-abs(dy)*11.)*.45;
-  float vo=fbm(vec2(p.x*1.2-T*.025,p.y*6.)*1.7);
-  c=mix(c,brume,smoothstep(.4,.9,vo)*.4*smoothstep(.45,0.,dy));
-  vec2 l1=vec2(-.62,.36), l2=vec2(-.5,.41);
-  c+=vec3(1.,.88,.75)*(smoothstep(.024,.02,length(p-l1))*.18+smoothstep(.012,.009,length(p-l2))*.15+exp(-length(p-l1)*30.)*.06)*E;
-  float cam=T*.011;
-  float px=1.6/R.y;
-  float xr=p.x*1.3+cam*.4+40.;
-  float roc=hz+.008+.075*pow(n1(xr),3.)*smoothstep(.2,.6,n1(xr*.31))+.008*n1(xr*14.)+.004*n1(xr*37.);
-  c=mix(c,mix(brume*.62,c,.35),smoothstep(px,-px,p.y-roc));
-  for(int i=0;i<4;i++){
-    float k=float(i);
-    float prof=1.-k/3.;
-    float base=hz-.02-k*.05-k*k*.012;
-    float amp=.03+k*.03+k*k*.012;
-    float fq=2.8-k*.6;
-    float x=p.x*fq+cam*(1.+k*2.4)+k*7.3;
-    float h=base+amp*crete(x);
-    if(i==1) h+=vague(p.x);
-    float cov=smoothstep(px,-px,p.y-h);
-    if(cov>0.){
-      float d=clamp((h-p.y)/(amp*1.3+.04),0.,1.);
-      float xs=x-d*.12;
-      float e=.02;
-      float pente=(n1(xs+e)-n1(xs-e))/(2.*e)+.35*(n1(xs*2.15+13.1+e)-n1(xs*2.15+13.1-e))/(2.*e);
-      float face=smoothstep(-.5,.6,pente);
-      vec3 lum=mix(sable*.42,brume*.85,prof*.65);
-      vec3 noir=mix(ombre,sable*.32,prof*.7);
-      vec3 col=mix(noir,lum,face*(.45+.55*prof))*(1.-.5*d*(1.-prof));
-      float rides=sin(p.x*fq*70.+p.y*140.+n1(x*7.)*9.);
-      col*=1.+rides*.06*(1.-prof)*(.3+face);
-      float bord=exp(-max(h-p.y,0.)*(320.-k*60.));
-      col+=vec3(1.6,1.05,.62)*bord*(.5+.4*(1.-prof))*E;
-      col=mix(col,brume*.95,clamp(prof*.8,0.,1.)*(1.-d*.3));
-      c=mix(c,col,cov);
-    }
-    float au=p.y-h;
-    if(au>0.&&au<.25){
-      float pan=fbm(vec2(x*2.6-T*(.45+k*.3),au*(30.-k*6.)-T*.25+k*3.))*exp(-au*(24.-k*4.));
-      c=mix(c,brume*1.05,clamp(pan*pan*1.8*E*(.35+.35*(1.-prof)),0.,.55));
-    }
-  }
-  float ph=fract(T/26.); float wx=mix(-1.7,1.7,ph);
-  float on=smoothstep(0.,.1,ph)*smoothstep(1.,.88,ph);
-  float nuage=fbm(vec2((p.x-wx)*7.-T*.5,p.y*10.))*exp(-pow((p.x-wx+.1)/.2,2.))*exp(-abs(p.y-hz+.07)*12.)*on;
-  c=mix(c,brume,clamp(nuage*1.4*E,0.,.5));
-  float voile=fbm(vec2(p.x*1.1-T*.08,p.y*7.+T*.02)*2.)*fbm(vec2(p.x*2.7-T*.15,p.y*3.)+4.);
-  c=mix(c,brume,clamp(voile*.5*E*smoothstep(.5,-.3,p.y),0.,.3));
-  for(int l=0;l<2;l++){
-    float k=float(l), sc=24.+k*22.;
-    vec2 q=p*sc+vec2(-T*(1.3+k*.9),T*.06+sin(T*.3+k)*.2);
-    vec2 id=floor(q), gv=fract(q)-.5;
-    float hh=h21(id+k*31.);
-    float g=smoothstep(.07,.0,length(gv-(vec2(h21(id+1.3),h21(id+5.9))-.5)*.7))*step(.87,hh);
-    c+=brume*g*.22*E;
-  }
-  c=finition(c*F,p);
-  gl_FragColor=vec4(c,1.);
-}`,
 /* C : métal liquide (gouttes qui fusionnent), reflets irisés */
 c: `
 float smin(float a,float b,float k){ float h=clamp(.5+.5*(b-a)/k,0.,1.); return mix(b,a,h)-k*h*(1.-h); }
@@ -262,6 +178,46 @@ const FONDS3D_ACTIFS = [];
 const FONDS3D_PAS = 1000 / 30;                 // 30 images par seconde suffisent pour un fond
 const FONDS3D_CLE = 'obseb:materiel3d';
 let fonds3dT0 = performance.now(), fonds3dAvant = 0, fonds3dBoucle = false;
+/* Réglages par fond. Les trois premiers sont doux : dessinés en petit puis agrandis.
+   Le désert (d) se dessine en deux temps : le relief, à une finesse qui suit la vraie vitesse de la carte graphique
+   (mesure : on attend la fin du dessin en relisant un pixel, de temps en temps), puis l'image finale, toujours en
+   pleine définition : le ciel, le soleil, les lunes et le grain restent nets même quand le relief est calculé plus petit. */
+const FONDS3D_REGLAGES = {
+  a: { depart: .38, min: .18, max: .5, large: 1280 }, b: { depart: .38, min: .18, max: .5, large: 1280 }, c: { depart: .3, min: .18, max: .5, large: 1280 },
+  d: { depart: .5, min: .25, max: 1, large: 1920, mesure: true, puissance: 'default' }
+};
+const FONDS3D_ESSAI = /[?&]d3=max\b/.test(location.search);    // essais et captures : pleine définition, sans réglage automatique
+const FONDS3D_FINESSE = +((/[?&]d3e=([\d.]+)/.exec(location.search) || [])[1] || 0);   // essais : finesse imposée
+const FONDS3D_TFIXE = (/[?&]d3t=([\d.]+)/.exec(location.search) || [])[1];             // essais : le temps arrêté
+
+/* L'ambiance du désert, la même pour tous ses fonds : hauteur du soleil (degrés), éclipse (0 à 1), brume (0 à 1).
+   fonds3dAmbiance({ sol: -9, duree: 8 }) : on y va en douceur, en `duree` secondes.
+   Une cible peut être une fonction (le soleil qui suit le compte à rebours) : on la rejoint en douceur, puis on la suit
+   image par image, sans à-coup. `relance` repart de ce qui est à l'écran même si la cible est la même
+   (elle vient de sauter : le minuteur a été changé). */
+const FONDS3D_AMB = { sol: { de: 7, vers: 7, t0: 0, duree: 0 }, ecl: { de: 0, vers: 0, t0: 0, duree: 0 }, brume: { de: 0, vers: 0, t0: 0, duree: 0 } };
+const FONDS3D_VU = { sol: 7, ecl: 0, brume: 0, quand: -1e9 };          // ce que la dernière image a montré
+function fonds3dValeur(k, now) {
+  const a = FONDS3D_AMB[k], vers = typeof a.vers === 'function' ? a.vers() : a.vers;
+  if (!a.duree || now >= a.t0 + a.duree) return vers;
+  const x = Math.max(0, (now - a.t0) / a.duree);
+  return a.de + (vers - a.de) * x * x * (3 - 2 * x);
+}
+function fonds3dAmbiance(o) {
+  const now = performance.now(), duree = Math.max(0, (o.duree || 0) * 1000);
+  for (const k of ['sol', 'ecl', 'brume']) {
+    const v = o[k];
+    if ((typeof v !== 'number' && typeof v !== 'function') || (v === FONDS3D_AMB[k].vers && !o.relance)) continue;
+    const de = o.relance && now - FONDS3D_VU.quand < 1500 ? FONDS3D_VU[k] : fonds3dValeur(k, now);
+    FONDS3D_AMB[k] = { de, vers: v, t0: now, duree };
+  }
+  for (const f of FONDS3D_ACTIFS) if (f.fige) f.refaire = now + duree;     // une image fixe se refait une fois l'ambiance arrivée
+}
+/* Image fixe (ordinateur trop juste) et ciel qui bouge : on la refait quand le ciel a vraiment changé, pas plus d'une fois toutes les 4 s */
+function fonds3dCielBouge(f, now) {
+  if (!f.u || !f.u.uM || f.refaire || now - f.figeQuand < 4000) return false;     // seul le désert a un ciel
+  return Math.abs(fonds3dValeur('sol', now) - f.figeSol) > .3 || Math.abs(fonds3dValeur('ecl', now) - f.figeEcl) > .05;
+}
 
 function fonds3dCouleur(el) {
   const v = getComputedStyle(el).getPropertyValue('--accent').trim() || '#FFD21F';
@@ -270,30 +226,80 @@ function fonds3dCouleur(el) {
   const n = parseInt(m[1], 16);
   return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255];
 }
-function fonds3dProgramme(gl, fx) {
-  const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return gl.getShaderParameter(s, gl.COMPILE_STATUS) ? s : null; };
-  const vs = sh(gl.VERTEX_SHADER, FONDS3D_VERT), fs = sh(gl.FRAGMENT_SHADER, FONDS3D_COMMUN + FONDS3D[fx]);
-  if (!vs || !fs) return null;
-  const pr = gl.createProgram(); gl.attachShader(pr, vs); gl.attachShader(pr, fs); gl.linkProgram(pr);
-  if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return null;
-  gl.useProgram(pr);
-  const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-  const la = gl.getAttribLocation(pr, 'a'); gl.enableVertexAttribArray(la); gl.vertexAttribPointer(la, 2, gl.FLOAT, false, 0, 0);
-  const U = n => gl.getUniformLocation(pr, n);
-  return { uR: U('R'), uT: U('T'), uA: U('A'), uF: U('F'), uE: U('E') };
+/* Lance la fabrication d'un programme sans attendre le résultat : la page continue pendant que la carte graphique travaille */
+function fonds3dLier(gl, vsrc, fsrc) {
+  const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
+  const pr = gl.createProgram();
+  gl.attachShader(pr, sh(gl.VERTEX_SHADER, vsrc)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, fsrc));
+  gl.bindAttribLocation(pr, 0, 'a');
+  gl.linkProgram(pr);
+  return pr;
 }
-/* Lance un fond sur un <canvas>. Renvoie false si la carte graphique ne suit pas (le CSS de repli reste alors visible). */
-function lancerFond3D(cv, fx, force = 1) {
+function fonds3dUniformes(gl, pr) {
+  if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return null;
+  const U = n => gl.getUniformLocation(pr, n);
+  return { pr, uR: U('R'), uT: U('T'), uA: U('A'), uF: U('F'), uE: U('E'), uM: U('M'), uS: U('S'), uK: U('K') };
+}
+function fonds3dTriangle(gl) {
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+}
+/* Un fond simple, prêt tout de suite (sert au test du matériel) */
+function fonds3dProgramme(gl, fx) {
+  if (typeof FONDS3D[fx] !== 'string') return null;
+  const u = fonds3dUniformes(gl, fonds3dLier(gl, FONDS3D_VERT, FONDS3D_COMMUN + FONDS3D[fx]));
+  if (!u) return null;
+  gl.useProgram(u.pr); fonds3dTriangle(gl);
+  return u;
+}
+/* Prépare les programmes d'un fond : un seul dessin (a, b, c) ou deux (le désert : le relief, puis l'image finale) */
+function fonds3dPreparer(f) {
+  const gl = f.gl, src = FONDS3D[f.fx], seul = typeof src === 'string';
+  fonds3dTriangle(gl);
+  f.u = null; f.fin = null; f.cible = null;
+  f.attente = [fonds3dLier(gl, seul ? FONDS3D_VERT : src.vert, seul ? FONDS3D_COMMUN + src : src.frag)];
+  if (!seul && src.final) f.attente.push(fonds3dLier(gl, src.vert, src.final));
+  f.para = gl.getExtension('KHR_parallel_shader_compile');
+}
+/* Les programmes sont-ils prêts ? true : oui ; false : pas encore ; null : la carte graphique n'en veut pas. */
+function fonds3dPret(f, attendre) {
+  if (!f.attente) return !!f.u;
+  const gl = f.gl;
+  if (!attendre && f.para && !f.attente.every(p => gl.getProgramParameter(p, f.para.COMPLETION_STATUS_KHR))) return false;
+  const u = f.attente.map(p => fonds3dUniformes(gl, p));
+  f.attente = null;
+  if (u.some(x => !x)) return null;
+  f.u = u[0]; f.fin = u[1] || null;
+  return true;
+}
+/* Lance un fond sur un <canvas>. Renvoie false si la carte graphique ne suit pas (le CSS de repli reste alors visible).
+   opt.max : finesse à ne pas dépasser.
+   opt.trous : fonction qui renvoie les éléments opaques posés devant le fond (les caméras) : inutile de calculer derrière.
+   opt.racines : éléments à surveiller pour savoir tout de suite quand ces caméras bougent ou s'en vont.
+   opt.echec : appelée si la carte graphique refuse le fond après coup (le désert se prépare sans bloquer la page). */
+function lancerFond3D(cv, fx, force = 1, opt = {}) {
   if (!cv || !FONDS3D[fx]) return false;
-  const gl = cv.getContext('webgl', { antialias: false, alpha: false, depth: false, stencil: false, powerPreference: 'low-power', preserveDrawingBuffer: false });
+  const reg = FONDS3D_REGLAGES[fx] || FONDS3D_REGLAGES.a;
+  const gl = cv.getContext('webgl', { antialias: false, alpha: false, depth: false, stencil: false, powerPreference: reg.puissance || 'low-power', preserveDrawingBuffer: false });
   if (!gl) return false;
-  const u = fonds3dProgramme(gl, fx);
-  if (!u) return false;
-  // finesse de départ : le fond est dessiné en petit puis agrandi (un fond doux n'a pas besoin de 1080p)
-  const f = { cv, gl, u, fx, force, echelle: fx === 'c' ? .3 : .38, temps: [], fige: false, couleur: fonds3dCouleur(cv), vu: 0 };
+  const max = Math.min(reg.max, opt.max || reg.max);
+  const f = { cv, gl, fx, force, reg, max, opt, u: null, fin: null, cible: null, attente: null, echelle: FONDS3D_FINESSE || (FONDS3D_ESSAI ? max : Math.min(reg.depart, max)), temps: [], fige: false, mort: false,
+    couleur: fonds3dCouleur(cv), image: 0, sonde: 2, lourd: 0, refaire: 0, figeSol: 0, figeEcl: 0, figeQuand: 0, px: new Uint8Array(4), trousCle: '', trousStables: 0, zones: null, masque: false, troue: false, memo: {} };
+  fonds3dPreparer(f);
+  if (typeof FONDS3D[fx] === 'string') {
+    if (fonds3dPret(f, true) !== true) return false;       // les fonds simples répondent tout de suite, comme avant
+    cv.classList.add('actif');
+  }
   FONDS3D_ACTIFS.push(f);
-  cv.classList.add('actif');
+  // carte graphique réinitialisée (veille, pilote) : on repart proprement plutôt que de rester noir
+  cv.addEventListener('webglcontextlost', e => e.preventDefault());
+  cv.addEventListener('webglcontextrestored', () => { fonds3dPreparer(f); f.image = 0; f.sonde = 2; });
+  // une caméra qui bouge, s'estompe ou s'en va : on rebouche derrière elle tout de suite, avant même que la page ne l'affiche
+  if (opt.trous && opt.racines && typeof MutationObserver === 'function') {
+    const obs = new MutationObserver(() => { if (fonds3dBouge(f)) fonds3dDessiner(f, performance.now(), true); });
+    for (const el of opt.racines) obs.observe(el, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class', 'hidden'] });
+  }
   if (!fonds3dBoucle) { fonds3dBoucle = true; requestAnimationFrame(fonds3dTour); setInterval(fonds3dAjuster, 2000); }
   return true;
 }
@@ -304,36 +310,203 @@ function fonds3dVisible(f) {
 }
 function fonds3dTour(now) {
   requestAnimationFrame(fonds3dTour);
-  if (document.hidden || now - fonds3dAvant < FONDS3D_PAS - 2) return;
-  fonds3dAvant = now;
-  const T = (now - fonds3dT0) / 1000;
+  if (document.hidden) return;
+  const tour = now - fonds3dAvant >= FONDS3D_PAS - 2;
+  if (tour) fonds3dAvant = now;
   for (let i = FONDS3D_ACTIFS.length - 1; i >= 0; i--) {
     const f = FONDS3D_ACTIFS[i];
     if (!f.cv.isConnected) { const e = f.gl.getExtension('WEBGL_lose_context'); if (e) e.loseContext(); FONDS3D_ACTIFS.splice(i, 1); continue; }
-    if (f.fige || !fonds3dVisible(f)) continue;
-    // taille réelle à l'écran × finesse (la page est mise à l'échelle : on se base sur ce qui est vraiment affiché)
-    const r = f.cv.getBoundingClientRect();
-    const w = Math.max(160, Math.min(1280, Math.round(r.width * Math.min(devicePixelRatio || 1, 2) * f.echelle)));
-    const h = Math.max(90, Math.round(w * r.height / Math.max(1, r.width)));
-    if (f.cv.width !== w || f.cv.height !== h) { f.cv.width = w; f.cv.height = h; }
-    const gl = f.gl, t1 = performance.now();
-    gl.viewport(0, 0, w, h);
-    gl.uniform2f(f.u.uR, w, h); gl.uniform1f(f.u.uT, T);
-    gl.uniform3f(f.u.uA, f.couleur[0], f.couleur[1], f.couleur[2]);
-    gl.uniform1f(f.u.uF, .65 + .35 * f.force); gl.uniform1f(f.u.uE, f.force);
-    gl.drawArrays(gl.TRIANGLES, 0, 3);
-    f.temps.push(performance.now() - t1);
+    if (tour && f.fige && fonds3dCielBouge(f, now)) f.refaire = now;
+    if (tour) fonds3dDessiner(f, now, false);
+    else if (fonds3dBouge(f)) fonds3dDessiner(f, now, true);      // entre deux images, on vérifie quand même que rien n'a bougé
   }
 }
-/* Toutes les 2 s : trop lent → moins fin ; toujours trop lent au plus bas → image fixe. Assez rapide → un peu plus fin. */
+
+/* ----- Derrière les caméras, inutile de calculer le désert : on ne dessine que ce qui dépasse ----- */
+/* Un élément cache-t-il vraiment tout ce qui est derrière lui ? (opaque, droit, à angles presque vifs, ni découpé ni en fondu) */
+function fonds3dOpaque(el, fin, vus) {
+  const cs = getComputedStyle(el);
+  if (cs.opacity !== '1' || cs.visibility !== 'visible' || cs.display === 'none') return false;
+  if (cs.clipPath && cs.clipPath !== 'none') return false;
+  const mq = cs.maskImage || cs.webkitMaskImage; if (mq && mq !== 'none') return false;
+  if (parseFloat(cs.borderTopLeftRadius) > 6 || /%/.test(cs.borderTopLeftRadius)) return false;
+  if (!/^rgb\(/.test(cs.backgroundColor)) return false;                         // fond transparent ou translucide
+  const tr = cs.transform;
+  if (tr && tr !== 'none') { const m = /^matrix\(([^)]+)\)$/.exec(tr); if (!m) return false; const v = m[1].split(',').map(Number); if (Math.abs(v[1]) > 1e-4 || Math.abs(v[2]) > 1e-4) return false; }
+  // ses parents non plus ne doivent pas être en fondu
+  for (let p = el.parentElement; p && p !== fin; p = p.parentElement) {
+    if (!vus.has(p)) { const c = getComputedStyle(p); vus.set(p, c.opacity === '1' && c.visibility === 'visible' && (!c.clipPath || c.clipPath === 'none')); }
+    if (!vus.get(p)) return false;
+  }
+  return true;
+}
+/* Les rectangles que les caméras cachent en ce moment (en parts de l'image, origine en bas à gauche), et leur signature */
+function fonds3dTrous(f, r) {
+  const els = f.opt.trous();
+  let cle = '';
+  const trous = [], vus = new Map(), fin = f.cv.parentElement;
+  const m = 3 * r.width / (f.cv.offsetWidth || r.width);                        // 3 px de marge, à l'échelle de la page
+  for (const el of els || []) {
+    const b = el.getBoundingClientRect();
+    if (b.width < 80 * m / 3 || b.height < 80 * m / 3 || !fonds3dOpaque(el, fin, vus)) continue;
+    const t = [Math.max(0, (b.left + m - r.left) / r.width), Math.max(0, (r.bottom - b.bottom + m) / r.height), Math.min(1, (b.right - m - r.left) / r.width), Math.min(1, (r.bottom - b.top - m) / r.height)];
+    if (t[2] - t[0] < .02 || t[3] - t[1] < .02) continue;
+    trous.push(t); cle += t.map(v => v.toFixed(4)).join(',') + ';';
+  }
+  return { trous, cle };
+}
+/* La dernière image a été dessinée avec des trous, et une caméra a bougé depuis : il faut reboucher. */
+function fonds3dBouge(f) {
+  if (!f.troue || !f.image || f.mort || !fonds3dVisible(f)) return false;
+  return fonds3dTrous(f, f.cv.getBoundingClientRect()).cle !== f.trousCle;
+}
+/* Renvoie les zones encore visibles, ou null s'il faut tout dessiner (rien à cacher, ou des caméras encore en mouvement). */
+function fonds3dZones(f, r) {
+  if (!f.opt.trous || r.width < 2) return null;
+  const { trous, cle } = fonds3dTrous(f, r);
+  if (cle !== f.trousCle) { f.trousCle = cle; f.trousStables = 0; f.zones = null; return null; }
+  if (!cle || ++f.trousStables < 3) return null;
+  if (!f.zones) f.zones = fonds3dDecouper(trous);
+  return f.zones.length <= 72 ? f.zones : null;
+}
+/* L'image moins les rectangles cachés : une liste de rectangles qui ne se chevauchent pas */
+function fonds3dDecouper(trous) {
+  let zones = [[0, 0, 1, 1]];
+  for (const t of trous) {
+    const suite = [];
+    for (const z of zones) {
+      if (t[0] >= z[2] || t[2] <= z[0] || t[1] >= z[3] || t[3] <= z[1]) { suite.push(z); continue; }
+      if (t[1] > z[1]) suite.push([z[0], z[1], z[2], t[1]]);
+      if (t[3] < z[3]) suite.push([z[0], t[3], z[2], z[3]]);
+      const y0 = Math.max(z[1], t[1]), y1 = Math.min(z[3], t[3]);
+      if (t[0] > z[0]) suite.push([z[0], y0, t[0], y1]);
+      if (t[2] < z[2]) suite.push([t[2], y0, z[2], y1]);
+    }
+    zones = suite;
+  }
+  return zones;
+}
+
+/* Dessine une image d'un fond. `entier` : sans rien sauter derrière les caméras. */
+function fonds3dDessiner(f, now, entier) {
+  const gl = f.gl;
+  if (f.mort || !fonds3dVisible(f) || gl.isContextLost()) return;
+  if (f.attente) {
+    const p = fonds3dPret(f, false);
+    if (p === false) return;
+    if (p === null) { f.mort = true; f.cv.classList.remove('actif'); if (f.opt.echec) f.opt.echec(); return; }
+  }
+  if (f.fige) { if (!f.refaire || now < f.refaire) return; f.refaire = 0; entier = true; }
+  const T = FONDS3D_TFIXE ? +FONDS3D_TFIXE : (now - fonds3dT0) / 1000;
+  // taille réelle à l'écran (la page est mise à l'échelle : on se base sur ce qui est vraiment affiché)
+  const r = f.cv.getBoundingClientRect();
+  const plein = Math.min(f.reg.large, r.width * Math.min(devicePixelRatio || 1, 2));
+  const t1 = performance.now();
+  const sol = fonds3dValeur('sol', now), ecl = fonds3dValeur('ecl', now), brume = fonds3dValeur('brume', now);
+  FONDS3D_VU.sol = sol; FONDS3D_VU.ecl = ecl; FONDS3D_VU.brume = brume; FONDS3D_VU.quand = now;
+  if (f.fige) { f.figeSol = sol; f.figeEcl = ecl; f.figeQuand = now; }
+  const uniformes = (u, w, h) => {
+    gl.useProgram(u.pr);
+    gl.viewport(0, 0, w, h);
+    gl.uniform2f(u.uR, w, h); gl.uniform1f(u.uT, T);
+    gl.uniform3f(u.uA, f.couleur[0], f.couleur[1], f.couleur[2]);
+    gl.uniform1f(u.uF, .65 + .35 * f.force); gl.uniform1f(u.uE, f.force);
+    if (u.uM) gl.uniform4f(u.uM, sol * Math.PI / 180, ecl, brume, f.opt.vue || 0);
+  };
+  let zones = null;
+  if (!f.fin) {
+    // un seul dessin, en petite taille, que la page agrandit
+    const w = Math.max(160, Math.round(plein * f.echelle)), h = Math.max(90, Math.round(w * r.height / Math.max(1, r.width)));
+    if (f.cv.width !== w || f.cv.height !== h) { f.cv.width = w; f.cv.height = h; }
+    uniformes(f.u, w, h);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  } else {
+    // deux dessins : le relief dans une image intermédiaire, puis l'image finale à la taille de l'écran
+    const W = Math.max(160, Math.round(plein)), H = Math.max(90, Math.round(W * r.height / Math.max(1, r.width)));
+    const w = Math.max(96, Math.round(W * f.echelle)), h = Math.max(54, Math.round(H * f.echelle));
+    if (f.cv.width !== W || f.cv.height !== H) { f.cv.width = W; f.cv.height = H; }
+    if (!f.cible) {
+      const tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      f.cible = { tex, fb: gl.createFramebuffer(), w: 0, h: 0 };
+    }
+    gl.bindTexture(gl.TEXTURE_2D, f.cible.tex);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, f.cible.fb);
+    let neuf = false;
+    if (f.cible.w !== w || f.cible.h !== h) {
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, f.cible.tex, 0);
+      f.cible.w = w; f.cible.h = h; neuf = true;
+    }
+    zones = entier || neuf ? null : fonds3dZones(f, r);
+    const passe = (u, cw, ch, marge) => {
+      uniformes(u, cw, ch);
+      if (u.uS) gl.uniform1i(u.uS, 0);
+      if (u.uK) gl.uniform3f(u.uK, 1 / w, 1 / h, w / W);
+      if (!zones) { gl.drawArrays(gl.TRIANGLES, 0, 3); return; }
+      gl.enable(gl.SCISSOR_TEST);
+      for (const z of zones) {
+        const x0 = Math.max(0, Math.floor(z[0] * cw) - marge), y0 = Math.max(0, Math.floor(z[1] * ch) - marge);
+        const x1 = Math.min(cw, Math.ceil(z[2] * cw) + marge), y1 = Math.min(ch, Math.ceil(z[3] * ch) + marge);
+        if (x1 > x0 && y1 > y0) { gl.scissor(x0, y0, x1 - x0, y1 - y0); gl.drawArrays(gl.TRIANGLES, 0, 3); }
+      }
+      gl.disable(gl.SCISSOR_TEST);
+    };
+    passe(f.u, w, h, 3);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    if (zones) {
+      // derrière les caméras : un aplat couleur sable plutôt que du noir, au cas où l'une d'elles s'estompe entre deux images
+      const nuit = Math.min(1, Math.max(0, (-sol - 2) / 6));
+      gl.clearColor(.42 * (1 - nuit) + .03 * nuit, .28 * (1 - nuit) + .045 * nuit, .17 * (1 - nuit) + .09 * nuit, 1);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+    }
+    passe(f.fin, W, H, 0);
+    // la finesse se règle à part selon que les caméras cachent le décor ou non : on retrouve la bonne en changeant de scène
+    const masque = !!zones || f.trousCle !== '';
+    if (!entier && masque !== f.masque) {
+      if (!FONDS3D_ESSAI && !FONDS3D_FINESSE) {
+        f.memo[f.masque ? 'm' : 'p'] = f.echelle;
+        f.echelle = f.memo[masque ? 'm' : 'p'] || (masque ? f.echelle : Math.min(f.echelle, f.reg.depart));
+        f.sonde = 3;
+      }
+      f.masque = masque;
+    }
+    f.troue = !!zones;
+  }
+  if (!f.image++) f.cv.classList.add('actif');
+  if (!f.reg.mesure) { f.temps.push(performance.now() - t1); return; }
+  // le désert : de temps en temps, on attend la fin réelle du dessin pour savoir ce qu'il coûte
+  if (FONDS3D_ESSAI || FONDS3D_FINESSE || f.fige || entier || (f.masque && !zones) || --f.sonde > 0) return;
+  gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, f.px);
+  fonds3dRegler(f, performance.now() - t1);
+}
+/* Finesse du désert d'après une mesure (ms pour une image). On vise 11 ms : à 30 images par seconde,
+   la carte graphique garde les deux tiers de son temps pour les caméras et l'encodage. */
+function fonds3dRegler(f, ms) {
+  if (f.image <= 3) { f.sonde = 2; return; }                    // les premières images comptent la mise en route
+  if (ms > 15) {
+    if (f.echelle <= f.reg.min + .001) {
+      // au plus petit et toujours trop lourd : trois mesures de suite, puis une seule belle image, fixe
+      if (ms > 26 && ++f.lourd >= 3) { f.fige = true; f.echelle = Math.min(f.max, .8); f.refaire = 1; f.cv.classList.add('fige'); return; }
+    } else f.lourd = 0;
+    f.echelle = Math.max(f.reg.min, f.echelle * Math.min(.92, Math.max(.6, Math.sqrt(11 / ms))));
+    f.sonde = 6;
+  } else if (ms < 6.5 && f.echelle < f.max - .001) {
+    f.lourd = 0;
+    f.echelle = Math.min(f.max, f.echelle * Math.min(1.25, Math.sqrt(9 / Math.max(ms, .5))));
+    f.sonde = 12;
+  } else { f.lourd = 0; f.sonde = 90; }
+}
+/* Toutes les 2 s, pour les fonds doux : trop lent → moins fin ; toujours trop lent au plus bas → image fixe. Assez rapide → un peu plus fin. */
 function fonds3dAjuster() {
   for (const f of FONDS3D_ACTIFS) {
     f.couleur = fonds3dCouleur(f.cv);
-    if (f.temps.length < 5) continue;
+    if (f.reg.mesure || f.temps.length < 5) continue;
     const moy = f.temps.reduce((a, b) => a + b, 0) / f.temps.length; f.temps = [];
-    if (moy > 9 && f.echelle > .18) f.echelle = Math.max(.18, f.echelle * .8);
+    if (moy > 9 && f.echelle > f.reg.min) f.echelle = Math.max(f.reg.min, f.echelle * .8);
     else if (moy > 14) { f.fige = true; f.cv.classList.add('fige'); }
-    else if (moy < 3 && f.echelle < .5) f.echelle = Math.min(.5, f.echelle * 1.1);
+    else if (moy < 3 && f.echelle < f.max) f.echelle = Math.min(f.max, f.echelle * 1.1);
   }
 }
 

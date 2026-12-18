@@ -17,7 +17,7 @@ const HABILLAGES = {
     { id: 'bandeannonce', nom: 'Bande-annonce', desc: 'En 3D : faisceaux dans la brume, reflet d\'objectif, titre en métal', d3: 'a' },
     { id: 'plateau', nom: 'Plateau TV', desc: 'En 3D : studio avec mur LED et sol qui brille, ouverture en lames', d3: 'b' },
     { id: 'motion', nom: 'Motion', desc: 'En 3D : gouttes de métal liquide derrière une carte en verre', d3: 'c' },
-    { id: 'desert', nom: 'Désert', desc: 'En 3D : dunes au crépuscule, sable soufflé, titre qui sort de la brume', d3: 'd' }
+    { id: 'desert', nom: 'Désert', desc: 'En 3D : le soleil descend sur les dunes au rythme du compte à rebours, éclipse totale à zéro, générique des invités', d3: 'd' }
   ],
   fin: [
     { id: 'classique', nom: 'Classique', desc: 'Merci, le titre et ton compte' },
@@ -31,7 +31,7 @@ const HABILLAGES = {
     { id: 'bandeannonce', nom: 'Bande-annonce', desc: 'En 3D : faisceaux dans la brume, générique en métal', d3: 'a' },
     { id: 'plateau', nom: 'Plateau TV', desc: 'En 3D : studio avec mur LED, MERCI géant, ouverture en lames', d3: 'b' },
     { id: 'motion', nom: 'Motion', desc: 'En 3D : gouttes de métal liquide, À très vite sur verre', d3: 'c' },
-    { id: 'desert', nom: 'Désert', desc: 'En 3D : le soleil se couche sur les dunes, générique lent', d3: 'd' }
+    { id: 'desert', nom: 'Désert', desc: 'En 3D : la nuit tombe sur les dunes, étoiles, générique des invités', d3: 'd' }
   ]
 };
 /* Nombre de visuels par formule (le même pour l'intro et l'outro).
@@ -102,6 +102,8 @@ function decorHabillage(scene, id, ctx) {
       desert: `<canvas class="hb-3d"></canvas><div class="hb-cache h"></div><div class="hb-cache b"></div><div class="hb-chaleur"></div>`
     }
   };
+  // thème Désert : le désert du plateau continue derrière l'intro et l'outro (un seul monde, sans coupure)
+  if (id === 'desert' && ctx && ctx.fondCommun) return D[scene][id].replace('<canvas class="hb-3d"></canvas>', '');
   return D[scene][id] || '';
 }
 
@@ -121,11 +123,11 @@ function piecesHabillage(scene, id, ctx) {
   }
   if (scene === 'fin' && id === 'plateau') return `<div class="hb-bandeau" aria-hidden="true"><b>${T('finBandeau').toUpperCase()}</b><div class="hb-fil"><div>${rep(8, () => `<span>${e(ctx.handle || '')}</span>`)}</div></div></div>`;
   if (id === 'desert') {
-    // les autres personnes à l'antenne, en une ligne large et fine (l'animateur est déjà nommé au-dessus)
-    const autres = (ctx.invites || []).filter(n => n && n !== ctx.hote).slice(0, 10);
-    if (!autres.length) return '';
-    const debut = scene === 'fin' ? `${T('finPresente')} ${e(ctx.hote || '')} · ${T('finAvec')}` : T('finAvec');
-    return `<div class="hb-avec" aria-hidden="true"><em>${debut}</em>${autres.map(n => `<span>${e(n)}</span>`).join('<i></i>')}</div>`;
+    // le générique : une carte par personne (l'animateur d'abord), qui se relaient comme au début d'un film
+    const autres = (ctx.invites || []).filter(n => n && n !== ctx.hote).slice(0, 14);
+    const cartes = (ctx.hote ? [[T('finPresente'), e(ctx.hote)]] : []).concat(autres.map(n => [T('finAvec'), e(n)]));
+    const gen = cartes.length ? `<div class="hbd-generique" aria-hidden="true">${cartes.map(c => `<div class="hbd-carte"><em>${c[0]}</em><b>${c[1]}</b></div>`).join('')}</div>` : '';
+    return gen + (scene === 'intro' && ctx.handle ? `<div class="hbd-pied" aria-hidden="true">${e(ctx.handle)}</div>` : '');
   }
   if (scene === 'fin' && id === 'generique') {
     const autres = (ctx.invites || []).filter(n => n && n !== ctx.hote);
@@ -145,12 +147,14 @@ function piecesHabillage(scene, id, ctx) {
 function poserHabillage(section, scene, id, ctx) {
   if (!section) return;
   id = habillageDe(scene, id);
-  const cle = JSON.stringify([id, ctx.titre, ctx.hote, ctx.handle, ctx.invites, ctx.vertical, ctx.t ? Object.keys(TEXTES_DEFAUT).map(ctx.t) : 0]);
+  const cle = JSON.stringify([id, ctx.titre, ctx.hote, ctx.handle, ctx.invites, ctx.vertical, !!ctx.fondCommun, ctx.t ? Object.keys(TEXTES_DEFAUT).map(ctx.t) : 0]);
   if (section.dataset.hbCle === cle) return;
   const change = section.dataset.style !== id;
   section.dataset.hbCle = cle;
   section.dataset.style = id;
+  section.classList.toggle('hb-commun', id === 'desert' && !!ctx.fondCommun);
   section.querySelectorAll('.hb-fond, .hb-piece').forEach(x => x.remove());
+  titreEnLettres(section, id === 'desert', ctx.titre);
   if (id === 'classique') return;
   section.insertAdjacentHTML('afterbegin', `<div class="hb-fond" aria-hidden="true">${decorHabillage(scene, id, ctx)}</div>`);
   const p = piecesHabillage(scene, id, ctx);
@@ -165,7 +169,39 @@ function poserHabillage(section, scene, id, ctx) {
     const ok = typeof lancerFond3D === 'function' && lancerFond3D(cv, d3, 1);
     section.classList.toggle('hb-sans-3d', !ok);
   }
+  if (id === 'desert') relayerGenerique(section);
   if (change) rejouerEntree(section);
+}
+/* Visuel Désert : le titre découpé lettre par lettre (chacune arrive à son tour), remis en texte simple pour les autres visuels */
+function titreEnLettres(section, oui, titre) {
+  const h = section.querySelector('.grand-titre');
+  if (!h || (!oui && !h.dataset.lettres)) return;
+  h.textContent = '';
+  delete h.dataset.lettres;
+  if (!oui) { h.textContent = titre || ''; return; }
+  let i = 0;
+  for (const bout of String(titre || '').split(/(\s+)/)) {
+    if (!bout) continue;
+    if (/^\s+$/.test(bout)) { h.appendChild(document.createTextNode(' ')); continue; }
+    const mot = document.createElement('span'); mot.className = 'hbd-mot';
+    for (const c of Array.from(bout)) { const l = document.createElement('span'); l.className = 'hbd-l'; l.style.setProperty('--i', i++); l.textContent = c; mot.appendChild(l); }
+    h.appendChild(mot);
+  }
+  h.dataset.lettres = '1';
+  h.setAttribute('aria-label', titre || '');
+}
+/* Visuel Désert : les cartes du générique se relaient, une toutes les 4 secondes, en boucle */
+function relayerGenerique(section) {
+  const cartes = [...section.querySelectorAll('.hbd-carte')], n = cartes.length, D = 4200;
+  if (n < 2 || !cartes[0].animate) { cartes.forEach((c, i) => c.classList.toggle('seule', i === 0)); return; }
+  const total = n * D, o = ms => ms / total;
+  cartes.forEach((c, i) => c.animate([
+    { opacity: 0, transform: 'translateY(16px)', filter: 'blur(8px)', offset: 0 },
+    { opacity: 1, transform: 'none', filter: 'blur(0)', offset: o(800) },
+    { opacity: 1, transform: 'none', filter: 'blur(0)', offset: o(D - 700) },
+    { opacity: 0, transform: 'translateY(-10px)', filter: 'blur(6px)', offset: o(D - 100) },
+    { opacity: 0, transform: 'translateY(-10px)', filter: 'blur(6px)', offset: 1 }
+  ], { duration: total, delay: i * D, iterations: Infinity, fill: 'backwards', easing: 'linear' }));
 }
 function rejouerEntree(section) { section.classList.remove('hb-entree'); void section.offsetWidth; section.classList.add('hb-entree'); }
 

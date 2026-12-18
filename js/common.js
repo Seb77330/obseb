@@ -152,11 +152,11 @@ const THEMES = {
     bg: '#07060d', bg2: '#1a1240', accent: '#FF4FA3', text: '#ffffff', muted: '#c2b6e0',
     fontTitle: 'Montserrat', fontBody: 'Inter', deco: 'aucun', fond3d: 'c', introStyle: 'motion', outroStyle: 'motion'
   },
-  /* Thème « Désert » (fait pour la rétrospective Dune) : dunes 3D au crépuscule sous les caméras, intro et outro dédiées */
+  /* Thème « Désert » (fait pour la rétrospective Dune) : un seul désert en vraie 3D (js/fonds3d-desert.js) derrière l'intro, les caméras et l'outro */
   dune: {
-    nom: 'Désert (façon Dune)', desc: 'En 3D : dunes au crépuscule, sable soufflé, soleil voilé, titres larges et fins.',
+    nom: 'Désert (façon Dune)', desc: 'En vraie 3D : on avance dans les dunes, le soleil descend au rythme du compte à rebours jusqu\'à l\'éclipse, nuit étoilée à la fin.',
     bg: '#0d0704', bg2: '#2b1408', accent: '#D9822B', accent2: '#F1C27D', text: '#f4e7d2', muted: '#b39a7d',
-    fontTitle: 'Syncopate', fontBody: 'Inter', deco: 'aucun', fond3d: 'd', fond3dForce: .8, introStyle: 'desert', outroStyle: 'desert',
+    fontTitle: 'Syncopate', fontBody: 'Inter', deco: 'aucun', fond3d: 'd', introStyle: 'desert', outroStyle: 'desert',
     pack: 'dune', plateau: 'mur'
   },
   /* Thèmes spéciaux (fêtes et grands soirs) */
