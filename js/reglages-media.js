@@ -22,7 +22,10 @@ function ReglagesMedia({ boite, cle, texteBouton = 'Démarrer ma caméra', surDe
       <select class="rm-cam"></select>
       <label class="rm-champ">Micro</label>
       <select class="rm-mic"></select>
-      <div class="rm-vu" title="Parle : la barre doit bouger"><i></i></div>${effets ? `
+      <div class="rm-vu" title="Parle : la barre doit bouger"><i></i></div>
+      <p class="rm-aide"></p>
+      <button class="primaire rm-go">${texteBouton}</button>${effets ? `
+      <details class="rm-plus"><summary>Flou, cadrage auto, anti-bruit</summary>
       <label class="rm-champ">Arrière-plan</label>
       <select class="rm-flou">
         <option value="">Net (aucun effet)</option>
@@ -37,10 +40,9 @@ function ReglagesMedia({ boite, cle, texteBouton = 'Démarrer ma caméra', surDe
         <option value="aucun">Aucun : casque et bon micro</option>
       </select>
       <p class="rm-note rm-bruit-note"></p>
-      <p class="rm-note">Le flou s'affiche dans ta caméra dès que tu entres. Sur un vieil ordinateur, garde « Net ».</p>` : ''}
+      <p class="rm-note">Le flou s'affiche dans ta caméra dès que tu entres. Sur un vieil ordinateur, garde « Net ».</p>
+      </details>` : ''}
       <p class="rm-note rm-eclat" hidden></p>
-      <p class="rm-aide"></p>
-      <button class="primaire rm-go">${texteBouton}</button>
     </div>`;
   const video = boite.querySelector('video'), selCam = boite.querySelector('.rm-cam'), selMic = boite.querySelector('.rm-mic');
   const vu = boite.querySelector('.rm-vu i'), aide = boite.querySelector('.rm-aide'), res = boite.querySelector('.rm-res');
@@ -153,6 +155,16 @@ function ReglagesMedia({ boite, cle, texteBouton = 'Démarrer ma caméra', surDe
   const NOTE_BRUIT = { doux: 'Enlève le souffle et les petits bruits, sans couper une voix qui parle bas.', fort: 'Isole la voix : clavier, ventilateur, rue. Une voix très basse peut être coupée.', aucun: 'Son brut et naturel, sans aucun traitement.' };
   const noteBruit = () => { const n = boite.querySelector('.rm-bruit-note'); if (n && caseBruit) n.textContent = NOTE_BRUIT[caseBruit.value]; };
   if (caseBruit) { caseBruit.onchange = noteBruit; noteBruit(); }
+  // le pli des effets dit d'un coup d'œil ce qui est réglé, sans l'ouvrir
+  const pli = boite.querySelector('.rm-plus summary');
+  const majPli = () => {
+    if (!pli) return;
+    const r = [selFlou && selFlou.value ? (selFlou.value === 'fort' ? 'flou fort' : 'flou léger') : 'net'];
+    if (caseCadrage && caseCadrage.checked && !caseCadrage.disabled) r.push('cadrage auto');
+    if (caseBruit) r.push('anti-bruit ' + caseBruit.value);
+    pli.innerHTML = 'Effets <small></small>'; pli.querySelector('small').textContent = r.join(' · ');
+  };
+  [selFlou, caseCadrage, caseBruit].forEach(el => el && el.addEventListener('change', majPli)); majPli();
   selCam.onchange = () => { choix.cam = selCam.value; ouvrir(); };
   selMic.onchange = () => { choix.mic = selMic.value; ouvrir(); };
   boite.querySelector('.rm-go').onclick = () => {
