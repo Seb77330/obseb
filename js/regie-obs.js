@@ -120,7 +120,10 @@
     const k = cleYoutubeMesa();
     const s = await requete('GetStreamServiceSettings');
     const actuelle = ((s.streamServiceSettings || {}).key || '').trim();
-    if (actuelle || !k) return actuelle ? 'deja' : 'aucune';
+    // YouTube connecté à MESA (« Connecter YouTube ») : sa clé fait foi, elle remplace l'ancienne
+    const p = PLATEFORMES_LIVE.find(x => x.id === 'youtube'), auto = !!(p && compte(p).auto);
+    if (actuelle === k && k) return 'deja';
+    if ((actuelle && !auto) || !k) return actuelle ? 'deja' : 'aucune';
     await requete('SetStreamServiceSettings', { streamServiceType: 'rtmp_common',
       streamServiceSettings: Object.assign({}, s.streamServiceSettings || {}, { service: 'YouTube - RTMPS', server: 'rtmps://a.rtmps.youtube.com:443/live2', key: k }) });
     return 'envoyee';
@@ -267,6 +270,7 @@
     try { await requete('StopStream'); } catch (e) { toast('OBS : ' + e.message); }
   };
   window.obsBranche = () => pret;
+  window.obsMettreCle = () => { if (pret) mettreCle().then(r => { if (r === 'envoyee') toast('Clé YouTube mise dans OBS'); verifier(); }).catch(e => toast('OBS : ' + e.message)); };
   window.modeObs = () => pret && reglage.pilote;
   /* Une ligne dans le menu « Démarrer le direct » */
   window.ligneObs = () => {
