@@ -78,7 +78,7 @@ if len(sys.argv) > 3 or not os.path.exists(os.path.join(DST, 'donnees.png')):
             qx = oe[0] + rx[i] * tc; qz = oe[2] + rz[i] * tc
             a_, w_, gx, gz = R.phase1(qx, qz, True)
             # un rayon qui frôle la crête sans vraiment la traverser : la poussière s'efface en douceur (sinon elle s'arrête net)
-            franc = R.smoothstep(.03, .3, np.abs(gx * rx[i] + gz * rz[i]) / (np.hypot(gx, gz) * np.hypot(rx[i], rz[i]) + 1e-12))
+            franc = np.minimum((np.abs(gx * rx[i] + gz * rz[i]) / (np.hypot(gx, gz) * np.hypot(rx[i], rz[i]) + 1e-12) / .55) ** 2, 1.3)
             cw = oe[1] + ry[i] * tc - (R.socle(qx, qz) + R.ampli(qx, qz, w_))
             lim = np.maximum(tc * px, .03)                  # la lame de poussière, moyennée sur la hauteur du pixel : pas d'escalier le long des crêtes
             cwp = np.maximum(cw, 0.)
