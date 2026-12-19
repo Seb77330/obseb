@@ -152,6 +152,13 @@ const THEMES = {
     bg: '#07060d', bg2: '#1a1240', accent: '#FF4FA3', text: '#ffffff', muted: '#c2b6e0',
     fontTitle: 'Montserrat', fontBody: 'Inter', deco: 'aucun', fond3d: 'c', introStyle: 'motion', outroStyle: 'motion'
   },
+  /* Thème « Désert » (fait pour la rétrospective Dune) : un seul désert en vraie 3D (js/fonds3d-desert.js) derrière l'intro, les caméras et l'outro */
+  dune: {
+    nom: 'Désert (façon Dune)', desc: 'En vraie 3D : on avance dans les dunes, le soleil descend au rythme du compte à rebours jusqu\'à l\'éclipse, nuit étoilée à la fin.',
+    bg: '#0d0704', bg2: '#2b1408', accent: '#D9822B', accent2: '#F1C27D', text: '#f4e7d2', muted: '#b39a7d',
+    fontTitle: 'Syncopate', fontBody: 'Inter', deco: 'aucun', fond3d: 'd', introStyle: 'desert', outroStyle: 'desert',
+    pack: 'dune', plateau: 'mur'
+  },
   /* Thèmes spéciaux (fêtes et grands soirs) */
   halloween: {
     nom: 'Halloween', desc: 'Pleine lune, brume orange et nuit violette.',
@@ -172,7 +179,7 @@ const THEMES = {
 /* Les thèmes rangés par catégorie, dans l'ordre de la galerie */
 const CATEGORIES_THEMES = [
   { id: 'essentiels', nom: 'Essentiels', themes: ['minimal', 'studio', 'clair', 'pastel', 'neon'] },
-  { id: '3d', nom: '3D', themes: ['trailer3d', 'plateau3d', 'motion3d'] },
+  { id: '3d', nom: '3D', themes: ['dune', 'trailer3d', 'plateau3d', 'motion3d'] },
   { id: 'cinema', nom: 'Cinéma et séries', themes: ['cinema', 'bond', 'polar', 'horreur', 'western', 'fantasy', 'heros'] },
   { id: 'pop', nom: 'Pop culture', themes: ['arene', 'anime', 'manga', 'pop', 'arcade', 'retro', 'vaisseau', 'cosmos', 'terminal'] },
   { id: 'speciaux', nom: 'Spéciaux', themes: ['halloween', 'noel', 'ceremonie', 'artdeco', 'jt', 'gazette', 'stade'] }
@@ -182,16 +189,16 @@ function categorieDuTheme(id) { const c = CATEGORIES_THEMES.find(c => c.themes.i
 /* Thèmes mis en avant dans la galerie ; les autres restent dans « Plus de thèmes » */
 const GALERIE = ['minimal', 'studio', 'cinema', 'bond', 'neon', 'clair', 'jt', 'retro', 'vaisseau'];
 /* L'ordre de toute la galerie (les thèmes mis en avant, puis les autres) */
-const ORDRE_THEMES = [...GALERIE, 'cosmos', 'terminal', 'arcade', 'manga', 'pop', 'heros', 'anime', 'horreur', 'polar', 'western', 'fantasy', 'artdeco', 'arene', 'gazette', 'pastel', 'stade', 'halloween', 'noel', 'ceremonie', 'trailer3d', 'plateau3d', 'motion3d'];
+const ORDRE_THEMES = [...GALERIE, 'cosmos', 'terminal', 'arcade', 'manga', 'pop', 'heros', 'anime', 'horreur', 'polar', 'western', 'fantasy', 'artdeco', 'arene', 'gazette', 'pastel', 'stade', 'halloween', 'noel', 'ceremonie', 'dune', 'trailer3d', 'plateau3d', 'motion3d'];
 const FONTS = ['Outfit', 'Inter', 'Cormorant Garamond', 'Marcellus', 'Italiana', 'Cinzel', 'Josefin Sans', 'DM Serif Display',
   'Fraunces', 'Space Grotesk', 'Playfair Display', 'Cinzel Decorative', 'Bebas Neue', 'Oswald', 'Montserrat',
   'Special Elite', 'Creepster', 'Bangers', 'Luckiest Guy', 'Anton', 'Abril Fatface', 'Righteous',
-  'Barlow Condensed', 'Teko', 'Poiret One', 'Almendra', 'Rye', 'Fredoka', 'Audiowide', 'Orbitron', 'Michroma', 'VT323', 'Bungee', 'Dela Gothic One', 'Press Start 2P', 'Mountains of Christmas'];
+  'Barlow Condensed', 'Teko', 'Poiret One', 'Almendra', 'Rye', 'Fredoka', 'Audiowide', 'Orbitron', 'Michroma', 'VT323', 'Bungee', 'Dela Gothic One', 'Press Start 2P', 'Mountains of Christmas', 'Syncopate'];
 /* Certaines polices sont très larges ou très étroites : on ajuste la taille des titres, et leur graisse */
-const ECHELLE_POLICES = { 'Press Start 2P': .44, Michroma: .64, Orbitron: .76, Audiowide: .78, Bungee: .76, 'Dela Gothic One': .78, Rye: .84, Fredoka: .92,
+const ECHELLE_POLICES = { Syncopate: .7, 'Press Start 2P': .44, Michroma: .64, Orbitron: .76, Audiowide: .78, Bungee: .76, 'Dela Gothic One': .78, Rye: .84, Fredoka: .92,
   'Abril Fatface': .92, 'Barlow Condensed': 1.14, Teko: 1.22, VT323: 1.2 };
-const POIDS_TITRE = { 'Mountains of Christmas': 700, 'Barlow Condensed': 700, Orbitron: 700, Teko: 600, Fredoka: 600 };
-const POIDS_POLICES = { 'Mountains of Christmas': '400;700', 'Barlow Condensed': '500;600;700', Barlow: '400;500;600;700', 'IBM Plex Mono': '400;500;600', Orbitron: '500;700', Rajdhani: '500;600;700', Fredoka: '400;500;600', Nunito: '400;600;700', Teko: '400;500;600',
+const POIDS_TITRE = { Syncopate: 400, 'Mountains of Christmas': 700, 'Barlow Condensed': 700, Orbitron: 700, Teko: 600, Fredoka: 600 };
+const POIDS_POLICES = { Syncopate: '400;700', 'Mountains of Christmas': '400;700', 'Barlow Condensed': '500;600;700', Barlow: '400;500;600;700', 'IBM Plex Mono': '400;500;600', Orbitron: '500;700', Rajdhani: '500;600;700', Fredoka: '400;500;600', Nunito: '400;600;700', Teko: '400;500;600',
   Inter: '400;500;600;700', Outfit: '300;400;500;600', Montserrat: '500;700;800', 'Josefin Sans': '300;400;600',
   'Cormorant Garamond': '400;500;600', 'Space Grotesk': '400;500;600', Fraunces: '300;400;500' };
 

@@ -1,0 +1,52 @@
+/* Pack « Désert » (thème fait pour la rétrospective Dune) : aucun logo ni image officiels, seulement l'ambiance.
+   Le désert est dessiné par la carte graphique (js/fonds3d.js, fond « d ») ; ici, l'habillage du direct :
+   cadres fins couleur sable, repères dans les angles, noms en lettres larges, socle en verre fumé. */
+[data-pack="dune"] #stage { background: linear-gradient(180deg, #1a0b05 0%, #6b3518 42%, #c98a4f 52%, #5a2b13 60%, #120804 100%); }
+[data-pack="dune"] #stage::after { background: radial-gradient(ellipse at center, transparent 55%, rgba(8,3,1,.55) 100%); }
+
+/* ----- Caméras : filet sable, repères dans les angles, lueur chaude sur qui parle ----- */
+[data-pack="dune"] .tuile { border-radius: 2px; background: #0d0704;
+  box-shadow: 0 0 0 1px rgba(241,194,125,.28), 0 24px 60px rgba(10,4,1,.6); }
+[data-pack="dune"] .tuile::before { content: ''; position: absolute; inset: 10px; z-index: 3; pointer-events: none; opacity: .75; transition: opacity .3s, inset .3s;
+  --c: rgba(255,236,205,.85);
+  background:
+    linear-gradient(var(--c), var(--c)) 0 0 / 22px 1.5px, linear-gradient(var(--c), var(--c)) 0 0 / 1.5px 22px,
+    linear-gradient(var(--c), var(--c)) 100% 0 / 22px 1.5px, linear-gradient(var(--c), var(--c)) 100% 0 / 1.5px 22px,
+    linear-gradient(var(--c), var(--c)) 100% 100% / 22px 1.5px, linear-gradient(var(--c), var(--c)) 100% 100% / 1.5px 22px;
+  background-repeat: no-repeat; }
+[data-pack="dune"] .tuile.petite::before { inset: 7px; background-size: 14px 1.5px, 1.5px 14px, 14px 1.5px, 1.5px 14px, 14px 1.5px, 1.5px 14px; }
+[data-pack="dune"] .tuile.parle::before { --c: var(--accent); opacity: 1; inset: 6px; }
+[data-pack="dune"] .tuile::after { content: ''; position: absolute; inset: 0; z-index: 3; pointer-events: none; border: 2px solid var(--accent); border-radius: inherit; opacity: 0; transition: opacity .25s;
+  box-shadow: inset 0 0 40px color-mix(in srgb, var(--accent) 30%, transparent); }
+[data-pack="dune"] .tuile.parle::after { opacity: 1; }
+[data-pack="dune"] .tuile.parle { box-shadow: 0 0 0 1px var(--accent), 0 0 46px color-mix(in srgb, var(--accent) 45%, transparent), 0 24px 60px rgba(10,4,1,.6); outline: 0; }
+[data-pack="dune"] #ecran .tuile::before { display: none; }
+
+/* ----- Noms : sans boîte, lettres larges sur un dégradé sombre, losange qui s'allume quand on parle ----- */
+[data-pack="dune"] .tuile .nom, [data-pack="dune"][data-plateau="mur"] .tuile .nom {
+  left: 0; right: 0; bottom: 0; max-width: none; border: 0; border-radius: 0; padding: 40px 20px 14px 46px;
+  background: linear-gradient(0deg, rgba(10,4,1,.82), rgba(10,4,1,.45) 55%, transparent); color: #fbefdc;
+  font: 600 18px/1.1 var(--font-body); letter-spacing: .32em; text-transform: uppercase; text-shadow: 0 1px 8px rgba(0,0,0,.6); }
+[data-pack="dune"] .tuile .nom::before { content: ''; position: absolute; left: 22px; bottom: 18px; width: 8px; height: 8px; background: rgba(255,236,205,.6); transform: rotate(45deg); transition: background .25s, box-shadow .25s; }
+[data-pack="dune"] .tuile.parle .nom, [data-pack="dune"][data-plateau="mur"] .tuile.parle .nom { color: color-mix(in srgb, var(--accent) 45%, #fff); background: linear-gradient(0deg, rgba(10,4,1,.82), rgba(10,4,1,.45) 55%, transparent); }
+[data-pack="dune"] .tuile.parle .nom::before { background: var(--accent); box-shadow: 0 0 12px var(--accent); }
+[data-pack="dune"] .tuile.petite .nom, [data-pack="dune"][data-plateau="mur"] .tuile.petite .nom { font-size: 14px; letter-spacing: .24em; padding: 26px 12px 10px 32px; background-position: 0 0; background-size: auto; }
+/* petite caméra qui parle : le plateau « mur » y pose une pastille de 7 px, qui répéterait notre dégradé en rayures */
+[data-pack="dune"][data-plateau="mur"] .tuile.tuile.petite.parle .nom { background-position: 0 0; background-size: auto; }
+[data-pack="dune"] .tuile.petite .nom::before { left: 14px; bottom: 13px; width: 6px; height: 6px; }
+[data-pack="dune"] body.vertical .tuile .nom { font-size: 26px; }
+[data-pack="dune"] .tuile .attente { background: radial-gradient(ellipse at 50% 70%, #3a1d0c, #0d0704 70%); color: #b39a7d; }
+
+/* ----- Socle du titre : verre fumé, filet de lumière en haut, titre large et fin ----- */
+[data-pack="dune"] #bandeau, [data-pack="dune"][data-plateau="mur"][data-bandeau="classique"] #bandeau {
+  border-radius: 2px; background: linear-gradient(180deg, rgba(26,12,5,.62), rgba(12,5,2,.78)); backdrop-filter: blur(14px) saturate(120%);
+  box-shadow: 0 0 0 1px rgba(241,194,125,.18), 0 20px 50px rgba(8,3,1,.5); overflow: hidden; }
+[data-pack="dune"] #bandeau::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 1px; z-index: 2;
+  background: linear-gradient(90deg, transparent, var(--accent) 20%, #fff1d8 50%, var(--accent) 80%, transparent); animation: dune-filet 7s ease-in-out infinite alternate; }
+@keyframes dune-filet { from { opacity: .45; } to { opacity: 1; } }
+[data-pack="dune"] #bandeau .titre { font-weight: 400; letter-spacing: .2em; color: #fbefdc; text-shadow: 0 0 24px rgba(255,170,90,.25); }
+[data-pack="dune"] #bandeau .sous { color: color-mix(in srgb, var(--accent) 60%, #fff); }
+[data-pack="dune"] #bandeau .message { color: rgba(251,239,220,.78); letter-spacing: .04em; }
+[data-pack="dune"] #bandeau .direct { border-radius: 2px; background: #b5261b; letter-spacing: .24em; font-size: 15px; }
+[data-pack="dune"] #bandeau .logo, [data-pack="dune"] #logo-coin { border-radius: 2px; }
+@media (prefers-reduced-motion: reduce) { [data-pack="dune"] #bandeau::before { animation: none; } }
