@@ -97,7 +97,7 @@ g2 = N(nt, 'ShaderNodeMix', data_type='RGBA'); L(attr.outputs['Fac'], g2.inputs[
 bsdf = N(nt, 'ShaderNodeBsdfPrincipled')
 L(g2.outputs[2], bsdf.inputs['Base Color']); L(bump.outputs[0], bsdf.inputs['Normal'])
 bsdf.inputs['Roughness'].default_value = .72
-for nom, val in (('Specular IOR Level', .08),):
+for nom, val in (('Specular IOR Level', float(os.environ.get('SPEC', '.08'))),):      # SPEC=0 : sable mat, sans reflet rasant
     if nom in bsdf.inputs: bsdf.inputs[nom].default_value = val
 out = N(nt, 'ShaderNodeOutputMaterial'); L(bsdf.outputs[0], out.inputs['Surface'])
 me.materials.append(mat)

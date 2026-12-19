@@ -5,6 +5,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import relief as R, exr
 from PIL import Image
 SRC, DST = sys.argv[1], sys.argv[2]
+MAT, BRILLANT = os.environ.get('MAT'), float(os.environ.get('BRILLANT', '0'))      # MAT : dossier des mêmes rendus faits avec SPEC=0
 os.makedirs(DST, exist_ok=True)
 KMAX, SMAX = 1.5, 1.2                      # plus grande valeur gardée (lumière du soleil × pi, lumière du ciel)
 T0, T1, HMAX = 10., 6000., 16.
@@ -75,12 +76,14 @@ if len(sys.argv) > 3 or not os.path.exists(os.path.join(DST, 'donnees.png')):
                 dg = gx * rx[i] + gz * rz[i]
                 tc = np.clip(tc + np.where(np.abs(dg) > 1e-7, (cible - (a_ - R.C1)) / np.where(np.abs(dg) > 1e-7, dg, 1.), 0.), ta, tk)
             qx = oe[0] + rx[i] * tc; qz = oe[2] + rz[i] * tc
-            a_, w_ = R.phase1(qx, qz)
+            a_, w_, gx, gz = R.phase1(qx, qz, True)
+            # un rayon qui frôle la crête sans vraiment la traverser : la poussière s'efface en douceur (sinon elle s'arrête net)
+            franc = R.smoothstep(.03, .3, np.abs(gx * rx[i] + gz * rz[i]) / (np.hypot(gx, gz) * np.hypot(rx[i], rz[i]) + 1e-12))
             cw = oe[1] + ry[i] * tc - (R.socle(qx, qz) + R.ampli(qx, qz, w_))
             lim = np.maximum(tc * px, .03)                  # la lame de poussière, moyennée sur la hauteur du pixel : pas d'escalier le long des crêtes
             cwp = np.maximum(cw, 0.)
             c = np.where((cw > 0.) & (tc < thr[i]), 1.9 * (np.exp(-np.maximum(cwp - lim, 0.) / 1.9) - np.exp(-cwp / 1.9)) / lim * np.exp(-tc * .0011) * (1. - R.smoothstep(700., 1900., tc)), 0.)
-            c = np.clip(c, 0., 1.)
+            c = np.clip(c * franc, 0., 1.)
             dom = c > poids_max[i]; tc_dom[i] = np.where(dom, tc, tc_dom[i]); poids_max[i] = np.maximum(poids_max[i], c)
             libre[i] *= 1. - c
         tA = np.full(hh * ww, tk); gA = g
@@ -100,7 +103,10 @@ for f in sorted(glob.glob(os.path.join(SRC, 'cle_*.exr'))):
     nom = os.path.basename(f)[4:-4]
     m = re.match(r'([+-])(\d+)\.(\d)', nom)
     sortie = 'lune.webp' if nom == 'lune' else 's%s%02d%s.webp' % ('m' if m.group(1) == '-' else '', int(m.group(2)), '' if m.group(3) == '0' else m.group(3))
-    if os.path.exists(os.path.join(DST, sortie)) and os.path.getmtime(os.path.join(DST, sortie)) > os.path.getmtime(f): continue
+    if not MAT and os.path.exists(os.path.join(DST, sortie)) and os.path.getmtime(os.path.join(DST, sortie)) > os.path.getmtime(f): continue
     c = exr.lire(f)
+    if MAT and os.path.exists(os.path.join(MAT, os.path.basename(f))):       # sable mat, plus une part choisie du reflet rasant
+        m_ = exr.lire(os.path.join(MAT, os.path.basename(f)))
+        c = m_ + (c - m_) * BRILLANT
     webp(np.sqrt(np.clip(c[..., :3] * math.pi / KMAX, 0, 1)), sortie)
     print(sortie, 'max', float(c[..., :3].max() * math.pi), round(time.time() - t0), 's')

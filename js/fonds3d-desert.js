@@ -442,7 +442,7 @@ plaques: FONDS3D_DESERT_RELIEF + FONDS3D_DESERT_AIR + `
 uniform sampler2D P0, P1, PC, PD, PM, PS;  // le soleil à deux hauteurs, le ciel, les données, le masque, le sable soufflé
 uniform vec4 Q;                            // x, y : les deux hauteurs de soleil (degrés) ; z : force du soleil ; w : le temps qui passe
 uniform vec3 V;                            // la caméra s'est déplacée depuis le point de vue des images (mètres : à droite, en haut, en avant)
-const float MARGE=1.0666667, KMAX=1.5, SMAX=1.2;
+const float MARGE=1.0666667, KMAX=1.5, SMAX=1.2, RIDES=.5;
 float gFoc;
 vec2 place(vec2 u){ return clamp(u/(MARGE*vec2(1.7777778,1.))+.5,0.,1.); }
 /* distance lue dans les données (le long du rayon), et son inverse le long de l'axe de la caméra */
@@ -453,6 +453,16 @@ float brume(vec3 ro, vec3 rd, float t){
   float a=rd.y/110.;
   float q=abs(a*t)<.002?t:(1.-exp(-a*t))/a;
   return 1.-exp(-densBrume()*exp(-ro.y/110.)*q);
+}
+/* la hauteur du sable sans ses rides : sert à connaître la pente moyenne d'un versant */
+float hLisse(vec2 q){ vec4 f=phase1(q); float t1=fract(f.x); return socle(q)+ampli(q,f.w)*profil(t1)+dune2(q,t1); }
+/* le dos du ver (le même bourrelet que dans le relief calculé en direct) */
+float ver(vec2 p){
+  vec2 d=p-vVer.xy;
+  float al=dot(d,vVerD), ac=dot(d,vec2(-vVerD.y,vVerD.x));
+  if(abs(ac)>70.||al>45.||al<-560.) return 0.;
+  float env=(1.-smoothstep(-8.,34.,al))*exp(min(al,0.)/190.);
+  return vVer.w*9.*env*exp(-ac*ac/480.)*(1.+.12*sin(al*.13));
 }
 void main(){
   vec2 uv=(gl_FragCoord.xy-.5*R)/R.y;
@@ -501,10 +511,27 @@ void main(){
       lueur=(gCleCol*vec3(1.,.8,.56)*(.035+.5*pow(max(dot(rd,gCle),0.),5.))+gAmb*vec3(1.,.85,.7)*.5)*em*E;
     }
   }
-  if(a<.004){ gl_FragColor=vec4(developper(lueur),0.); return; }
-  float to=distance1(uo);
+  bool sable=a>=.004;
+  float to=sable?distance1(uo):1e5;
   vec3 ro=vO+V.x*rt+V.y*up+V.z*fw, p=vO+rdo*to;      // l'œil, déplacé ; le point de sable, là où il est vraiment
-  float t=length(p-ro);
+  float t=sable?length(p-ro):1e5;
+  // la poussière soulevée par le ver : cinq volutes le long de son dos (les mêmes que dans le relief calculé en direct)
+  float aV=0.; vec3 cV=vec3(0.);
+  if(vVer.w>0.){
+    float al=0.;
+    for(int k=0;k<5;k++){
+      float fk=float(k);
+      vec3 b=vec3(vVer.x-vVerD.x*(fk*60.-10.),vVer.z+5.+4.*fk,vVer.y-vVerD.y*(fk*60.-10.));
+      float r=17.+8.*fk;
+      float tc=dot(b-ro,rd);
+      vec3 dq=ro+rd*tc-b;
+      al+=exp(-dot(dq,dq)/(r*r))*smoothstep(tc-r*.7,tc+r*.5,t)*(1.-fk*.16);
+    }
+    al*=vVer.w*(.4+1.2*fbm(uv*vec2(7.,13.)+vec2(T*.3,-T*.12)));
+    cV=vec3(.86,.6,.36)*(gAmb*1.6+gCleCol*(.16+.9*pow(max(dot(rd,gCle),0.),3.)));
+    aV=(1.-exp(-al*1.5))*.58;
+  }
+  if(!sable){ gl_FragColor=vec4(developper(lueur)*(1.-aV)+developper(cV)*aV,aV); return; }
   // entre deux hauteurs de soleil : là où l'ombre arrive, elle arrive au bon moment (quand le soleil passe sous l'horizon
   // vu de ce point), au lieu d'un simple fondu ; ailleurs la lumière glisse d'une image à l'autre
   float e=gDeg, Hh=mk.b*16.;
@@ -514,11 +541,24 @@ void main(){
   float lam=clamp(sA-sB,0.,1.);
   float w=lam>.002?clamp((sA-sE)/lam,0.,1.):tt;
   vec3 cle=mix(kA,kB,mix(tt,w,lam));
+  // un versant que la lumière rase : ses rides se font de l'ombre les unes aux autres, ce que le rendu ne voit pas
+  // (il éclaire chaque ride comme si elle était seule). On ramène ce versant à ce qu'il reçoit vraiment.
+  {
+    float pe=max(.7,t*gPx*1.5);
+    vec3 nL=normalize(vec3(hLisse(p.xz-vec2(pe,0.))-hLisse(p.xz+vec2(pe,0.)),2.*pe,hLisse(p.xz-vec2(0.,pe))-hLisse(p.xz+vec2(0.,pe))));
+    float c=dot(nL,gCle);
+    cle*=c>=RIDES?1.:c<=0.?0.:4.*RIDES*c/((c+RIDES)*(c+RIDES));
+  }
   vec3 cl=texture2D(PC,st).rgb; cl*=cl*SMAX;
-  // la lumière du ciel : un peu réchauffée le jour (l'air est chargé de poussière), bleue la nuit
-  vec3 amb=mix(gAmb,dot(gAmb,vec3(.3333))*vec3(1.3,1.,.72),.5*(1.-gNuit));
-  vec3 lin=(cle*gCleCol*Q.z+cl*amb)/a;
-  lin=max(mix(vec3(dot(lin,vec3(.3,.59,.11))),lin,1.2),0.);
+  // la lumière du soleil (ou de la lune) et celle du ciel, avec les couleurs du moment : les mêmes que dans le relief calculé en direct
+  // (et le même rappel chaud dans les creux : la lumière que le sable d'en face renvoie)
+  vec3 lin=(cle*gCleCol*Q.z+cl*(gAmb+vec3(.86,.54,.28)*gCleCol*.025))/a;
+  // le dos du ver gonfle le sable : le relief des images ne bouge pas, alors on en dessine la lumière (un versant s'éclaire, l'autre s'éteint)
+  if(vVer.w>0.){
+    float h0=ver(p.xz);
+    vec2 g=vec2(ver(p.xz+vec2(2.,0.))-h0,ver(p.xz+vec2(0.,2.))-h0)*.5;
+    lin=max(lin-vec3(.86,.54,.28)*gCleCol*Q.z*dot(g,gCle.xz)*(gNuit>.5?1.:sE),lin*.3);
+  }
   // le sable qui court sur le sol, près de nous : de longues nappes claires poussées par le vent
   float pres=(1.-smoothstep(90.,400.,t))*mk.g*E;
   if(pres>0.){
@@ -529,7 +569,8 @@ void main(){
   }
   lin=mix(lin,atmo(normalize(vec3(rd.x,.012,rd.z)),.12),brume(ro,rd,t));
   float aT=a*(1.-smoothstep(.72*5600.,5600.,t));
-  gl_FragColor=vec4(developper(lin+lueur)*aT+developper(lueur)*(1.-aT),aT);
+  vec3 rgb=developper(lin+lueur)*aT+developper(lueur)*(1.-aT);
+  gl_FragColor=vec4(rgb*(1.-aV)+developper(cV)*aV,1.-(1.-aT)*(1.-aV));
 }`,
 
 /* ===== Second dessin : le ciel et la finition, en pleine définition ===== */
@@ -695,5 +736,5 @@ void main(){
 };
 /* Les images rendues dans Blender (outils/desert-blender/) : une par hauteur de soleil, en degrés, de la plus haute à la plus basse.
    T : le moment du voyage où la caméra s'est arrêtée pour ces images. cle : force de la lumière du soleil. */
-FONDS3D_DESERT.images = { dossier: 'img/desert/', v: '1', T: 45, cle: 1.1, sol: [12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0] };
+FONDS3D_DESERT.images = { dossier: 'img/desert/', v: '2', T: 45, cle: 1.1, sol: [12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0] };
 if (typeof FONDS3D === 'object') FONDS3D.d = FONDS3D_DESERT;
