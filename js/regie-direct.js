@@ -21,7 +21,13 @@ function demarrerDirect(ids) {
 async function lancerDirect(ids) {
   const go = $('#pop-go');
   if (go) { go.disabled = true; go.textContent = 'Connexion…'; }
-  try { if (typeof diffusionDemarrer === 'function') await diffusionDemarrer(ids); }
+  try {
+    // YouTube connecté : le live est créé (titre, miniature, horizontal et/ou vertical) juste avant que l'image parte
+    if (typeof youtubeAvantDirect === 'function') { if (go) go.textContent = 'YouTube…'; await youtubeAvantDirect(ids); if (go) go.textContent = 'Connexion…'; }
+    // OBS connecté et piloté : son streaming part d'abord ; s'il refuse, rien ne démarre et on dit pourquoi
+    if (typeof obsDemarrer === 'function') { if (go) go.textContent = 'OBS…'; await obsDemarrer(); }
+    if (typeof diffusionDemarrer === 'function') await diffusionDemarrer(ids);
+  }
   catch (e) { toast(e.message); if (go) { go.disabled = false; go.textContent = 'Démarrer le direct'; } return; }
   demarrerDirect(ids);
 }
@@ -30,6 +36,7 @@ function arreterDirect() {
   compterTemps(true);
   etat.direct = null;
   if (typeof diffusionArreter === 'function') diffusionArreter();
+  if (typeof obsArreter === 'function') obsArreter();
   noterLiveTermine();       // seul un vrai direct arrêté arrive dans « Lives terminés »
   if (etat.scene !== 'fin') changerScene('fin'); else envoyer();
   majDirect(); pop.hidden = true;
@@ -88,15 +95,18 @@ function dessinerPop() {
   const d = etat.direct;
   // l'ancienne note « c'est OBS qui envoie » ne s'affiche plus que si le navigateur ne peut rien envoyer lui-même
   const envoiNav = () => typeof preparationEnvoi === 'function' && preparationEnvoi(d ? d.plateformes : plateformesPretes().map(x => x.p.id)).formatsNav.length > 0;
-  const noteObs = serveurBranche() || envoiNav() ? '' : '<p class="aide" style="margin:10px 0 0">Si tu utilises OBS, c\'est lui qui envoie l\'image : démarre et arrête aussi le direct dans OBS.</p>';
+  const noteObs = serveurBranche() || envoiNav() || (typeof modeObs === 'function' && modeObs()) ? '' : '<p class="aide" style="margin:10px 0 0">Si tu utilises OBS, c\'est lui qui envoie l\'image : démarre et arrête aussi le direct dans OBS.</p>';
   if (!d) {
-    const pretes = plateformesPretes();
+    const obs = typeof modeObs === 'function' && modeObs();
+    const pretes = obs ? [] : plateformesPretes();
     pop.innerHTML = `<h4>Démarrer le direct ?</h4>
       ${dessinPorte()}
       <p class="aide" style="margin:0 0 8px">Les spectateurs te verront dès que tu cliques. Rien ne part avant.</p>
-      ${pretes.length ? pretes.map(({ p, c }) => ligne(p, `<small>${nomFormat(c.format)}</small><input type="checkbox" data-pf="${p.id}" checked>`)).join('')
+      ${obs ? '' : pretes.length ? pretes.map(({ p, c }) => ligne(p, `<small>${nomFormat(c.format)}</small><input type="checkbox" data-pf="${p.id}" checked>`)).join('')
         : '<p class="aide" style="margin:0">Aucune plateforme configurée dans l\'onglet Diffusion.</p>'}
+      ${typeof ligneObs === 'function' ? ligneObs() : ''}
       ${typeof blocEnvoi === 'function' ? blocEnvoi(pretes.map(x => x.p.id)) : ''}
+      ${typeof ligneYoutube === 'function' ? ligneYoutube() : ''}
       ${noteObs}
       <div class="menu-bas">
         <button class="rouge" id="pop-go">Démarrer le direct</button>
@@ -148,7 +158,8 @@ btnDirect.onclick = e => {
   if (!pop.hidden) { pop.hidden = true; return; }
   const ouvrir = () => { dessinerPop(); pop.hidden = false; };
   // première fois : le check-up passe avant (une seule fois par quart d'heure), puis le menu s'ouvre
-  if (!etat.direct && typeof lancerCheckup === 'function' && !checkup && plateformesPretes().length) return lancerCheckup(ouvrir);
+  const obs = typeof modeObs === 'function' && modeObs();   // OBS envoie : le check-up du navigateur ne sert à rien
+  if (!etat.direct && !obs && typeof lancerCheckup === 'function' && !checkup && plateformesPretes().length) return lancerCheckup(ouvrir);
   ouvrir();
 };
 pop.addEventListener('click', e => e.stopPropagation());   // les boutons du menu se redessinent : le clic ne doit pas le fermer

@@ -134,7 +134,12 @@ function dessinerComptes() {
       if (!c.actif) { c.actif = true; actif.checked = true; sauverComptes(); majEtat(); }
       toast('Clé collée. Elle reste dans ce navigateur.');
     };
-    el.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { c.format = b.dataset.f; sauverComptes(); majEtat(); });
+    el.querySelectorAll('[data-f]').forEach(b => b.onclick = () => {
+      c.format = b.dataset.f;
+      // YouTube connecté (js/regie-youtube.js) : les clés des deux flux MESA suivent le format
+      if (c.auto && c.cleH) { c.cle = c.format === 'vertical' ? c.cleV : c.cleH; c.cle2 = c.cleV; cle.value = c.cle; cle2.value = c.cle2; }
+      sauverComptes(); majEtat();
+    });
     el.querySelector('.compte-tete').addEventListener('click', e => { if (!e.target.closest('.interrupteur')) el.classList.toggle('ouvert'); });
     majEtat();
     el.dataset.id = p.id;
