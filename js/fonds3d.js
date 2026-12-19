@@ -281,7 +281,9 @@ function fonds3dPreparer(f) {
 }
 /* ----- Le désert en images rendues (Blender) : le relief vient d'images calculées rayon par rayon, la lumière reste vivante.
    On les charge pendant que les programmes se préparent ; s'il en manque une, le relief est calculé en direct, comme avant. ----- */
-const FONDS3D_SANS_IMAGES = /[?&]d3p=0\b/.test(location.search);       // essais : sans les images rendues
+/* Sans les images rendues : pour les essais (d3p=0), et dans le retour des invités (preview=1), qui garde le relief calculé en direct :
+   rien à télécharger, presque pas de mémoire, et il s'adapte tout seul aux petits appareils. Les images sont pour le live et la régie. */
+const FONDS3D_SANS_IMAGES = /[?&](d3p=0|preview=1)\b/.test(location.search);
 function fonds3dImages(f) {
   const P = FONDS3D[f.fx].images;
   if (f.plq) { f.plq.tex = {}; return; }                 // carte graphique réinitialisée : seules les textures sont à refaire
@@ -303,7 +305,7 @@ function fonds3dTexture(f, n, unite) {
   let t = q.tex[n];
   if (t) gl.bindTexture(gl.TEXTURE_2D, t);
   else {
-    t = q.tex[n] = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+    t = q.tex[n] = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); q.neuve = true;
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, q.img[n]);
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.BROWSER_DEFAULT_WEBGL);
@@ -345,7 +347,8 @@ function lancerFond3D(cv, fx, force = 1, opt = {}) {
   if (!gl) return false;
   const max = Math.min(reg.max, opt.max || reg.max);
   const f = { cv, gl, fx, force, reg, max, opt, u: null, fin: null, cible: null, attente: null, echelle: FONDS3D_FINESSE || (FONDS3D_ESSAI ? max : Math.min(reg.depart, max)), temps: [], fige: false, mort: false,
-    couleur: fonds3dCouleur(cv), image: 0, sonde: 2, lourd: 0, refaire: 0, figeSol: 0, figeEcl: 0, figeQuand: 0, figeT: 0, px: new Uint8Array(4), trousCle: '', trousStables: 0, zones: null, masque: false, troue: false, memo: {} };
+    couleur: fonds3dCouleur(cv), image: 0, sonde: 2, lourd: 0, refaire: 0, figeSol: 0, figeEcl: 0, figeQuand: 0, figeT: 0, px: new Uint8Array(4), trousCle: '', trousStables: 0, zones: null, masque: false, troue: false, memo: {},
+    figeImages: false, sondeQuand: 0, essais: 0, reprise: 0, decal: 0 };
   fonds3dPreparer(f);
   if (typeof FONDS3D[fx] === 'string') {
     if (fonds3dPret(f, true) !== true) return false;       // les fonds simples répondent tout de suite, comme avant
@@ -460,11 +463,17 @@ function fonds3dDessiner(f, now, entier) {
   const q = f.plq, r = f.cv.getBoundingClientRect(), asp = r.width / Math.max(1, r.height);
   if (q && !q.pret && !q.echec && !f.image && now - q.debut < 8000) return;
   const plq = !!(q && q.pret && f.up && asp > 1.6 && asp < 1.9);
-  if (plq && f.fige) { f.fige = false; f.refaire = 0; f.cv.classList.remove('fige', 'change'); }
+  if (plq && f.fige && !f.figeImages) { f.fige = false; f.refaire = 0; f.cv.classList.remove('fige', 'change'); }
+  // image fixe décidée avec les images rendues (appareil qui peinait) : on réessaie un peu plus tard, il n'était peut-être qu'occupé.
+  // Le paysage repart exactement de là où il s'était arrêté : pas de saut à l'écran.
+  if (plq && f.fige && f.figeImages && f.reprise && now > f.reprise && !f.refaire && !FONDS3D_TFIXE) {
+    f.decal = f.figeT - (now - fonds3dT0) / 1000;
+    f.fige = f.figeImages = false; f.lourd = 0; f.reprise = 0; f.sondeQuand = now + 1500; f.cv.classList.remove('fige');
+  }
   if (f.fige) { if (!f.refaire || now < f.refaire) return; f.refaire = 0; entier = true; }
   // une image fixe garde le même paysage d'une fois sur l'autre : seule la lumière change
-  if (f.fige && !f.figeT) { const t = (now - fonds3dT0) / 1000; f.figeT = f.reg.calme ? f.reg.calme(t) : t; }
-  const T = FONDS3D_TFIXE ? +FONDS3D_TFIXE : f.fige ? f.figeT : (now - fonds3dT0) / 1000;
+  if (f.fige && !f.figeT) { const t = (now - fonds3dT0) / 1000 + f.decal; f.figeT = f.reg.calme ? f.reg.calme(t) : t; }
+  const T = FONDS3D_TFIXE ? +FONDS3D_TFIXE : f.fige ? f.figeT : (now - fonds3dT0) / 1000 + f.decal;
   // taille réelle à l'écran (la page est mise à l'échelle : on se base sur ce qui est vraiment affiché)
   const plein = Math.min(f.reg.large, r.width * Math.min(devicePixelRatio || 1, 2));
   const t1 = performance.now();
@@ -500,7 +509,9 @@ function fonds3dDessiner(f, now, entier) {
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   } else {
     // deux dessins : le relief dans une image intermédiaire, puis l'image finale à la taille de l'écran
-    const W = Math.max(160, Math.round(plein)), H = Math.max(90, Math.round(W * r.height / Math.max(1, r.width)));
+    // Les images rendues affichées en petit (l'aperçu de la régie) : on dessine jusqu'à deux fois plus grand et le navigateur réduit,
+    // sinon les rides du sable, plus fines qu'un pixel, fourmilleraient.
+    const W = Math.max(160, Math.round(plq ? Math.max(plein, Math.min(1280, plein * 2)) : plein)), H = Math.max(90, Math.round(W * r.height / Math.max(1, r.width)));
     const w = plq ? W : Math.max(96, Math.round(W * f.echelle)), h = plq ? H : Math.max(54, Math.round(H * f.echelle));
     if (f.cv.width !== W || f.cv.height !== H) { f.cv.width = W; f.cv.height = H; }
     if (!f.cible) {
@@ -536,7 +547,7 @@ function fonds3dDessiner(f, now, entier) {
       fonds3dTexture(f, c[0], 1); fonds3dTexture(f, c[1], 2); fonds3dTexture(f, 'ciel.webp', 3); fonds3dTexture(f, 'donnees.png', 4); fonds3dTexture(f, 'masque.png', 5); fonds3dTexture(f, 'sable.png', 6);
       if (c[4] && !q.tex[c[4]]) fonds3dTexture(f, c[4], 7);              // la suivante, d'avance : pas d'à-coup au moment d'en changer
       const soleils = Object.keys(q.tex).filter(n => /^(s\d|lune)/.test(n));
-      if (soleils.length > 8) { soleils.sort((a, b) => q.vu[a] - q.vu[b]); gl.deleteTexture(q.tex[soleils[0]]); delete q.tex[soleils[0]]; }
+      if (soleils.length > 4) { soleils.sort((a, b) => q.vu[a] - q.vu[b]); gl.deleteTexture(q.tex[soleils[0]]); delete q.tex[soleils[0]]; }
       gl.activeTexture(gl.TEXTURE0);
       gl.useProgram(f.up.pr);
       f.up.uP.forEach((l, i) => { if (l) gl.uniform1i(l, i + 1); });
@@ -566,7 +577,25 @@ function fonds3dDessiner(f, now, entier) {
   }
   if (!f.image++) f.cv.classList.add('actif');
   if (f.fige) f.cv.classList.remove('change');
-  if (plq) return;                                              // des images rendues : rien à régler, la carte graphique ne fait presque rien
+  if (plq) {
+    /* Des images rendues : la carte graphique a peu à faire, et rien à régler. Un appareil très juste (vieux portable, téléphone
+       d'un invité) peut quand même peiner : de temps en temps, on attend la fin réelle du dessin pour savoir ce qu'il coûte. S'il
+       coûte trop cher plusieurs secondes de suite, on garde une image fixe, refaite quand la lumière change (voir fonds3dCielBouge). */
+    const neuve = q.neuve; q.neuve = false;
+    if (!f.sondeQuand) f.sondeQuand = now + 4000;                 // la mise en route de la page ne compte pas
+    if (FONDS3D_ESSAI || FONDS3D_FINESSE || FONDS3D_TFIXE || f.fige || entier || neuve || now < f.sondeQuand) return;
+    gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, f.px);
+    const ms = performance.now() - t1;
+    if (ms <= 15) { f.lourd = 0; f.sondeQuand = now + (ms > 9 ? 1500 : 5000); return; }
+    f.sondeQuand = now + 700;
+    if (++f.lourd < (ms > 150 ? 2 : 4)) return;
+    // quelque chose passe sous le sable : on attend qu'il soit passé (sauf si l'appareil n'avance vraiment plus)
+    const t = (now - fonds3dT0) / 1000 + f.decal, calme = f.reg.calme ? f.reg.calme(t) : t;
+    if (calme !== t && ms <= 150) { f.lourd--; f.sondeQuand = now + 1000; return; }
+    f.fige = f.figeImages = true; f.figeT = calme; f.refaire = now; f.cv.classList.add('fige');
+    f.reprise = ++f.essais <= 3 ? now + 20000 * (1 << (f.essais - 1)) : 0;      // on réessaie après 20 s, 40 s, 80 s, puis on n'insiste plus
+    return;
+  }
   if (!f.reg.mesure) { f.temps.push(performance.now() - t1); return; }
   // le désert : de temps en temps, on attend la fin réelle du dessin pour savoir ce qu'il coûte
   if (FONDS3D_ESSAI || FONDS3D_FINESSE || f.fige || entier || (f.masque && !zones) || --f.sonde > 0) return;
