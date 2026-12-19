@@ -120,7 +120,10 @@
     const k = cleYoutubeMesa();
     const s = await requete('GetStreamServiceSettings');
     const actuelle = ((s.streamServiceSettings || {}).key || '').trim();
-    if (actuelle || !k) return actuelle ? 'deja' : 'aucune';
+    // YouTube connecté à MESA (« Connecter YouTube ») : sa clé fait foi, elle remplace l'ancienne
+    const p = PLATEFORMES_LIVE.find(x => x.id === 'youtube'), auto = !!(p && compte(p).auto);
+    if (actuelle === k && k) return 'deja';
+    if ((actuelle && !auto) || !k) return actuelle ? 'deja' : 'aucune';
     await requete('SetStreamServiceSettings', { streamServiceType: 'rtmp_common',
       streamServiceSettings: Object.assign({}, s.streamServiceSettings || {}, { service: 'YouTube - RTMPS', server: 'rtmps://a.rtmps.youtube.com:443/live2', key: k }) });
     return 'envoyee';
@@ -267,6 +270,7 @@
     try { await requete('StopStream'); } catch (e) { toast('OBS : ' + e.message); }
   };
   window.obsBranche = () => pret;
+  window.obsMettreCle = () => { if (pret) mettreCle().then(r => { if (r === 'envoyee') toast('Clé YouTube mise dans OBS'); verifier(); }).catch(e => toast('OBS : ' + e.message)); };
   window.modeObs = () => pret && reglage.pilote;
   /* Une ligne dans le menu « Démarrer le direct » */
   window.ligneObs = () => {
@@ -285,25 +289,45 @@
   menu.insertBefore(bloc, menu.firstChild);
   function poser(e, d = '') { phase = e; detail = d; dessiner(); }
   const ICONE = { ok: '✓', att: '!', ko: '✕' };
+  let voirDetail = false;
+  /* Un voyant sur le bouton « OBS » de la barre du haut : vert = connecté et prêt, orange = à vérifier, rouge = problème */
+  function voyant(g) {
+    const b = $('#btn-liens'); if (!b) return;
+    b.classList.remove('obs-v-ok', 'obs-v-att', 'obs-v-ko');
+    if (pret) b.classList.add('obs-v-' + (g || 'ok'));
+    else if (phase === 'perdu' || (reglage.vu && phase === 'erreur')) b.classList.add('obs-v-ko');
+    b.title = pret ? (g === 'ko' ? 'OBS connecté, un point à corriger' : 'Connecté à OBS') : 'OBS : pas connecté';
+  }
+  const ligneCk = p => `<li class="${p.niveau}"><i>${ICONE[p.niveau]}</i><span><b>${esc(p.nom)}</b> ${esc(p.texte)}</span>${p.corriger === 'saisir' ? `<div class="obs-cle"><input type="password" data-obs-cle placeholder="Clé de stream YouTube" autocomplete="off"><button type="button" class="petit" data-obs-corriger="saisir">Mettre dans OBS</button><a href="https://www.youtube.com/live_dashboard" target="_blank" rel="noopener">Où est ma clé ↗</a></div>` : p.corriger && p.niveau !== 'ok' ? `<button type="button" class="petit" data-obs-corriger="${p.corriger}">Corriger</button>` : ''}</li>`;
   function dessiner() {
     const vert = pret && ['connecte', 'verif'].includes(phase);
     const g = niveauGlobal();
-    const titre = phase === 'connexion' ? 'Connexion à OBS…' : phase === 'verif' ? 'Vérification d\'OBS…'
-      : vert ? (g === 'ko' ? 'OBS connecté · à corriger' : g === 'att' ? 'OBS connecté · presque prêt' : 'OBS connecté et prêt') + (enStream ? ' · en direct' : '')
-        : 'Connecter OBS (sans copier-coller)';
-    const sous = vert ? 'Clique pour renvoyer le lien et refaire le check-up'
-      : phase === 'perdu' ? 'OBS s\'est fermé : clique pour le reconnecter'
-        : phase === 'erreur' || phase === 'mdp' ? detail : 'MESA met tout seul le lien du live dans OBS et vérifie que tout marche';
-    bloc.innerHTML = `<button type="button" class="obs-co-btn ${vert ? g || 'ok' : phase === 'erreur' || phase === 'mdp' ? 'ko' : ''}" data-obs="go" ${['connexion', 'verif'].includes(phase) ? 'disabled' : ''}>
-        ${esc(titre)}<small>${esc(sous)}</small></button>
-      ${vert && verif ? `<ul class="obs-ck">${verif.map(p => `<li class="${p.niveau}"><i>${ICONE[p.niveau]}</i><span><b>${esc(p.nom)}</b> ${esc(p.texte)}</span>${p.corriger === 'saisir' ? `<div class="obs-cle"><input type="password" data-obs-cle placeholder="Clé de stream YouTube" autocomplete="off"><button type="button" class="petit" data-obs-corriger="saisir">Mettre dans OBS</button><a href="https://www.youtube.com/live_dashboard" target="_blank" rel="noopener">Où est ma clé ↗</a></div>` : p.corriger && p.niveau !== 'ok' ? `<button type="button" class="petit" data-obs-corriger="${p.corriger}">Corriger</button>` : ''}</li>`).join('')}</ul>
-        ${verif.apercu ? `<img class="obs-apercu" src="${verif.apercu}" alt="Ce que voit OBS">` : ''}` : ''}
-      ${phase === 'mdp' || phase === 'erreur' ? `<div class="obs-co-reglage">
-        <label>Mot de passe OBS<input type="password" data-obs="mdp" value="${esc(reglage.mdp)}" autocomplete="off" placeholder="Colle-le ici, puis Entrée"></label>
-        <label class="obs-port">Port<input type="number" data-obs="port" value="${+reglage.port || 4455}" min="1" max="65535"></label>
-        <p>Une seule fois : dans OBS, <b>Outils → Paramètres du serveur WebSocket</b>, coche « Activer le serveur WebSocket », clique « Afficher les infos de connexion » et copie le mot de passe. Si Chrome demande l'accès aux appareils de ton réseau local, clique « Autoriser ».</p>
-      </div>` : ''}
-      ${vert ? `<label class="obs-co-pilote"><input type="checkbox" data-obs="pilote" ${reglage.pilote ? 'checked' : ''}> « Démarrer le direct » lance aussi le streaming d'OBS</label>` : ''}`;
+    voyant(g);
+    // 1. pas connecté : un seul bouton
+    if (!vert) {
+      const sous = phase === 'connexion' ? 'Un instant…'
+        : phase === 'perdu' ? 'OBS s\'est fermé : rouvre-le, puis clique ici'
+          : phase === 'erreur' || phase === 'mdp' ? detail : 'Ouvre OBS (il peut rester réduit), puis clique ici';
+      bloc.innerHTML = `<button type="button" class="obs-co-btn ${phase === 'erreur' || phase === 'mdp' || phase === 'perdu' ? 'ko' : ''}" data-obs="go" ${phase === 'connexion' ? 'disabled' : ''}>
+          <span class="obs-etat"><i class="obs-point"></i>${phase === 'connexion' ? 'Connexion à OBS…' : 'Se connecter avec OBS'}</span><small>${esc(sous)}</small></button>
+        ${phase === 'mdp' || phase === 'erreur' ? `<div class="obs-co-reglage">
+          <label>Mot de passe OBS<input type="password" data-obs="mdp" value="${esc(reglage.mdp)}" autocomplete="off" placeholder="Colle-le ici, puis Entrée"></label>
+          <label class="obs-port">Port<input type="number" data-obs="port" value="${+reglage.port || 4455}" min="1" max="65535"></label>
+          <p>Une seule fois : dans OBS, <b>Outils → Paramètres du serveur WebSocket</b>, coche « Activer le serveur WebSocket », clique « Afficher les infos de connexion » et copie le mot de passe. Si Chrome demande l'accès aux applications de cet appareil, clique « Autoriser ».</p>
+        </div>` : ''}`;
+      return;
+    }
+    // 2. connecté : le voyant, et seulement ce qui demande une action
+    const aFaire = verif ? verif.filter(p => p.niveau !== 'ok') : [];
+    const titre = phase === 'verif' ? 'Vérification…' : g === 'ko' ? 'Connecté à OBS · à corriger' : 'Connecté à OBS';
+    const sous = phase === 'verif' ? 'MESA regarde si tout est prêt dans OBS'
+      : enStream ? 'OBS envoie ton live en ce moment' : g === 'ko' ? 'Un point bloque le direct, corrige-le ci-dessous' : 'Tout est prêt : « Démarrer le direct » lance aussi OBS';
+    bloc.innerHTML = `<div class="obs-co-btn ${g || 'ok'}"><span class="obs-etat"><i class="obs-point"></i>${esc(titre)}${enStream ? ' <em class="obs-live">EN DIRECT</em>' : ''}</span><small>${esc(sous)}</small></div>
+      ${aFaire.length ? `<ul class="obs-ck">${aFaire.map(ligneCk).join('')}</ul>` : ''}
+      <div class="obs-co-actions"><button type="button" class="petit" data-obs="go">Revérifier</button><button type="button" class="petit" data-obs="detail">${voirDetail ? 'Masquer le détail' : 'Voir le détail'}</button></div>
+      ${voirDetail && verif ? `<ul class="obs-ck">${verif.filter(p => p.niveau === 'ok').map(ligneCk).join('')}</ul>
+        ${verif.apercu ? `<img class="obs-apercu" src="${verif.apercu}" alt="Ce que voit OBS">` : ''}
+        <label class="obs-co-pilote"><input type="checkbox" data-obs="pilote" ${reglage.pilote ? 'checked' : ''}> « Démarrer le direct » lance aussi le streaming d'OBS</label>` : ''}`;
   }
   bloc.addEventListener('click', async e => {
     e.stopPropagation();   // le menu reste ouvert
@@ -314,6 +338,7 @@
       verifier();
       return;
     }
+    if (e.target.closest('[data-obs="detail"]')) { voirDetail = !voirDetail; dessiner(); return; }
     if (e.target.closest('[data-obs="go"]') && !['connexion', 'verif'].includes(phase)) {
       if (pret) { try { await mettreLien(); } catch (er) { toast('OBS : ' + er.message); } verifier(); }
       else connecter();

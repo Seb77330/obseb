@@ -47,3 +47,22 @@
 .obs-pop { margin: 8px 0 0; font-size: 13px; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
 .obs-pop.ok b { color: #3ecf6e; } .obs-pop.ko b { color: #ef5350; } .obs-pop.att b { color: #f0a640; }
 .obs-pop-yt { margin: 4px 0 0; font-size: 12px; }
+.yt-progs { display: grid; gap: 6px; font-size: 12px; color: var(--ui-muted); }
+.yt-progs button { text-align: left; display: grid; gap: 2px; }
+.yt-progs small { color: var(--ui-muted); text-transform: capitalize; }
+.yt-progs em { font-style: normal; }
+/* OBS : voyant et bouton unique */
+.obs-etat { display: flex; align-items: center; gap: 8px; }
+.obs-point { width: 10px; height: 10px; border-radius: 50%; background: var(--ui-muted); flex: none; }
+.obs-co-btn.ok .obs-point { background: #3ecf6e; box-shadow: 0 0 0 3px rgba(62, 207, 110, .25); }
+.obs-co-btn.att .obs-point { background: #f0a640; }
+.obs-co-btn.ko .obs-point { background: #ef5350; }
+div.obs-co-btn { display: grid; gap: 2px; padding: 10px 12px; border-radius: 8px; background: var(--ui-panel2); }
+div.obs-co-btn small { color: var(--ui-muted); }
+.obs-live { font-style: normal; font-size: 11px; font-weight: 700; color: #fff; background: #e53935; border-radius: 4px; padding: 1px 6px; }
+.obs-co-actions { display: flex; gap: 6px; }
+#btn-liens { position: relative; }
+#btn-liens.obs-v-ok::after, #btn-liens.obs-v-att::after, #btn-liens.obs-v-ko::after { content: ''; position: absolute; top: 5px; right: 5px; width: 8px; height: 8px; border-radius: 50%; border: 2px solid var(--ui-bg, #111); }
+#btn-liens.obs-v-ok::after { background: #3ecf6e; }
+#btn-liens.obs-v-att::after { background: #f0a640; }
+#btn-liens.obs-v-ko::after { background: #ef5350; }

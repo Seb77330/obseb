@@ -131,7 +131,35 @@
     chaine = { id: it.id, nom: it.snippet.title, image: ((it.snippet.thumbnails || {}).default || {}).url || '' };
     ecrireJson(localStorage, CLE_CHAINE, chaine);
     await assurerFlux();
+    await chargerProgrammes();
     toast(`YouTube connecté : ${chaine.nom}`);
+  }
+  /* Les lives déjà programmés dans YouTube Studio : on peut en reprendre un (son lien déjà partagé, son double format,
+     sa clé) au lieu d'en créer un nouveau. */
+  let programmes = [];
+  async function chargerProgrammes() {
+    try {
+      const x = await yt('GET', 'liveBroadcasts?part=id,snippet,status,contentDetails&broadcastStatus=upcoming&maxResults=10');
+      programmes = (x.items || []).filter(b => b.status && !['complete', 'revoked'].includes(b.status.lifeCycleStatus));
+    } catch (e) { programmes = []; }
+  }
+  async function adopter(id) {
+    const b = programmes.find(x => x.id === id); if (!b) return;
+    const c = compte(pfYoutube), l = lives();
+    const sid = b.contentDetails && b.contentDetails.boundStreamId;
+    if (sid) {
+      const s = ((await yt('GET', 'liveStreams?part=id,cdn&id=' + encodeURIComponent(sid))).items || [])[0];
+      const ing = s && s.cdn && s.cdn.ingestionInfo;
+      if (ing && ing.streamName) Object.assign(c, { serveur: ing.ingestionAddress || c.serveur, cleH: ing.streamName, fluxH: sid });
+    } else if (!c.fluxH) await assurerFlux();
+    c.format = 'horizontal'; c.actif = true; appliquerCles(c); sauverComptes();
+    if (typeof dessinerComptes === 'function') dessinerComptes();
+    l.horizontal = b.id; delete l.vertical;
+    l.adopte = { id: b.id, debut: b.snippet.scheduledStartTime, lie: !!sid };
+    l.reglages = Object.assign(reglages(), { titre: b.snippet.title, description: b.snippet.description || '', visibilite: b.status.privacyStatus });
+    ecrireJson(localStorage, cleLive(), l);
+    if (typeof obsMettreCle === 'function') obsMettreCle();
+    toast('Ton live programmé est repris : sa clé est prête');
   }
   function deconnecter() {
     if (jeton) fetch('https://oauth2.googleapis.com/revoke?token=' + encodeURIComponent(jeton.v), { method: 'POST' }).catch(() => {});
@@ -183,11 +211,13 @@
     const c = compte(pfYoutube);
     if (!c.auto || !c.fluxH) await assurerFlux();
     const r = reglages(), l = lives();
-    const formats = c.format === 'deux' ? ['horizontal', 'vertical'] : [c.format === 'vertical' ? 'vertical' : 'horizontal'];
+    const obs = typeof modeObs === 'function' && modeObs();   // OBS n'envoie qu'une image : le live horizontal
+    const formats = obs || l.adopte ? ['horizontal'] : c.format === 'deux' ? ['horizontal', 'vertical'] : [c.format === 'vertical' ? 'vertical' : 'horizontal'];
     const debut = session.debut && session.debut > Date.now() ? session.debut : Date.now() + 60000;
     const liens = {};
     for (const f of formats) {
-      const snippet = { title: propre(r.titre, 100) || 'Live', description: propre(r.description, 5000), scheduledStartTime: new Date(debut).toISOString() };
+      const adopte = l.adopte && l.adopte.id === l[f];
+      const snippet = { title: propre(r.titre, 100) || 'Live', description: propre(r.description, 5000), scheduledStartTime: adopte && l.adopte.debut ? l.adopte.debut : new Date(debut).toISOString() };
       const status = { privacyStatus: r.visibilite, selfDeclaredMadeForKids: false };
       let id = l[f], encore = false;
       if (id) {
@@ -204,7 +234,9 @@
         });
         id = b.id;
       }
-      await yt('POST', `liveBroadcasts/bind?part=id&id=${encodeURIComponent(id)}&streamId=${encodeURIComponent(f === 'vertical' ? c.fluxV : c.fluxH)}`);
+      if (!encore) delete l.adopte;
+      // un live repris garde sa clé (et son double format réglé dans YouTube Studio) : on ne le relie à rien d'autre
+      if (!(encore && l.adopte && l.adopte.lie && l.adopte.id === id)) await yt('POST', `liveBroadcasts/bind?part=id&id=${encodeURIComponent(id)}&streamId=${encodeURIComponent(f === 'vertical' ? c.fluxV : c.fluxH)}`);
       l[f] = id; liens[f] = 'https://youtu.be/' + id;
       // la miniature : la verticale pour le live vertical si elle existe, sinon l'horizontale
       const mini = f === 'vertical' ? (await miniature('v')) || (await miniature('h')) : await miniature('h');
@@ -215,6 +247,7 @@
     ecrireJson(localStorage, cleLive(), l);
     appliquerCles(c);
     sauverComptes();
+    if (typeof obsMettreCle === 'function') obsMettreCle();
     dessiner();
     return liens;
   }
@@ -222,7 +255,8 @@
      Sans connexion valide, on part quand même si le live a été préparé (YouTube le démarre dès que la vidéo arrive). */
   window.youtubeAvantDirect = async ids => {
     const c = compte(pfYoutube);
-    if (!ids.includes('youtube') || !c.auto) return;
+    const obs = typeof modeObs === 'function' && modeObs();
+    if (!c.auto || !(ids.includes('youtube') || (obs && c.actif))) return;
     const l = lives();
     if (!jetonValide()) {
       if (l.horizontal || l.vertical) return;   // déjà prêt sur YouTube
@@ -259,6 +293,8 @@
         <span class="yt-etat ${jetonValide() ? 'ok' : ''}">${jetonValide() ? 'connecté' : 'à reconnecter'}</span>
         <button class="petit yt-deco" data-yt-deco title="Déconnecter cette chaîne de MESA">Déconnecter</button></div>
       ${jetonValide() ? '' : '<button class="petit" data-yt-connecter>Reconnecter YouTube (1 clic)</button>'}
+      ${!pret && programmes.length ? `<div class="yt-progs"><span>Tes lives déjà programmés sur YouTube</span>${programmes.map(b => `<button class="petit" data-yt-adopter="${esc(b.id)}">Utiliser « ${esc(b.snippet.title)} »<small>${esc(new Date(b.snippet.scheduledStartTime || Date.now()).toLocaleString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }))}</small></button>`).join('')}<em>ou règle un nouveau live ci-dessous</em></div>` : ''}
+      ${l.adopte ? '<p class="yt-liens">Live repris depuis YouTube Studio : son lien, sa clé et son format vertical restent les mêmes.</p>' : ''}
       <label class="yt-champ">Titre du live<input type="text" maxlength="100" data-yt="titre" value="${esc(r.titre)}"></label>
       <label class="yt-champ">Description<textarea rows="3" maxlength="5000" data-yt="description" placeholder="Facultatif">${esc(r.description)}</textarea></label>
       <div class="yt-ligne"><span>Format</span>
@@ -288,14 +324,15 @@
   }
   // un seul écouteur : la carte et le menu du direct se redessinent souvent
   document.addEventListener('click', e => {
-    const b = e.target.closest('[data-yt-connecter],[data-yt-deco],[data-yt-preparer],[data-yt-format],[data-yt-visi],[data-yt-copier]');
+    const b = e.target.closest('[data-yt-connecter],[data-yt-deco],[data-yt-preparer],[data-yt-format],[data-yt-visi],[data-yt-copier],[data-yt-adopter]');
     if (!b) return;
     if (b.matches('[data-yt-connecter]')) {
       const p = connecter();   // la fenêtre Google s'ouvre ici, dans le clic
-      return action(b, async () => { await p; if (typeof dessinerPop === 'function' && !$('#direct-pop').hidden) dessinerPop(); });
+      return action(b, async () => { await p; if (!programmes.length) await chargerProgrammes(); if (typeof dessinerPop === 'function' && !$('#direct-pop').hidden) dessinerPop(); });
     }
     if (b.matches('[data-yt-deco]')) return confirmer('Déconnecter YouTube de MESA ? Tu pourras le reconnecter en un clic.', { oui: 'Déconnecter', non: 'Annuler' }).then(ok => ok && deconnecter());
     if (b.matches('[data-yt-preparer]')) return action(b, async () => { const liens = await preparer(); toast('Live prêt sur YouTube'); const l = liens.horizontal || liens.vertical; if (l) copier(l, 'Lien du live copié'); });
+    if (b.matches('[data-yt-adopter]')) return action(b, () => adopter(b.dataset.ytAdopter));
     if (b.matches('[data-yt-copier]')) return copier('https://youtu.be/' + b.dataset.ytCopier, 'Lien du live copié');
     if (b.matches('[data-yt-format]')) {
       const c = compte(pfYoutube); c.format = b.dataset.ytFormat;
