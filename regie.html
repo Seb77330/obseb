@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Sécurité : le navigateur refuse tout script qui ne vient pas du site lui-même (protège tes clés et tes invités) -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' https: wss:; frame-src 'self' https:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' https: wss: ws://127.0.0.1:* ws://localhost:*; frame-src 'self' https:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
@@ -15,6 +15,7 @@
 <link rel="stylesheet" href="css/aide.css?v=aa6fa467">
 <link rel="stylesheet" href="css/regie-habillages.css?v=bde699a7">
 <link rel="stylesheet" href="css/checkup.css?v=838ba7db">
+<link rel="stylesheet" href="css/youtube.css?v=927b731c">
 <link rel="stylesheet" href="css/securite.css?v=a66a665e">
 <style>
   html, body { height: 100%; }
@@ -1232,14 +1233,17 @@
 <script src="js/regie-chat.js?v=4c6bd38c"></script>
 <script src="js/regie-moderation.js?v=77083142"></script>
 <script src="js/regie-webinaire.js?v=8f383180"></script>
-<script src="js/regie-comptes.js?v=23f74648"></script>
+<script src="js/regie-comptes.js?v=1cd9e2e3"></script>
 <script src="js/whip.js?v=92db7912"></script>
-<script src="js/regie-diffusion.js?v=5cd7e423"></script>
+<script src="js/diffusion-config.js?v=b1b0de35"></script>
+<script src="js/regie-diffusion.js?v=845d9dfb"></script>
+<script src="js/regie-youtube.js?v=8dc56454"></script>
+<script src="js/regie-obs.js?v=29783ea5"></script>
 <script src="js/regie-replay.js?v=e6a64c2c"></script>
 <script src="js/regie-enregistrer.js?v=559d94e9"></script>
 <script src="js/regie-visuel.js?v=2a0579a6"></script>
 <script src="js/regie-recherche.js?v=72d02606"></script>
-<script src="js/regie-direct.js?v=f0f4b5ba"></script>
+<script src="js/regie-direct.js?v=f811bc9e"></script>
 <script src="js/regie-guide.js?v=ed556d71"></script>
 <script src="js/regie-cams.js?v=55166cf2"></script>
 <script src="js/regie-faux.js?v=74fd5a18"></script>

@@ -15,6 +15,9 @@ const DEBIT60 = { 1080: 6000000, 720: 4500000 };        // en 60 images/s (mode 
 const RESERVE_CAMERA = 3;                                 // Mb/s gardés pour ta propre caméra (elle part aussi vers la salle)
 const CLE_CHECKUP = 'obseb:checkup';
 const serveurOBSeb = () => (session.serveur || '').replace(/\/+$/, '');
+/* Le relais (« le facteur ») : celui du live s'il en a un, sinon le relais commun de MESA (js/diffusion-config.js).
+   Il ne demande rien de plus que la clé de la régie : chaque animateur n'ouvre que ses propres envois. */
+const relaisOBSeb = () => serveurOBSeb() || ((typeof DIFFUSION_CONFIG !== 'undefined' && DIFFUSION_CONFIG.relais) || '').replace(/\/+$/, '');
 let checkup = null;   // dernier résultat
 try { const c = JSON.parse(sessionStorage.getItem(CLE_CHECKUP) || 'null'); if (c && Date.now() - c.t < 15 * 60000) checkup = c; } catch (e) { /* rien */ }
 
@@ -114,7 +117,7 @@ async function mesurePuissance() {
 }
 /* Débit montant : 4 secondes d'envoi de données au hasard (rien n'est gardé) */
 async function mesureDebit() {
-  const srv = serveurOBSeb();
+  const srv = relaisOBSeb();
   const url = srv ? srv + '/debit' : 'https://speed.cloudflare.com/__up';
   // des envois de 4 Mo : assez gros pour mesurer une fibre, assez peu nombreux pour ne pas faire sonner l'anti-abus du serveur
   const bloc = new Uint8Array(4 * 1024 * 1024);
@@ -153,7 +156,7 @@ function destinations(ids) {
   return liste;
 }
 function aiguiller(ck, dests) {
-  const srv = !!serveurOBSeb();
+  const srv = !!relaisOBSeb(), srvComplet = !!serveurOBSeb();   // relais (le facteur) / serveur qui monte tout (secours)
   const formats = [...new Set(dests.map(d => d.format))];
   const plan = { mode: 'navigateur', hauteur: 1080, debit: DEBIT[1080], fps: 30, routes: {}, formats, raisons: [], envois: 0 };
   const navOk = ck && ck.navigateur.ok && ck.appareil.ordinateur;
@@ -180,8 +183,8 @@ function aiguiller(ck, dests) {
     } else if (hauteur === 1080) { hauteur = 720; plan.raisons.push('Débit non mesuré : 720p par prudence'); }
   }
   if (!navOk || !hauteur) {
-    plan.mode = srv ? 'serveur' : 'aucun';
-    for (const d of dests) plan.routes[d.cle] = srv ? 'serveur' : 'impossible';
+    plan.mode = srvComplet ? 'serveur' : 'aucun';
+    for (const d of dests) plan.routes[d.cle] = srvComplet ? 'serveur' : 'impossible';
     return plan;
   }
   plan.hauteur = hauteur; plan.debit = DEBIT[hauteur];
@@ -358,7 +361,7 @@ setInterval(() => {
 /* ---------- Démarrer, modifier, arrêter l'envoi ---------- */
 let envoiActif = null;   // { plan, relais: {format: {chemin, jeton, whip, plateformes}}, ids }
 async function appelRelais(action, corpsReq) {
-  const r = await fetch(`${serveurOBSeb()}/relais/${action}`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+  const r = await fetch(`${relaisOBSeb()}/relais/${action}`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(Object.assign({ room: session.room, cle: hashParams().get('k') }, corpsReq)) });
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(j.erreur || 'Relais injoignable');
@@ -366,6 +369,8 @@ async function appelRelais(action, corpsReq) {
 }
 /* Ce qu'il faut avant de cliquer sur « Démarrer » (affiché dans le menu du direct) */
 function preparationEnvoi(ids) {
+  // OBS connecté et piloté par MESA (js/regie-obs.js) : c'est OBS qui envoie, le navigateur n'envoie rien
+  if (typeof modeObs === 'function' && modeObs()) return { dests: [], plan: { mode: 'obs', routes: {}, formats: [], raisons: [] }, formatsNav: [], manque: [] };
   const dests = destinations(ids);
   const plan = aiguiller(checkup, dests);
   const formatsNav = plan.mode === 'navigateur' ? [...new Set(dests.filter(d => ['direct', 'relais'].includes(plan.routes[d.cle])).map(d => d.format))] : [];
@@ -374,7 +379,7 @@ function preparationEnvoi(ids) {
 function ciblesFormat(format, dests, plan, relais) {
   const ds = dests.filter(d => d.format === format && ['direct', 'relais'].includes(plan.routes[d.cle]));
   const cibles = ds.filter(d => plan.routes[d.cle] === 'direct').map(d => ({ id: d.cle, nom: d.plateforme.nom, url: d.whip.url, jeton: d.whip.jeton }));
-  if (relais[format]) cibles.push({ id: 'relais:' + format, nom: 'Relais MESA · ' + ds.filter(d => plan.routes[d.cle] === 'relais').map(d => d.plateforme.nom).join(', '), url: serveurOBSeb() + relais[format].whip, jeton: relais[format].jeton });
+  if (relais[format]) cibles.push({ id: 'relais:' + format, nom: 'Relais MESA · ' + ds.filter(d => plan.routes[d.cle] === 'relais').map(d => d.plateforme.nom).join(', '), url: relaisOBSeb() + relais[format].whip, jeton: relais[format].jeton });
   return cibles;
 }
 async function diffusionDemarrer(ids) {
