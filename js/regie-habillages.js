@@ -2,7 +2,20 @@
    etat.introStyle et etat.outroStyle partent vers la sortie ; la liste et les formules sont dans js/habillages.js. */
 'use strict';
 
-{ const t = themeComplet(session); if (!etat.introStyle && t.introStyle) etat.introStyle = t.introStyle; if (!etat.outroStyle && t.outroStyle) etat.outroStyle = t.outroStyle; }
+/* Un thème qui a sa propre intro et sa propre outro (les thèmes 3D) les amène avec lui : quand le thème change,
+   l'intro et l'outro suivent. Ensuite, ce qui est choisi à la main reste, tant que le thème ne change pas.
+   etat.hbTheme retient pour quel thème c'est fait, et ce que ce thème avait posé (pour le ranger en changeant de thème). */
+{
+  const t = themeComplet(session), id = (session.theme && session.theme.preset) || '', avant = etat.hbTheme;
+  if (!avant || avant.id !== id) {
+    for (const [cle, voulu, pose] of [['introStyle', t.introStyle, avant && avant.intro], ['outroStyle', t.outroStyle, avant && avant.fin]]) {
+      // un live d'avant cette règle (pas de hbTheme) : on ne touche pas à un visuel choisi à la main
+      if (voulu) { if (avant || !etat[cle] || etat[cle] === 'classique') etat[cle] = voulu; }
+      else if (pose && etat[cle] === pose) etat[cle] = 'classique';          // il venait de l'ancien thème
+    }
+    etat.hbTheme = { id, intro: t.introStyle || '', fin: t.outroStyle || '' };
+  }
+}
 if (!habillageAutorise('intro', etat.introStyle)) etat.introStyle = 'classique';
 if (!habillageAutorise('fin', etat.outroStyle)) etat.outroStyle = 'classique';
 let hbVu = { scene: 'intro', id: etat.introStyle };          // ce que montre la petite fenêtre d'aperçu
