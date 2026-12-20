@@ -49,6 +49,7 @@ function allerPlan(id, garderMode) {
     if (!p.media) { toast('Cette scène n\'a pas encore de vidéo : clique sur ✎ pour en choisir une'); return; }
     etat.plan = id; etat.focus = null;
     etat.media = p.media; etat.mediaDepuis = Date.now();
+    etat.mediaPause = 0; etat.mediaDecale = 0; etat.micsVideo = false;   // chaque vidéo part en lecture, micros coupés
     changerScene('video');
     if (typeof majModes === 'function') majModes();
     majInfosScene();
@@ -174,12 +175,15 @@ function majInfosScene() {
   // le nom de la scène choisie, en tête du tiroir
   const nomSc = sc === 'video' ? (planActif() ? planActif().nom : 'Vidéo') : sc === 'live' ? (modeCourant() === 'plateau' ? nomPlan(planActif()) : SCENES_MODE[modeCourant()][0]) : (NOMS_SCENES[sc] || [''])[0];
   const stn = $('#st-nom'); if (stn && stn.textContent !== nomSc) stn.textContent = nomSc;
-  const cle = JSON.stringify([sc, etat.introStyle, etat.outroStyle, !!etat.fin, etat.apresIntro, etat.plans.map(p => [p.id, p.nom])]);
-  box.hidden = !['intro', 'fin', 'watch'].includes(sc);
+  const cle = JSON.stringify([sc, etat.introStyle, etat.outroStyle, !!etat.fin, etat.apresIntro, etat.plans.map(p => [p.id, p.nom]), !!etat.mediaPause, !!etat.micsVideo]);
+  box.hidden = !['intro', 'fin', 'watch', 'video'].includes(sc);
   if (box.hidden || cle === majInfosScene.cle) return;
   majInfosScene.cle = cle;
   const nomHb = (scene, id) => { const h = (typeof HABILLAGES !== 'undefined' && HABILLAGES[scene] || []).find(x => x.id === id); return h ? h.nom : 'Classique'; };
-  box.innerHTML = sc === 'watch'
+  box.innerHTML = sc === 'video'
+    ? `<button type="button" class="petit si-principal" data-sv="pause">${etat.mediaPause ? '▶ Reprendre la vidéo' : '⏸ Pause'}</button><span class="si-sep"></span>`
+      + `<button type="button" class="petit${etat.micsVideo ? ' primaire' : ''}" data-sv="mics" title="Pendant une vidéo, les micros sont coupés dans le live. Clique pour les rouvrir.">${etat.micsVideo ? '🎙 Micros ouverts' : '🔇 Micros coupés pendant la vidéo'}</button>`
+    : sc === 'watch'
     ? '<button type="button" class="petit si-principal" data-si="watch" title="Le minuteur du film, la lecture, l\'habillage">▶ Régler le film</button><span class="si-aide">Le minuteur, la lecture et l\'habillage du film</span>'
     : `<button type="button" class="petit si-principal" data-si="${sc}" title="Choisir un autre visuel">✦ Style : ${esc(nomHb(sc, sc === 'intro' ? etat.introStyle : etat.outroStyle))}</button>`
       + (sc === 'intro' ? `<span class="si-sep"></span><span class="si-tit">Compte à rebours :</span>${[2, 5, 10].map(m => `<button type="button" class="petit" data-si-min="${m}" title="L'intro tourne ${m} minutes">${m} min</button>`).join('')}${etat.fin ? '<button type="button" class="petit" data-si="sans" title="Arrêter le compte à rebours">Aucun</button>' : ''}`
@@ -191,6 +195,17 @@ function majInfosScene() {
     if (q === 'watch') ouvrirOnglet('watch');
     else if (q === 'sans') { etat.fin = null; etat.debutCompte = null; envoyer(); majInfosScene(); }
     else if (typeof ouvrirChoixHabillage === 'function') ouvrirChoixHabillage(q);
+  });
+  box.querySelectorAll('[data-sv]').forEach(b => b.onclick = () => {
+    if (b.dataset.sv === 'pause') {
+      if (etat.mediaPause) { etat.mediaDecale = (+etat.mediaDecale || 0) + (Date.now() - etat.mediaPause); etat.mediaPause = 0; }
+      else etat.mediaPause = Date.now();
+      toast(etat.mediaPause ? 'Vidéo en pause (dans le live aussi)' : 'La vidéo reprend');
+    } else {
+      etat.micsVideo = !etat.micsVideo;
+      toast(etat.micsVideo ? 'Micros rouverts : on vous entend par-dessus la vidéo' : 'Micros coupés pendant la vidéo');
+    }
+    envoyer(); majInfosScene();
   });
   box.querySelectorAll('[data-si-min]').forEach(b => b.onclick = () => { const m = +b.dataset.siMin; etat.debutCompte = Date.now(); etat.fin = etat.debutCompte + m * 60000; envoyer(); majInfosScene(); toast(`Compte à rebours : ${m} min`); });
 }
