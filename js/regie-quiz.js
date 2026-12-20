@@ -76,10 +76,15 @@ function afficherQuiz() {
     const el = document.createElement('div');
     el.className = 'elt' + (enCours ? ' on' : '');
     el.innerHTML = `${q.imgId || q.imgUrl ? '<img alt="">' : ''}<div class="txt"><b></b><small></small></div>
-      <button class="petit" title="Poser cette question maintenant">${enCours ? 'À l\'écran' : 'Poser'}</button>
-      <button class="petit" title="Supprimer la question">✕</button>`;
+      <select class="petit qz-temps" title="Temps pour répondre">${[10, 15, 20, 30, 45, 60].map(d => `<option value="${d}"${d === q.duree ? ' selected' : ''}>${d === 60 ? '1 min' : d + ' s'}</option>`).join('')}</select>
+      <button class="petit${enCours ? ' primaire' : ''}" title="${enCours ? 'Enlever cette question de l\'écran' : 'Poser cette question maintenant'}">${enCours ? '✕ Enlever de l\'écran' : 'Poser'}</button>
+      <button class="petit" title="Supprimer la question">🗑</button>`;
     el.querySelector('b').textContent = `${i + 1}. ${q.q}`;
-    el.querySelector('small').textContent = `${q.cat || 'Général'} · réponse ${'ABCD'[q.bonne]} · ${q.duree === 60 ? '1 min' : q.duree + ' s'}`;
+    el.querySelector('small').textContent = `${q.cat || 'Général'} · ${q.duree === 60 ? '1 min' : q.duree + ' s'}`;
+    // la bonne réponse, visible de toi seul (la régie n'est pas à l'écran)
+    const rep = document.createElement('span'); rep.className = 'qz-bonne';
+    rep.textContent = `✓ ${'ABCD'[q.bonne]} : ${(q.choix || [])[q.bonne] || ''}`;
+    el.querySelector('.txt').appendChild(rep);
     const img = el.querySelector('img');
     if (img) {
       if (q.imgUrl) img.src = q.imgUrl;
@@ -87,7 +92,11 @@ function afficherQuiz() {
       else imgLire(q.imgId).then(d => { if (d) { miniatures.set(q.imgId, d); img.src = d; } });
     }
     const [lancer, sup] = el.querySelectorAll('button');
-    lancer.onclick = () => lancerQuestion(q);
+    lancer.onclick = () => {
+      if (enCours) { qz.active = null; if (typeof pubRetire === 'function') pubRetire(); envoyer(); afficherQuiz(); toast('Question enlevée de l\'écran'); return; }
+      lancerQuestion(q);
+    };
+    el.querySelector('.qz-temps').onchange = e => { q.duree = +e.target.value; sauverBanque(); afficherQuiz(); };
     sup.onclick = () => {
       if (!confirm(`Supprimer la question « ${q.q} » ?`)) return;
       banque = banque.filter(x => x.id !== q.id); sauverBanque();

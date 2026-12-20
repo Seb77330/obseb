@@ -21,10 +21,19 @@ const QUIZ_PRETS = [
     try { if (localStorage.getItem(cle)) continue; } catch (e) { return; }
     const place = MAX_QUESTIONS - banque.length;
     if (place < pack.questions.length) { toast(`Quiz « ${pack.cat} » prêt, mais la banque est pleine : retire ${pack.questions.length - place} question(s) puis recharge la page`); continue; }
-    pack.questions.forEach((x, i) => banque.push({ id: pack.id.slice(0, 4) + i + rnd(3), q: x.q, choix: x.choix.slice(), bonne: x.bonne, duree: x.duree || 20, cat: pack.cat }));
+    pack.questions.forEach((x, i) => banque.push({ id: pack.id.slice(0, 4) + i + rnd(3), q: x.q, choix: x.choix.slice(), bonne: x.bonne, duree: x.duree || 30, cat: pack.cat }));
     sauverBanque();
     try { localStorage.setItem(cle, '1'); } catch (e) { /* rien */ }
     toast(`${pack.questions.length} questions « ${pack.cat} » ajoutées à ton Quiz`);
     if (typeof afficherQuiz === 'function') afficherQuiz();
   }
+  // les questions Dune déjà ajoutées passent de 20 s à 30 s (une seule fois ; tu peux ensuite régler chaque question)
+  try {
+    if (!localStorage.getItem('studioSeb:quiz:dune30')) {
+      let n = 0;
+      for (const q of banque) if (q.cat === 'Dune' && /^dune/.test(q.id) && q.duree === 20) { q.duree = 30; n++; }
+      if (n) { sauverBanque(); if (typeof afficherQuiz === 'function') afficherQuiz(); }
+      localStorage.setItem('studioSeb:quiz:dune30', '1');
+    }
+  } catch (e) { /* rien */ }
 })();
