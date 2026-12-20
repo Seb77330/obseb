@@ -116,8 +116,9 @@ function creerTuile(id, nom, { ecran = false, demo = false } = {}) {
     const opts = PREVIEW
       ? { bitrate: ecran ? 1500 : debitApercu, noaudio: true }
       // Sortie OBS : ta caméra passe par ton propre PC, donc on peut monter très haut sans coût internet
+      // un invité, lui, envoie une copie à chaque fenêtre qui le regarde : 4 Mb/s (1080p net) au lieu de 8, pour que sa connexion tienne
       // scale=100 : la sortie OBS reçoit la définition d'origine (1080p), sans la réduction automatique à la taille de la tuile
-      : { bitrate: ecran ? 10000 : (estHote ? 20000 : 8000), audiobitrate: 128, codec: 'vp9,h264', scale: 100 };
+      : { bitrate: ecran ? 10000 : (estHote ? 20000 : 4000), audiobitrate: 128, codec: 'vp9,h264', scale: 100 };
     iframe.src = urlVoir(session, id, opts);
     iframe.addEventListener('load', () => {
       if (!PREVIEW) ordre(iframe, { getLoudness: true });
