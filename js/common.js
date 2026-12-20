@@ -657,6 +657,9 @@ function vdo(params) {
   const parts = [];
   for (const [k, val] of Object.entries(p)) {
     if (val === false || val === null || val === undefined) continue;
+    // une valeur vide (« label= » quand le live n'a pas de nom d'animateur) fait tomber vdo.ninja sur sa page d'accueil :
+    // la caméra restait bloquée sur « Démarrage… » (vu en vrai le 20/12). Vide = paramètre absent.
+    if (val === '' && !t) continue;
     parts.push(val === true ? k : `${k}=${encodeURIComponent(val)}`);
   }
   return (t ? baseUrl() + 'lk.html' : VDO) + '?' + parts.join('&');
