@@ -10,7 +10,10 @@
   ligne.insertBefore(b, document.getElementById('btn-cam-changer'));
   let flux = null, ctx = null, actif = false;
   const dessiner = () => {
-    b.textContent = actif ? '🎧 Je m\'écoute' : '🎧 M\'écouter';
+    // une icône seule : la ligne sous ta caméra est étroite (le texte chevauchait l'état de la caméra)
+    b.innerHTML = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/></svg>';
+    b.setAttribute('aria-label', actif ? 'Arrêter de m\'écouter' : 'M\'écouter');
+    b.setAttribute('aria-pressed', String(actif));
     b.classList.toggle('primaire', actif);
     b.title = actif ? 'Tu entends ta voix dans ton casque. Clique pour arrêter.' : 'Entendre ta propre voix dans ton casque (rien ne part dans le live). Mets un casque : avec des enceintes, ça siffle.';
   };
