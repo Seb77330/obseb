@@ -416,3 +416,9 @@ body.en-direct #liste .participant.antenne, body.en-direct #cams .participant.an
 #scenes .sc-cible.sc-apres { box-shadow: inset -4px 0 0 #3b82f6; }
 .se-son { display: flex; gap: 6px; align-items: center; margin-top: 8px; font-size: 13px; }
 .qz-bonne { display: block; margin-top: 2px; font-size: 12px; font-weight: 600; color: #34d399; }
+/* liste du quiz : la question et sa réponse sur toute la largeur, les réglages en dessous */
+#qz-liste .elt { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+#qz-liste .elt .txt { flex: 1 1 100%; min-width: 0; }
+#qz-liste .elt .txt b { display: block; white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.3; }
+#qz-liste .elt .qz-temps { width: auto; flex: 0 0 auto; padding: 4px 8px; }
+#qz-liste .elt img { flex: 0 0 auto; }
