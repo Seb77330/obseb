@@ -270,3 +270,14 @@ sup { line-height: 0; font-size: .68em; }
 #yt-ecrire input { flex: 1; min-width: 0; padding: 10px 12px; border-radius: 12px; }
 #yt-rappel { position: fixed; left: 50%; top: 64px; transform: translateX(-50%); z-index: 900; display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 12px; background: #2a1212; border: 1px solid #ff4d4d; color: #fff; font-size: 14px; box-shadow: 0 8px 30px rgba(0,0,0,.45); }
 #yt-rappel[hidden] { display: none; }
+
+/* Parties du live */
+.pli-chap { margin: 0 0 12px; padding: 8px 10px; border: 1px solid var(--ui-line); border-radius: 12px; background: var(--ui-input); }
+.pli-chap summary { cursor: pointer; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.chap-ligne { display: grid; grid-template-columns: 20px 1fr 58px auto 34px; gap: 6px; align-items: center; margin-top: 6px; }
+.chap-ligne .chap-n { font-weight: 700; color: var(--ui-muted); text-align: center; }
+.chap-ligne.en-cours .chap-n { color: var(--ui-accent); }
+.chap-ligne.en-cours input[type=text] { border-color: var(--ui-accent); }
+.chap-ligne input { min-width: 0; }
+.chap-voir { display: flex; gap: 8px; align-items: center; margin: 10px 0 8px; font-size: 13px; }
+.chap-fini { color: #ff5a5a !important; font-weight: 700; }

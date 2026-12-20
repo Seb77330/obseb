@@ -369,6 +369,20 @@ function suivreVisuel(vis) {
 }
 
 /* ----- Appliquer l'état envoyé par la régie ----- */
+/* Parties du live (titre + minuteur), réglées dans l'onglet Titres de la régie */
+function majChapitre() {
+  const el = document.getElementById('chapitre'); if (!el) return;
+  const c = etat && etat.chap, p = c && c.slots && c.i >= 0 ? c.slots[c.i] : null;
+  const montrer = !!(p && c.visible && c.debut && etat.scene !== 'intro' && etat.scene !== 'fin');
+  el.classList.toggle('cachee', !montrer);
+  if (!montrer) return;
+  document.getElementById('ch-titre').textContent = String(p.t || '').slice(0, 60);
+  const reste = Math.round(((+c.debut) + (+p.m || 0) * 60000 - maintenantHote()) / 1000), a = Math.abs(reste);
+  const t = document.getElementById('ch-temps');
+  t.textContent = (reste < 0 ? '+' : '') + Math.floor(a / 60) + ':' + String(a % 60).padStart(2, '0');
+  t.classList.toggle('fini', reste < 0);
+}
+setInterval(majChapitre, 500);
 function appliquerEtat(st) {
   if (!st || (etat && st.ts && etat.ts && st.ts < etat.ts)) return;
   if (!DEMO && suivreVisuel(st.visuel)) return;
