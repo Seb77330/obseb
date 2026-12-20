@@ -252,6 +252,18 @@ window.chatYoutubeDirect = (chatId, appel) => {
   lireYoutube(ytActif);
 };
 window.chatYoutubeId = () => ytActif && ytActif.chatId;
+/* Répondre dans le chat YouTube (seulement avec la connexion Google) */
+const formYt = document.getElementById('yt-ecrire');
+setInterval(() => { if (formYt) formYt.hidden = !(ytActif && ytActif.appel && typeof ytEcrireChat === 'function'); }, 1500);
+if (formYt) formYt.onsubmit = async e => {
+  e.preventDefault();
+  const champ = document.getElementById('yt-ecrire-texte'), texte = champ.value.trim();
+  if (!texte || !ytActif) return;
+  const b = formYt.querySelector('button'); b.disabled = true;
+  try { await ytEcrireChat(ytActif.chatId, texte); champ.value = ''; toast('Envoyé dans le chat YouTube'); }
+  catch (err) { toast('YouTube a refusé le message : ' + err.message); }
+  finally { b.disabled = false; }
+};
 function deconnecterYoutube() {
   if (ytActif) clearTimeout(ytActif.t);
   if (ytAttente) clearTimeout(ytAttente.t);

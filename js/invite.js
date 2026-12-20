@@ -253,7 +253,7 @@ function recevoirEtat(st) {
   reglerSousTitres(!!(st.st && st.st.actif), enDirect && !(st.muet || {})[moi.id], st.st && st.st.moteur, st.st && st.st.langue);
   const statut = $('#statut');
   statut.textContent = enDirect ? '● À L\'ANTENNE' : ((st.onair || []).includes(moi.id) ? 'PRÊT(E), À L\'ANTENNE AU PROCHAIN PLAN' : 'EN COULISSES');
-  if (st.termine && !st.direct) statut.textContent = 'LE LIVE EST TERMINÉ · MERCI !';
+  if (st.termine && !st.direct) statut.textContent = 'LIVE TERMINÉ · ON RESTE EN OFF, LE PUBLIC NE VOIT PLUS RIEN';
   statut.classList.toggle('direct', enDirect);
 }
 let dernierEtatTs = 0;
