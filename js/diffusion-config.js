@@ -7,6 +7,6 @@
      Vide : YouTube reste « pas encore possible » sans OBS. */
 'use strict';
 const DIFFUSION_CONFIG = {
-  youtubeClientId: '',
+  youtubeClientId: '653944057063-tgtv58kl8fdhqht57hgtt1h3c01pue9k.apps.googleusercontent.com',
   relais: '',
 };
