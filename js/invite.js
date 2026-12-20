@@ -93,7 +93,9 @@ function entrer() {
     // fluidité d'abord pour tout le monde : 30 images/s gardées, la netteté baisse un peu si l'appareil ou la connexion peinent
     const tel = Object.assign({ maxframerate: 30, contenthint: 'motion' }, typeof estMobile === 'function' && estMobile() ? { quality: 1 } : {});
     maCamera.src = urlPublier(session, moi.id, moi.nom, { ...tel, vd: app.vd, ad: app.ad, facing: app.facing, autostart: true, flou: app.flou || false, cadrage: !!app.cadrage, antibruit: niveauAntibruit(app.antibruit, 'aucun') });
+    micSurveiller();
   }
+  relancerCamera = demarrer;
   $('#btn-cam-changer').onclick = () => {
     $('#ma-camera').src = 'about:blank'; maCamera = null; enrLocal.arreter(); majCoupe({ mic: false, cam: false });
     $('#cam-direct').hidden = true; $('#cam-reglage').hidden = false;
@@ -396,3 +398,71 @@ function majEnr() {
 }
 $('#btn-enr-encore').onclick = () => enrLocal.telecharger();
 setInterval(() => { if (enrLocal.actif) majEnr(); }, 1000);
+
+/* Micro qui ne capte rien (mauvais micro ouvert, nom de micro introuvable, casque Bluetooth en mode appel) :
+   la page le voit toute seule et essaie les autres micros, sans que l'invité ait à chercher.
+   Un vrai micro, même dans une pièce calme, capte toujours un peu de bruit ; un niveau à zéro pendant 12 s = rien n'arrive. */
+var relancerCamera = null;
+var micEtat = { debut: 0, dernier: 0, max: 0, fenetre: 0, essayes: new Set(), fini: false };
+function micSurveiller() {
+  micEtat.debut = micEtat.fenetre = Date.now(); micEtat.dernier = 0; micEtat.max = 0;
+  if (maCamera) maCamera.addEventListener('load', () => ordre(maCamera, { getLoudness: true }), { once: true });
+}
+function micMessage(txt, grave) {
+  let el = $('#micro-alerte');
+  if (!el) {
+    el = document.createElement('p'); el.id = 'micro-alerte'; el.setAttribute('role', 'status');
+    el.style.cssText = 'margin:8px 0 0;padding:8px 10px;border-radius:8px;font-size:13.5px;line-height:1.4';
+    $('#cam-appareils')?.parentElement?.after(el);
+  }
+  el.hidden = !txt; el.textContent = txt || '';
+  el.style.background = grave ? 'rgba(239,83,80,.16)' : 'rgba(255,214,0,.14)';
+  el.style.color = grave ? '#ffb4ab' : '#ffe082';
+}
+addEventListener('message', e => {
+  if (!maCamera || e.source !== maCamera.contentWindow || !e.data || e.data.action !== 'loudness') return;
+  const n = typeof e.data.value === 'number' ? e.data.value : niveauSonore(e.data);
+  micEtat.dernier = Date.now(); micEtat.max = Math.max(micEtat.max, n || 0);
+  if (n > 3 && !micEtat.fini && micEtat.essayes.size) { micEtat.fini = true; setTimeout(() => micMessage(''), 8000); }
+});
+async function micSuivant() {
+  const MAINS_LIBRES = /hands[- ]?free|mains[- ]libres|\bAG Audio\b/i;
+  let liste = [];
+  try { liste = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'audioinput' && d.label && !['default', 'communications'].includes(d.deviceId)); } catch (e) { /* rien */ }
+  const actuel = monApp.ad || '1';
+  micEtat.essayes.add(actuel);
+  // d'abord le micro par défaut de l'appareil (un nom de micro que la salle ne retrouve pas = aucun son), puis les autres, Bluetooth « mains libres » en dernier
+  const candidats = [{ ad: '1', nom: '' }, ...liste.filter(d => !MAINS_LIBRES.test(d.label)), ...liste.filter(d => MAINS_LIBRES.test(d.label))]
+    .map(d => d.ad ? d : { ad: paramAppareil(d.label), nom: nomAppareil(d.label) })
+    .filter(d => !micEtat.essayes.has(d.ad));
+  return candidats[0] || null;
+}
+setInterval(async () => {
+  if (!maCamera || !monApp || !relancerCamera || ESSAI || CAM_DISTANTE || coupe.mic || micEtat.fini || monApp.ad === '0') { micEtat.fenetre = Date.now(); micEtat.max = 0; return; }
+  if (!micEtat.debut || Date.now() - micEtat.debut < 15000) return;
+  if (!micEtat.dernier) { ordre(maCamera, { getLoudness: true }); return; }   // demandé tant que la fenêtre n'a rien donné (au chargement, elle n'est pas toujours prête) ; sans niveau, on ne juge pas
+  if (micEtat.max > 0.5) { micEtat.fenetre = Date.now(); micEtat.max = 0; if (micEtat.essayes.size) { micEtat.fini = true; setTimeout(() => micMessage(''), 8000); } return; }
+  if (Date.now() - micEtat.fenetre < 12000) return;
+  const suivant = await micSuivant();
+  if (!suivant) {
+    micEtat.fini = true;
+    micMessage('On ne t\u2019entend pas\u202f: ton micro ne capte rien. Vérifie qu\u2019il n\u2019est pas coupé (bouton sur le casque, ou dans Windows), puis clique sur «\u00a0Changer\u00a0».', true);
+    return;
+  }
+  micEtat.essayes.add(suivant.ad);
+  monApp = Object.assign({}, monApp, { ad: suivant.ad, nomMic: suivant.nom || 'micro par défaut' });
+  micMessage(`Ton micro ne captait rien\u202f: on essaie ${suivant.nom ? '«\u00a0' + suivant.nom + '\u00a0»' : 'le micro par défaut'}. Dis quelques mots\u2026`, false);
+  relancerCamera(monApp);
+}, 2000);
+
+/* Régie ouverte dans ce même navigateur : même PC, même micro. On le dit une fois, sans rien bloquer. */
+if (!ESSAI && 'BroadcastChannel' in window) {
+  const ici = new BroadcastChannel('obseb-regie-' + session.room);
+  ici.onmessage = () => {
+    ici.close();
+    const p = document.createElement('p'); p.id = 'meme-pc'; p.setAttribute('role', 'status');
+    p.style.cssText = 'margin:8px 0 0;padding:8px 10px;border-radius:8px;font-size:13.5px;line-height:1.4;background:rgba(255,214,0,.14);color:#ffe082';
+    p.textContent = 'La régie de ce live est ouverte sur ce même ordinateur\u202f: ta voix risque de faire de l\u2019écho ou d\u2019être effacée. Pour rejoindre en invité, prends ton téléphone ou un autre ordinateur. Pour voir ce que voient tes invités, utilise «\u00a0Vue invité\u00a0» dans la régie.';
+    if ($('#cam-direct') && !$('#cam-direct').hidden) $('#cam-appareils')?.parentElement?.after(p); else $('#cam-reglage')?.before(p);   // au-dessus du réglage : vu avant d'entrer
+  };
+}

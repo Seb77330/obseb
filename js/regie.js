@@ -606,5 +606,8 @@ setInterval(() => {
   }
 }, 3000);
 
+/* La page invité ouverte dans ce même navigateur le sait (même micro que toi, son rejoué ici : écho ou voix effacée) */
+if ('BroadcastChannel' in window) { const ici = new BroadcastChannel('obseb-regie-' + session.room); setInterval(() => ici.postMessage('regie'), 3000); }
+
 envoyer();
 garderEcranAllume();
