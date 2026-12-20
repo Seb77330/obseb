@@ -264,16 +264,17 @@ function placer(t, r) {
    etat.media = { type, ref, nom }, etat.mediaDepuis = l'heure (régie) où la scène a commencé : OBS et les aperçus
    partent du même endroit, et une page OBS rechargée reprend où en est la vidéo. Fin d'une vidéo : la régie est
    prévenue par son aperçu (elle peut enchaîner sur la scène suivante). */
-let mediaCle = null, mediaVideo = null;
+let mediaCle = null, mediaVideo = null, mediaYt = null, mediaYtPause = null;
 function gererMediaPlein(st, scene) {
   const box = $('#media-plein'); if (!box) return;
   const m = scene === 'video' && st.media && typeof st.media.ref === 'string' && st.media.ref ? st.media : null;
   box.classList.toggle('cachee', !m);
   const cle = m ? m.type + '|' + m.ref + '|' + (st.mediaDepuis || 0) : null;
   if (cle !== mediaCle) {
-    mediaCle = cle; mediaVideo = null; box.innerHTML = '';
+    mediaCle = cle; mediaVideo = null; mediaYt = null; mediaYtPause = null; box.innerHTML = '';
     if (m) {
-      const ecoule = Math.max(0, (maintenantHote() - (+st.mediaDepuis || maintenantHote())) / 1000);
+      // le temps passé en pause (bouton Pause de la régie) ne compte pas
+      const ecoule = Math.max(0, (maintenantHote() - (+st.mediaDepuis || maintenantHote()) - (+st.mediaDecale || 0) - (st.mediaPause ? maintenantHote() - st.mediaPause : 0)) / 1000);
       if (m.type === 'image') {
         const adresse = idFichierSource(m) ? adresseFichier(idFichierSource(m)) : lienSur(m.ref);
         if (adresse) box.innerHTML = `<img class="flou" src="${esc(adresse)}" alt="" aria-hidden="true"><img class="nette" src="${esc(adresse)}" alt="">`;
@@ -330,12 +331,23 @@ function gererMediaPlein(st, scene) {
         }
         f.src = u;
         box.appendChild(f);
+        if (lecteur && /youtube\.com/.test(u)) mediaYt = f;
       }
     }
   }
   if (mediaVideo) {
     mediaVideo.volume = PREVIEW ? 0 : Math.max(0, Math.min(1, st.volMedia ?? 1));
-    if (mediaVideo.paused && !mediaVideo.ended) mediaVideo.play().catch(() => {});
+    if (st.mediaPause) { if (!mediaVideo.paused) mediaVideo.pause(); }
+    else if (mediaVideo.paused && !mediaVideo.ended) mediaVideo.play().catch(() => {});
+  }
+  // YouTube : la pause de la régie s'applique aussi ici (lecteur piloté par son API)
+  if (mediaYt) {
+    const p = !!st.mediaPause;
+    if (p !== mediaYtPause) {
+      mediaYtPause = p;
+      const f = mediaYt, envoi = () => { try { f.contentWindow.postMessage(JSON.stringify({ event: 'command', func: p ? 'pauseVideo' : 'playVideo', args: [], id: 'mesa' }), 'https://www.youtube.com'); } catch (e) {} };
+      envoi(); setTimeout(envoi, 600); setTimeout(envoi, 1500);
+    }
   }
 }
 
@@ -346,7 +358,7 @@ function appliquerVolumes() {
     if (!t.iframe) continue;
     let v = 0;
     if (!PREVIEW) {
-      const visible = sceneCameras(etat.scene);
+      const visible = sceneCameras(etat.scene) || (etat.scene === 'video' && !!etat.micsVideo);   // pendant une vidéo : micros coupés, sauf si la régie les rouvre
       // ton micro reste ouvert quand c'est une autre de tes caméras qui est à l'écran
       const enDirect = t.ecran ? (partageVisible(etat.scene) && sourcesActives().some(x => x.ref === t.id))
         : (etat.onair.includes(t.id) || (t.id === idHote(session) && etat.onair.some(estCamLocale)));
