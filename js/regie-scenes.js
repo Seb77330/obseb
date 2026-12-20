@@ -194,6 +194,15 @@ function majInfosScene() {
   });
   box.querySelectorAll('[data-si-min]').forEach(b => b.onclick = () => { const m = +b.dataset.siMin; etat.debutCompte = Date.now(); etat.fin = etat.debutCompte + m * 60000; envoyer(); majInfosScene(); toast(`Compte à rebours : ${m} min`); });
 }
+/* Entendre les vidéos des scènes dans la régie (l'aperçu les joue en muet sinon). Avec des enceintes, ton micro les renverrait en écho. */
+if ($('#se-son-regie')) {
+  $('#se-son-regie').checked = localStorage.getItem('studioSeb:sonVideo') !== '0';
+  $('#se-son-regie').onchange = e => {
+    localStorage.setItem('studioSeb:sonVideo', e.target.checked ? '1' : '0');
+    apercu.src = apercu.src.replace(/&sonvideo=1/, '').replace('preview=regie', 'preview=regie' + (e.target.checked ? '&sonvideo=1' : ''));
+    toast(e.target.checked ? 'Tu entends les vidéos dans ta régie (garde ton casque)' : 'Vidéos muettes dans ta régie : le son part toujours dans le live');
+  };
+}
 /* La liste des scènes où aller ensuite (fin du compte à rebours, fin d'une vidéo) */
 function optionsScenes(choisi, sansTexte, sauf) {
   return `<option value="">${esc(sansTexte)}</option>` + etat.plans.filter(p => p.id !== sauf).map(p => `<option value="${esc(p.id)}"${p.id === choisi ? ' selected' : ''}>${esc(estPlanMedia(p) ? p.nom : nomPlan(p))}</option>`).join('')

@@ -153,12 +153,13 @@ majAppelCam();
 
 /* ----- Aperçu de l'antenne ----- */
 const apercu = $('#apercu');
-apercu.src = `sortie.html?preview=regie${location.hash}`;
+const sonVideoApercu = () => localStorage.getItem('studioSeb:sonVideo') !== '0' ? '&sonvideo=1' : '';   // entendre les vidéos des scènes dans ta régie
+apercu.src = `sortie.html?preview=regie${sonVideoApercu()}${location.hash}`;
 apercu.addEventListener('load', () => envoyer());
 let apercuVertical = false;
 $('#btn-apercu-format').onclick = () => {
   apercuVertical = !apercuVertical;
-  apercu.src = `sortie.html?preview=regie${apercuVertical ? '&format=vertical&zones=1' : ''}${location.hash}`;
+  apercu.src = `sortie.html?preview=regie${sonVideoApercu()}${apercuVertical ? '&format=vertical&zones=1' : ''}${location.hash}`;
   $('#moniteur').classList.toggle('vertical', apercuVertical);
   $('#btn-apercu-format').classList.toggle('vertical', apercuVertical);
   $('#btn-apercu-format').title = apercuVertical ? 'Aperçu vertical. Clique pour revenir à l\'horizontal.' : 'Aperçu horizontal. Clique pour voir le vertical (TikTok, Shorts, Reels).';

@@ -4,7 +4,8 @@
 const lienSur = u => (typeof u === 'string' && /^(https:\/\/|blob:|data:image\/(png|jpe?g|gif|webp|avif);)/i.test(u.trim())) ? u.trim() : '';
 
 const Q = queryParams();
-const PREVIEW = Q.has('preview');           // aperçu léger : basse qualité, sans son
+const PREVIEW = Q.has('preview');
+const SON_VIDEO = PREVIEW && Q.get('sonvideo') === '1';   // la régie entend les vidéos des scènes (rien de plus ne part dans le live)           // aperçu léger : basse qualité, sans son
 const DEMO = parseInt(Q.get('demo') || '0', 10); // tuiles factices pour tester la mise en page
 /* l'ancienne scène « Partage » n'existe plus : ce qui est partagé s'affiche dans les scènes de caméras */
 const SCENE_FORCEE = Q.get('scene') === 'partage' ? 'live' : Q.get('scene');
@@ -280,7 +281,7 @@ function gererMediaPlein(st, scene) {
         const v = document.createElement('video');
         const adresse = idFichierSource(m) ? adresseFichier(idFichierSource(m)) : lienSur(m.ref);
         if (!adresse) mediaCle = 'attente';   // fichier pas encore arrivé : on réessaie au prochain état
-        Object.assign(v, { src: adresse, playsInline: true, muted: PREVIEW, autoplay: true, preload: 'auto' });
+        Object.assign(v, { src: adresse, playsInline: true, muted: PREVIEW && !SON_VIDEO, autoplay: true, preload: 'auto' });
         v.addEventListener('loadedmetadata', () => { if (ecoule > 0.5 && ecoule < (v.duration || 0)) v.currentTime = ecoule; v.play().catch(() => {}); }, { once: true });
         v.addEventListener('ended', () => { if (PREVIEW && window.parent !== window) window.parent.postMessage({ studioSebMediaFin: m.ref }, '*'); });
         box.appendChild(v); mediaVideo = v;
@@ -306,7 +307,7 @@ function gererMediaPlein(st, scene) {
           }
           else if (/vimeo/.test(u)) u += sep() + 'autoplay=1';
           else if (/dailymotion/.test(u)) u += sep() + 'autoplay=1';
-          if (PREVIEW) u += /twitch/.test(u) ? sep() + 'muted=true' : /vimeo/.test(u) ? '&muted=1' : '&mute=1';
+          if (PREVIEW && !SON_VIDEO) u += /twitch/.test(u) ? sep() + 'muted=true' : /vimeo/.test(u) ? '&muted=1' : '&mute=1';
           // YouTube : l'aperçu de la régie écoute la fin de la vidéo (pour passer tout seul à la scène suivante)
           if (PREVIEW && /youtube\.com/.test(u) && window.parent !== window) {
             let fini = false;

@@ -414,3 +414,4 @@ body.en-direct #liste .participant.antenne, body.en-direct #cams .participant.an
 #scenes .sc-glisse { opacity: .45; }
 #scenes .sc-cible { box-shadow: inset 4px 0 0 #3b82f6; }
 #scenes .sc-cible.sc-apres { box-shadow: inset -4px 0 0 #3b82f6; }
+.se-son { display: flex; gap: 6px; align-items: center; margin-top: 8px; font-size: 13px; }
