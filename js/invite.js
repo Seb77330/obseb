@@ -255,8 +255,23 @@ function recevoirEtat(st) {
   statut.textContent = enDirect ? '● À L\'ANTENNE' : ((st.onair || []).includes(moi.id) ? 'PRÊT(E), À L\'ANTENNE AU PROCHAIN PLAN' : 'EN COULISSES');
   if (st.termine && !st.direct) statut.textContent = 'LIVE TERMINÉ · ON RESTE EN OFF, LE PUBLIC NE VOIT PLUS RIEN';
   statut.classList.toggle('direct', enDirect);
+  chapitreHote = st.chap || null; sceneHote = st; majPartieInvite();
 }
 let dernierEtatTs = 0;
+/* La partie du live en cours (si l'animateur la montre au public ou aux invités) */
+let chapitreHote = null, sceneHote = null;
+function majPartieInvite() {
+  const el = document.getElementById('partie-invite'); if (!el) return;
+  const c = chapitreHote, p = c && c.slots && c.i >= 0 ? c.slots[c.i] : null;
+  const voir = c && (c.voir || (c.visible === false ? 'moi' : 'tous'));
+  if (!p || !c.debut || voir === 'moi' || chapitreCacheDansScene(sceneHote)) { el.hidden = true; return; }
+  el.hidden = false;
+  const reste = Math.round((+c.debut + (+p.m || 0) * 60000 - maintenantHote()) / 1000), a = Math.abs(reste);
+  el.querySelector('span').textContent = 'Partie en cours : ' + String(p.t || '').slice(0, 60);
+  const b = el.querySelector('b'); b.textContent = (reste < 0 ? '+' : '') + Math.floor(a / 60) + ':' + String(a % 60).padStart(2, '0');
+  b.style.background = reste < 0 ? '#e5262b' : ''; b.style.color = reste < 0 ? '#fff' : '';
+}
+setInterval(majPartieInvite, 1000);
 
 /* ----- Sous-titres : ma voix est transcrite ici, puis envoyée à l'animateur avec mon nom ----- */
 let monMoteurST = 'navigateur', maLangueST = 'fr';

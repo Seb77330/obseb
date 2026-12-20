@@ -39,8 +39,27 @@
   }
   $('#chap-suivant').onclick = () => { const r = remplies(), suiv = r.find(x => x.i > c.i); if (suiv) commencer(suiv.i); };
   $('#chap-stop').onclick = () => { c.i = -1; c.debut = 0; envoyer(); dessiner(); };
-  $('#chap-visible').checked = c.visible !== false;
-  $('#chap-visible').onchange = e => { c.visible = e.target.checked; envoyer(); };
+  if (!['tous', 'invites', 'moi'].includes(c.voir)) c.voir = c.visible === false ? 'moi' : 'tous';
+  $('#chap-voir').value = c.voir;
+  $('#chap-voir').onchange = e => { c.voir = e.target.value; c.visible = c.voir === 'tous'; envoyer(); toast({ tous: 'Le public et tes invités voient la partie', invites: 'Seuls tes invités et toi voyez la partie', moi: 'Toi seul vois la partie' }[c.voir]); };
+  // scène par scène : afficher ou non (par défaut cachée pendant les vidéos et images en plein écran)
+  if (!Array.isArray(c.cacher)) c.cacher = [];
+  if (!Array.isArray(c.connus)) c.connus = [];
+  function dessinerScenes() {
+    const box = $('#chap-scenes'); if (!box) return;
+    const liste = (etat.plans || []).map(p => ({ id: p.id, nom: p.nom || 'Scène', media: p.media !== undefined })).concat([{ id: 'watch', nom: 'Regarder ensemble', media: true }]);
+    for (const x of liste) if (!c.connus.includes(x.id)) { c.connus.push(x.id); if (x.media && !c.cacher.includes(x.id)) c.cacher.push(x.id); }
+    const sig = liste.map(x => x.id + x.nom).join('|') + '#' + c.cacher.join(',');
+    if (box.dataset.sig === sig) return; box.dataset.sig = sig;
+    box.textContent = '';
+    for (const x of liste) {
+      const l = document.createElement('label'); l.className = 'chap-scene';
+      const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = !c.cacher.includes(x.id);
+      cb.onchange = () => { c.cacher = c.cacher.filter(v => v !== x.id); if (!cb.checked) c.cacher.push(x.id); box.dataset.sig = ''; envoyer(); };
+      l.append(cb, document.createTextNode(' ' + x.nom)); box.appendChild(l);
+    }
+  }
+  dessinerScenes(); setInterval(dessinerScenes, 2000);
   // le temps qui reste, dans la régie aussi (et un rappel quand c'est fini)
   setInterval(() => {
     const p = c.i >= 0 ? c.slots[c.i] : null;

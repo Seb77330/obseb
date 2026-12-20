@@ -1389,3 +1389,14 @@ function marquerFormules(racine) {
   });
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => marquerFormules()); else setTimeout(() => marquerFormules(), 0);
+
+/* Parties du live : cachées pendant l'intro, l'outro et les scènes que l'animateur a décochées (st.chap.cacher : ids de scènes, 'watch') */
+function chapitreCacheDansScene(st) {
+  if (!st) return true;
+  const sc = st.scene === 'partage' ? 'live' : st.scene;
+  if (sc === 'intro' || sc === 'fin') return true;
+  const cacher = st.chap && Array.isArray(st.chap.cacher) ? st.chap.cacher : [];
+  if (sc === 'watch') return cacher.includes('watch');
+  if (sc === 'video' && !st.plan) return true;
+  return !!st.plan && cacher.includes(st.plan);
+}
