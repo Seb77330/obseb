@@ -87,6 +87,8 @@ let appHote = null;
 const enrHote = EnregistreurCamera();   // ta caméra enregistrée chez toi pendant « Enregistrer » (pistes séparées)
 function demarrerCamera(app) {
   appHote = app;
+  // pas de caméra (micro seul) : OBS montre ton initiale au lieu de « Connexion… »
+  etat.hoteSansCam = app.sansCam || app.vd === '0' ? ID_HOTE : null; if (typeof envoyerBientot === 'function') envoyerBientot();
   if (typeof eclatRecu === 'function') eclatRecu(ID_HOTE, app.eclat);
   hauteurCamera = app.h || 0;
   $('#cam-reglage').hidden = true; $('#cam-direct').hidden = false;
@@ -118,7 +120,7 @@ if (!(typeof transportSession === 'function' && transportSession())) {
   document.body.appendChild(ecouteSalle);
 }
 const ecouteOk = e => !!ecouteSalle.contentWindow && e.source === ecouteSalle.contentWindow;
-function ecouterSalle() { maCamera.src = 'about:blank'; }
+function ecouterSalle() { maCamera.src = 'about:blank'; if (etat.hoteSansCam !== ID_HOTE) { etat.hoteSansCam = ID_HOTE; envoyerBientot(); } }
 $('#btn-cam-changer').onclick = () => {
   if (etat.direct && etat.onair.includes(ID_HOTE) && !confirm('Ta caméra va se couper quelques secondes pendant le changement. Continuer ?')) return;
   ecouterSalle();
@@ -549,17 +551,30 @@ setInterval(() => {
    À son retour, il attend en coulisses : c'est toi qui le remets. 8 s : une petite coupure réseau ne le fait pas sortir.
    Seulement les personnes vues depuis l'ouverture de cette régie (une régie rechargée ne vide pas l'antenne). */
 var vusIci = new Set(), absentsDepuis = new Map();
+// dernier « je suis là » de chaque invité (toutes les 3 s) : VDO.Ninja garde parfois un invité parti dans sa liste plus d'une minute
+var dernierSalut = new Map(), partis = new Set();
 setInterval(() => {
   let change = false;
   for (const id of [...etat.onair]) {
     if (id === ID_HOTE || camsLocales.has(id) || !vusIci.has(id)) continue;
-    if (presents.has(id)) { absentsDepuis.delete(id); continue; }
+    // page fermée ou « Quitter le live » (message d'au revoir) : tout de suite. Plus de « je suis là » depuis 15 s : parti aussi.
+    const muet = partis.has(id) || (dernierSalut.has(id) && Date.now() - dernierSalut.get(id) > 15000);
+    if (muet) absentsDepuis.set(id, absentsDepuis.get(id) || 0);
+    else if (presents.has(id)) { absentsDepuis.delete(id); continue; }
     if (!absentsDepuis.has(id)) { absentsDepuis.set(id, Date.now()); continue; }
     if (Date.now() - absentsDepuis.get(id) < 8000) continue;
     etat.onair.splice(etat.onair.indexOf(id), 1); absentsDepuis.delete(id); change = true;
     if (!estEcran(id)) toast(`${etat.noms[id] || 'Un invité'} a quitté le live : retiré·e de l'antenne. À son retour, la personne attendra en coulisses.`);
   }
   if (change) { majInterface(); envoyer(); }
+}, 2000);
+
+/* Des invités à l'antenne alors que le live est encore sur l'Intro : on te le rappelle (une fois par nouvelle personne) */
+let invitesAntenneVus = 0;
+setInterval(() => {
+  const n = etat.onair.filter(id => id !== ID_HOTE && !estEcran(id)).length;
+  if (etat.scene === 'intro' && n > invitesAntenneVus) toast(`${n > 1 ? n + ' invités sont' : '1 invité est'} à l'antenne, mais le live est encore sur l'Intro : clique sur une scène (Solo, Réaction…) pour les montrer.`);
+  invitesAntenneVus = etat.scene === 'intro' ? n : 0;
 }, 2000);
 
 addEventListener('message', e => {
@@ -580,16 +595,21 @@ addEventListener('message', e => {
     if (d.streamIDs) {
       listeRecue = true;
       const liste = Array.isArray(d.streamIDs) ? Object.fromEntries(d.streamIDs.map(x => [x, ''])) : d.streamIDs;
-      for (const [id, label] of Object.entries(liste)) if (presents.has(id) || id) arrivee(id, typeof label === 'string' ? label : label?.label);
+      for (const [id, label] of Object.entries(liste)) if (id && !partis.has(id) && !partis.has(id.replace(/ecr$/, ''))) arrivee(id, typeof label === 'string' ? label : label?.label);
     }
-    if (d.action === 'guest-connected' && d.streamID) arrivee(d.streamID, d.value && d.value.label);
+    if (d.action === 'guest-connected' && d.streamID && !partis.has(d.streamID)) arrivee(d.streamID, d.value && d.value.label);
     const so = d.dataReceived && d.dataReceived.studioSebSortie;
     if (so) sortieVue[so.v ? 'vertical' : 'horizontal'] = Date.now();
     if (so && typeof so.besoin === 'string' && so.besoin && typeof envoyerFichier === 'function') envoyerFichier(so.besoin);
+    const revoir = d.dataReceived && d.dataReceived.studioSebAuRevoir;
+    if (typeof revoir === 'string' && revoir.startsWith(session.room + '_') && !(typeof d.streamID === 'string' && d.streamID !== revoir)) {
+      partis.add(revoir); presents.delete(revoir); presents.delete(revoir + 'ecr');
+    }
     const salut = d.dataReceived && d.dataReceived.studioSebSalut;
     if (salut && typeof salut.id === 'string' && salut.id.startsWith(session.room + '_')
         && !(typeof d.streamID === 'string' && d.streamID !== salut.id)) {   // pas d'usurpation du nom d'un autre
       listeRecue = true;
+      dernierSalut.set(salut.id, Date.now()); partis.delete(salut.id);
       if (typeof salut.besoin === 'string' && salut.besoin && typeof envoyerFichier === 'function') envoyerFichier(salut.besoin);
       const nomInvite = String(salut.nom || '').trim().slice(0, 28);
       arrivee(salut.id, nomInvite);
