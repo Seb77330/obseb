@@ -336,7 +336,9 @@
   const zone = document.createElement('div');
   zone.className = 'yt-carte';
   const liste = $('#comptes-liste');
-  liste.parentNode.insertBefore(zone, liste);
+  if ($('#yt-place')) $('#yt-place').appendChild(zone); else liste.parentNode.insertBefore(zone, liste);
+  let plusOuvert = false;   // « Plus de réglages » reste ouvert d'un dessin à l'autre
+  zone.addEventListener('toggle', e => { if (e.target.matches('.yt-plus')) plusOuvert = e.target.open; }, true);
   let occupe = false;
 
   function dessiner() {
@@ -355,15 +357,17 @@
       ${!pret && programmes.length ? `<div class="yt-progs"><span>Tes lives déjà programmés sur YouTube</span>${programmes.map(b => `<button class="petit" data-yt-adopter="${esc(b.id)}">Utiliser « ${esc(b.snippet.title)} »<small>${esc(new Date(b.snippet.scheduledStartTime || Date.now()).toLocaleString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }))}</small></button>`).join('')}<em>ou règle un nouveau live ci-dessous</em></div>` : ''}
       ${l.adopte ? '<p class="yt-liens">Live repris depuis YouTube Studio : son lien, sa clé et son format vertical restent les mêmes.</p>' : ''}
       <label class="yt-champ">Titre du live<input type="text" maxlength="100" data-yt="titre" value="${esc(r.titre)}"></label>
+      <div class="yt-ligne"><span>Visibilité</span>
+        ${[['public', 'Public'], ['unlisted', 'Non répertorié'], ['private', 'Privé']].map(([v, n]) => `<button class="petit ${r.visibilite === v ? 'actif' : ''}" data-yt-visi="${v}">${n}</button>`).join('')}</div>
+      <details class="yt-plus" ${plusOuvert ? 'open' : ''}><summary>Plus de réglages <span class="aide">(description, format, miniature)</span></summary>
       <label class="yt-champ">Description<textarea rows="3" maxlength="5000" data-yt="description" placeholder="Facultatif">${esc(r.description)}</textarea></label>
       <div class="yt-ligne"><span>Format</span>
         ${['horizontal', 'vertical', 'deux'].map(f => `<button class="petit ${c.format === f ? 'actif' : ''}" data-yt-format="${f}">${{ horizontal: 'Horizontal', vertical: 'Vertical', deux: 'Les deux' }[f]}</button>`).join('')}</div>
-      <div class="yt-ligne"><span>Visibilité</span>
-        ${[['public', 'Public'], ['unlisted', 'Non répertorié'], ['private', 'Privé']].map(([v, n]) => `<button class="petit ${r.visibilite === v ? 'actif' : ''}" data-yt-visi="${v}">${n}</button>`).join('')}</div>
       <div class="yt-minis">
         <label class="yt-mini" data-f="h"><span>Ta miniature</span><img hidden alt=""><em>Ajouter</em><input type="file" accept="image/*" hidden></label>
         ${c.format !== 'horizontal' ? '<label class="yt-mini v" data-f="v"><span>Miniature du vertical</span><img hidden alt=""><em>Facultatif</em><input type="file" accept="image/*" hidden></label>' : ''}
       </div>
+      </details>
       <button class="${pret ? '' : 'rouge'}" data-yt-preparer ${jetonValide() ? '' : 'disabled'}>${pret ? 'Mettre à jour sur YouTube' : 'Préparer le live sur YouTube'}</button>
       ${pret ? `<p class="yt-liens">Prêt : ${['horizontal', 'vertical'].filter(f => l[f]).map(f => `<a href="https://youtu.be/${esc(l[f])}" target="_blank" rel="noopener">live ${f} ↗</a> <button class="petit" data-yt-copier="${esc(l[f])}">Copier le lien</button>`).join(' · ')}</p>` : ''}
       <p class="aide">${pret ? 'Le live démarre tout seul quand tu cliques sur « Démarrer le direct », et s\'arrête quand tu l\'arrêtes.' : 'Facultatif : « Démarrer le direct » le crée aussi tout seul. Le préparer avant te donne le lien à partager.'}</p>`;

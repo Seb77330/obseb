@@ -12,6 +12,7 @@ function plateformesPretes() {
 }
 
 function demarrerDirect(ids) {
+  delete etat.termine;
   etat.direct = { debut: Date.now(), plateformes: ids, coupees: [] };
   envoyer(); majDirect(); pop.hidden = true;
   setTimeout(envoyer, 1000);      // la musique d'intro réglée « avec le direct » part une seconde après
@@ -20,6 +21,8 @@ function demarrerDirect(ids) {
 /* Sans OBS : le check-up a choisi le chemin ; si c'est le navigateur, la fenêtre de diffusion part en même temps que le direct */
 async function lancerDirect(ids) {
   const go = $('#pop-go');
+  // un live terminé ne repart pas par erreur : seul l'animateur peut le relancer, en le confirmant
+  if (etat.termine && !confirm('Ce live est terminé. Le relancer quand même ?\n\nPour une nouvelle émission, crée plutôt un nouveau live.')) { pop.hidden = true; return; }
   // Personne n'enverra l'image : ni OBS piloté par MESA, ni le navigateur, ni un serveur. On le dit au lieu d'afficher « EN DIRECT » pour rien.
   if (ids.length && rienNePart(ids)) {
     const obsCo = typeof obsBranche === 'function' && obsBranche();
@@ -50,6 +53,7 @@ function arreterDirect() {
   if (!etat.direct) return;
   compterTemps(true);
   etat.direct = null;
+  etat.termine = Date.now();   // les invités voient « Le live est terminé »
   if (typeof diffusionArreter === 'function') diffusionArreter();
   if (typeof obsArreter === 'function') obsArreter();
   if (typeof youtubeApresDirect === 'function') youtubeApresDirect();

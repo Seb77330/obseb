@@ -258,3 +258,10 @@ sup { line-height: 0; font-size: .68em; }
 .av-choix img { width: 100%; height: 100%; display: block; }
 .av-choix.choisi { border-color: var(--ui-accent, #ffd23f); box-shadow: 0 0 0 2px rgba(255,210,63,.35); }
 .pli-avatar summary { cursor: pointer; font-size: 13px; padding: 6px 0; }
+
+/* Onglet Diffusion : deux étapes numérotées */
+.diff-etape { display: flex; align-items: center; gap: 8px; margin: 14px 0 8px; }
+.diff-etape:first-of-type { margin-top: 4px; }
+.diff-etape span { width: 22px; height: 22px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: var(--ui-accent); color: #111; font-size: 12px; font-weight: 800; }
+.yt-plus summary, .pli-checkup summary { cursor: pointer; font-size: 13px; padding: 8px 0; }
+.pli-checkup { margin-top: 14px; border-top: 1px solid var(--ui-line); padding-top: 4px; }
