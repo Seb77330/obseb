@@ -317,6 +317,7 @@ function appliquerVolumes() {
       v = visible && enDirect ? (etat.vol[t.id] ?? 1) : 0;
       if (etat.muet && etat.muet[t.id]) v = 0;
     }
+    v *= t.attenue ? ATTENUATION : 1;   // « Baisser les autres » : quelqu'un d'autre parle
     ordre(t.iframe, { volume: Math.min(1, v) });   // au-dessus de 1 (curseur jusqu'à 200 %), c'est le micro de la personne qui est amplifié à la source
   }
   for (const [cle, o] of sourcesEl) {
@@ -1192,6 +1193,8 @@ addEventListener('message', e => {
         const n = niveauSonore(d);
         t.niveau = Math.max(t.niveau, n);
         if (n > 6 && !t.ecran && etat && (etat.onair || []).includes(t.id)) dernierParole = performance.now();
+        t.niveauRecu = true;
+        if (n > 12) t.voixA = performance.now();
         break;
       }
     }
@@ -1275,3 +1278,21 @@ function demoVivante(st) {
     appliquerEtat(e);
   }, 1400);
 }
+
+/* « Baisser les autres » (option de la régie) : quand une personne parle, le son des autres descend à 30 %, puis remonte
+   doucement 0,8 s après qu'elle s'est tue. Si plusieurs parlent en même temps, personne ne baisse (une discussion animée reste entière).
+   Le niveau mesuré est celui qui arrive, avant le volume : baisser quelqu'un ne l'empêche pas d'être repéré quand il parle. */
+var ATTENUATION = 0.3;
+// la demande de niveau envoyée au chargement arrive parfois avant que la fenêtre soit prête : on la redit tant que rien n'arrive
+if (!PREVIEW && !DEMO) setInterval(() => { for (const t of tuiles.values()) if (t.iframe && !t.niveauRecu) ordre(t.iframe, { getLoudness: true }); }, 2000);
+if (!PREVIEW && !DEMO) setInterval(() => {
+  if (!etat) return;
+  const maintenant = performance.now();
+  const voix = [...tuiles.values()].filter(t => !t.ecran && t.iframe && (etat.onair || []).includes(t.id) && maintenant - (t.voixA || 0) < 800);
+  let change = false;
+  for (const t of tuiles.values()) {
+    const a = !!etat.attenuer && !t.ecran && voix.length === 1 && voix[0] !== t;
+    if (!!t.attenue !== a) { t.attenue = a; change = true; }
+  }
+  if (change) appliquerVolumes();
+}, 150);
