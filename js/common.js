@@ -634,6 +634,8 @@ function vdo(params) {
   const p = Object.assign({}, params);
   /* Effets de l'invité, calculés dans son navigateur (aucun serveur) : flou = 'leger' | 'fort', antibruit = 'doux' | 'fort' | 'aucun'.
      Le serveur MESA (lk.html) lit flou / antibruit tels quels ; vdo.ninja a ses propres mots pour la même chose. */
+  // gain : micro amplifié à la source (en %, 100 = normal) ; seulement au-dessus de 100, le reste se règle par le volume
+  if (t || !(+p.gain > 100)) delete p.gain; else p.gain = String(Math.min(300, Math.round(+p.gain)));
   if (!t) {
     const flou = p.flou, antibruit = p.antibruit, cadrage = p.cadrage;
     delete p.flou; delete p.antibruit; delete p.cadrage;
@@ -697,6 +699,8 @@ const IFRAME_ALLOW = 'camera *; microphone *; autoplay *; display-capture *; ful
 function ordre(iframe, msg) {
   try { iframe?.contentWindow?.postMessage(msg, '*'); } catch (e) { /* iframe pas prête */ }
 }
+/* Volume voulu dans le live (0 à 2) → gain du micro à la source, en % (100 = normal, jamais en dessous) */
+function gainVoulu(v) { v = +v; return v > 1 ? Math.min(200, Math.round(v * 20) * 5) : 100; }
 function niveauSonore(data) {
   // data.loudness peut être un nombre ou un objet {streamID: niveau}
   const l = data.loudness;

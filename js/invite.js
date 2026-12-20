@@ -92,7 +92,9 @@ function entrer() {
     // téléphone : 720p à 30 images/s, fluidité d'abord (un téléphone encode une fois par personne qui le regarde)
     // fluidité d'abord pour tout le monde : 30 images/s gardées, la netteté baisse un peu si l'appareil ou la connexion peinent
     const tel = Object.assign({ maxframerate: 30, contenthint: 'motion' }, typeof estMobile === 'function' && estMobile() ? { quality: 1 } : {});
-    maCamera.src = urlPublier(session, moi.id, moi.nom, { ...tel, vd: app.vd, ad: app.ad, facing: app.facing, autostart: true, flou: app.flou || false, cadrage: !!app.cadrage, antibruit: niveauAntibruit(app.antibruit, 'aucun') });
+    maCamera.src = urlPublier(session, moi.id, moi.nom, { ...tel, vd: app.vd, ad: app.ad, facing: app.facing, autostart: true, flou: app.flou || false, cadrage: !!app.cadrage, antibruit: niveauAntibruit(app.antibruit, 'aucun'), gain: monGain });
+    // la fenêtre repart (micro amplifié, autre micro) : ce que l'invité avait coupé reste coupé
+    maCamera.addEventListener('load', () => setTimeout(() => { if (coupe.mic) ordre(maCamera, { mic: false }); if (coupe.cam) ordre(maCamera, { camera: false }); }, 3000), { once: true });
     micSurveiller();
   }
   relancerCamera = demarrer;
@@ -231,6 +233,7 @@ function recevoirEtat(st) {
   dernierEtatTs = st.ts || dernierEtatTs;
   ordre(apercu, { [CANAL]: st });
   calerHorloge(st.ts);
+  suivreGain(st.vol && st.vol[moi.id]);
   gererQuiz(st.quiz);
   gererEnr(st.enrCams);
   if (maMain && st.mainsBaissees && st.mainsBaissees[moi.id] === maMain) { maMain = 0; majMain('L\'animateur a baissé ta main : c\'est peut-être à toi.'); setTimeout(() => { if (!maMain) majMain(''); }, 8000); }
@@ -465,4 +468,17 @@ if (!ESSAI && 'BroadcastChannel' in window) {
     p.textContent = 'La régie de ce live est ouverte sur ce même ordinateur\u202f: ta voix risque de faire de l\u2019écho ou d\u2019être effacée. Pour rejoindre en invité, prends ton téléphone ou un autre ordinateur. Pour voir ce que voient tes invités, utilise «\u00a0Vue invité\u00a0» dans la régie.';
     if ($('#cam-direct') && !$('#cam-direct').hidden) $('#cam-appareils')?.parentElement?.after(p); else $('#cam-reglage')?.before(p);   // au-dessus du réglage : vu avant d'entrer
   };
+}
+
+/* L'animateur monte ton volume au-dessus de 100 % : ton micro est amplifié ici, à la source (la fenêtre repart, environ une seconde) */
+var monGain = 100, gainMinuteur = 0;
+function suivreGain(v) {
+  const g = gainVoulu(v);
+  if (g === monGain || CAM_DISTANTE || ESSAI) return;
+  clearTimeout(gainMinuteur);
+  gainMinuteur = setTimeout(() => {
+    if (g === monGain) return;
+    monGain = g;
+    if (maCamera && monApp && relancerCamera) relancerCamera(monApp);
+  }, 1500);
 }

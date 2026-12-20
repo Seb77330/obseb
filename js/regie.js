@@ -94,7 +94,17 @@ function demarrerCamera(app) {
   // la meilleure image que la caméra sait donner (1080p avec une Cam Link, 720p avec une webcam) ; « motion » : le navigateur garde les 30 images/s et baisse un peu la définition si le PC peine (fluidité d'abord, demandé le 20/12)
   // son brut (proaudio) seulement avec « Aucun » ; flou d'arrière-plan calculé sur ton ordinateur
   maCamera.src = urlPublier(session, ID_HOTE, session.hote, { noaudio: true, vd: app.vd, ad: app.ad, autostart: true, proaudio: niveauAntibruit(app.antibruit, 'aucun') === 'aucun', maxframerate: 30, contenthint: 'motion',
-    flou: app.flou || false, cadrage: !!app.cadrage, antibruit: niveauAntibruit(app.antibruit, 'aucun') });
+    flou: app.flou || false, cadrage: !!app.cadrage, antibruit: niveauAntibruit(app.antibruit, 'aucun'), gain: gainVoulu(etat.vol[ID_HOTE]) });
+  gainHoteApplique = gainVoulu(etat.vol[ID_HOTE]);
+}
+/* Ton curseur au-dessus de 100 % : ton micro est amplifié à la source (la fenêtre de ta caméra repart, environ une seconde) */
+var gainHoteApplique = 100, gainHoteMinuteur = 0;
+function gainHotePlusTard() {
+  clearTimeout(gainHoteMinuteur);
+  gainHoteMinuteur = setTimeout(() => {
+    if (typeof appHote === 'undefined' || !appHote || $('#cam-direct').hidden) return;
+    if (gainVoulu(etat.vol[ID_HOTE]) !== gainHoteApplique) { demarrerCamera(appHote); toast('Ton micro est réglé à ' + gainVoulu(etat.vol[ID_HOTE]) + '\u00a0%'); }
+  }, 800);
 }
 /* La régie écoute la salle en permanence, sans image ni son, indépendamment de ta caméra (pas démarrée, bloquée par OBS…) :
    les invités qui arrivent sont toujours vus. vdo.ninja « datamode » : données seulement (liste des invités, leurs messages). */
@@ -308,7 +318,7 @@ function creerCarte(id) {
   el.innerHTML = `
     <div class="vignette"><span class="temoin"></span></div>
     <input type="text" class="nom" title="Nom affiché à l'écran" ${cam ? 'placeholder="Sans nom à l\'écran"' : ''}>
-    ${cam ? '' : `<div class="reglages" title="Volume dans le live">${IC_SON}<input type="range" min="0" max="100" step="1" class="vol"><span class="pct"></span></div>
+    ${cam ? '' : `<div class="reglages" title="Volume dans le live">${IC_SON}<input type="range" min="0" max="200" step="5" class="vol"><span class="pct"></span></div>
     <div class="vu"><i></i></div>`}
     ${estHote || cam || faux ? '' : '<div class="qualite aide"></div>'}
     <div class="actions">
@@ -335,6 +345,8 @@ function creerCarte(id) {
   if (vol) {
     vol.value = Math.round((etat.vol[id] ?? 1) * 100);
     vol.oninput = () => { etat.vol[id] = vol.value / 100; volumeCasque(id); majCarte(id); envoyerBientot(); };
+    vol.title = 'Volume dans le live. Au-dessus de 100 %, le micro de la personne est amplifié (son coupé une seconde au réglage).';
+    if (estHote) vol.onchange = () => gainHotePlusTard();
   }
   el.querySelector('.antenne-btn').onclick = async () => {
     if (estHote && etat.onair.includes(id) && etat.direct && !await confirmer('Te retirer de l\'antenne ? Les spectateurs ne te verront plus.', { oui: 'Oui, me retirer', non: 'Non' })) return;
@@ -392,7 +404,7 @@ function majArrivees(invites) {
 /* Ce que tu entends dans ton casque suit le même volume que le live */
 function volumeCasque(id) {
   const c = cartes.get(id); if (!c || !c.iframe) return;
-  ordre(c.iframe, { volume: etat.muet[id] ? 0 : (etat.vol[id] ?? 1) });
+  ordre(c.iframe, { volume: etat.muet[id] ? 0 : Math.min(1, etat.vol[id] ?? 1) });   // au-dessus de 100 % : c'est le micro de la personne qui est amplifié (voir gainVoulu)
 }
 function majCarte(id) {
   const c = cartes.get(id); if (!c) return;
