@@ -716,3 +716,11 @@ body.vertical.st-cinema #sous-titres > div { font-size: 42px; white-space: norma
 #media-plein video, #media-plein iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; object-fit: contain; background: #000; }
 #media-plein img.flou { position: absolute; inset: -40px; width: calc(100% + 80px); height: calc(100% + 80px); object-fit: cover; filter: blur(40px) brightness(.55); }
 #media-plein img.nette { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+
+/* Parties du live : un titre et un petit minuteur, en haut à gauche */
+#chapitre { position: absolute; top: 32px; left: 40px; z-index: 7; display: flex; align-items: center; gap: 12px; padding: 8px 10px 8px 16px; border-radius: 10px;
+  background: rgba(10,10,12,.72); backdrop-filter: blur(6px); color: #fff; font: 600 22px/1.1 var(--font-title, inherit); letter-spacing: .02em; transition: opacity .4s; }
+#chapitre.cachee { opacity: 0; pointer-events: none; }
+#chapitre .ch-temps { font: 700 18px/1 var(--font-body, inherit); font-variant-numeric: tabular-nums; padding: 5px 8px; border-radius: 7px; background: var(--accent, #ffd23f); color: #111; }
+#chapitre .ch-temps.fini { background: #e5262b; color: #fff; }
+body.vertical #chapitre { top: 110px; left: 40px; font-size: 30px; }
