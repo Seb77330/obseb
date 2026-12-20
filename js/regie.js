@@ -448,7 +448,12 @@ function majInterface() {
     const ia = etat.onair.indexOf(a), ib = etat.onair.indexOf(b);
     return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
   });
-  tri.forEach(id => { if (id !== ID_HOTE && !camsLocales.has(id)) liste.appendChild(cartes.get(id).el); });
+  // On ne déplace une carte que si l'ordre a vraiment changé : déplacer un élément qui contient une fenêtre vdo.ninja
+  // la RECHARGE (avant, toutes les 2 s : la vignette et le son de l'invité coupaient sans arrêt dans la régie).
+  // moveBefore (Chrome/Edge récents) déplace sans recharger.
+  const voulu = tri.filter(id => id !== ID_HOTE && !camsLocales.has(id) && cartes.has(id)).map(id => cartes.get(id).el);
+  const actuel = [...liste.children].filter(e => voulu.includes(e));
+  if (voulu.some((el, i) => actuel[i] !== el)) voulu.forEach(el => { if (typeof liste.moveBefore === 'function' && el.parentNode === liste) { try { liste.moveBefore(el, null); return; } catch (e) { /* repli */ } } liste.appendChild(el); });
   ids.forEach(majCarte);
   const invites = ids.filter(id => id !== ID_HOTE && !camsLocales.has(id));
   const nbInvites = invites.length;
