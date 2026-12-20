@@ -2,6 +2,7 @@
    On choisit ici ses appareils avec un vrai aperçu et un indicateur de son,
    puis la caméra démarre toute seule dans la salle avec ces appareils (plus d'écran de réglage compliqué). */
 'use strict';
+const SANS_CAM = 'aucune';   // « Sans caméra (micro seulement) » dans la liste des caméras
 
 function nomAppareil(label) {
   // « Par défaut - Micro (Cam Link 4K) (0fd9:0066) » -> « Micro (Cam Link 4K) »
@@ -80,12 +81,14 @@ function ReglagesMedia({ boite, cle, texteBouton = 'Démarrer ma caméra', surDe
     aide.textContent = '';
     try {
       flux = await navigator.mediaDevices.getUserMedia({
-        video: { deviceId: choix.cam ? { exact: choix.cam } : undefined, width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 30 } },
+        video: choix.cam === SANS_CAM ? false : { deviceId: choix.cam ? { exact: choix.cam } : undefined, width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 30 } },
         audio: { deviceId: choix.mic ? { exact: choix.mic } : undefined }
       });
     } catch (e) {
       // appareil retenu débranché : on réessaie avec ceux par défaut
-      if (choix.cam || choix.mic) { choix = {}; return ouvrir(); }
+      if ((choix.cam && choix.cam !== SANS_CAM) || choix.mic) { choix = {}; return ouvrir(); }
+      // aucune caméra branchée : on entre avec le micro seulement (caméra prise par OBS : on le dit, plus bas)
+      if (choix.cam !== SANS_CAM && ['NotFoundError', 'OverconstrainedError'].includes(e.name)) { choix.cam = SANS_CAM; return ouvrir(); }
       boite.querySelector('.rm-vide').textContent = e.name === 'NotReadableError'
         ? 'La caméra est déjà utilisée par un autre logiciel (OBS, Teams…). Ferme-la là-bas puis clique ici.'
         : 'Caméra ou micro refusé. Clique sur le cadenas à gauche de l\'adresse pour autoriser, puis ici.';
@@ -97,6 +100,7 @@ function ReglagesMedia({ boite, cle, texteBouton = 'Démarrer ma caméra', surDe
     mesureLumiere = setInterval(mesurer, 600);
     const vt = flux.getVideoTracks()[0], at = flux.getAudioTracks()[0];
     const s = vt && vt.getSettings();
+    if (!vt) { res.textContent = 'Micro seulement'; res.title = 'Tu entres sans caméra : on t\'entend, ton nom s\'affiche à la place de l\'image.'; }
     if (s) {
       // la définition se lit sur le petit côté : un téléphone tenu debout (1080 × 1920) filme en 1080p, pas en « 1920p »
       const def = s.width && s.height ? Math.min(s.width, s.height) : s.height;
@@ -105,7 +109,8 @@ function ReglagesMedia({ boite, cle, texteBouton = 'Démarrer ma caméra', surDe
       res.title = s.width && s.height ? `${s.width} × ${s.height}${debout ? ' : caméra tenue à la verticale, l\'image sera recadrée en 16:9 dans le live' : ''}` : '';
       if (def && def < 1080) aide.textContent = `Cette caméra donne ${def}p. Pour du 1080p, choisis ta Cam Link.`;
     }
-    choix.cam = s && s.deviceId; choix.mic = at && at.getSettings().deviceId;
+    if (choix.cam !== SANS_CAM) choix.cam = s && s.deviceId;
+    choix.mic = at && at.getSettings().deviceId;
     choix.h = (s && (s.width && s.height ? Math.min(s.width, s.height) : s.height)) || 0;   // ce que la caméra donne ici (pour l'affichage seulement : la salle demande toujours le mieux, voir urlPublier)
     // liste des appareils (les noms n'apparaissent qu'une fois l'accès autorisé)
     const app = await navigator.mediaDevices.enumerateDevices();
@@ -119,6 +124,9 @@ function ReglagesMedia({ boite, cle, texteBouton = 'Démarrer ma caméra', surDe
       });
     };
     remplir(selCam, 'videoinput', choix.cam);
+    // on peut toujours entrer sans caméra (micro seulement)
+    const sans = document.createElement('option'); sans.value = SANS_CAM; sans.textContent = 'Sans caméra (micro seulement)'; sans.selected = choix.cam === SANS_CAM;
+    selCam.appendChild(sans);
     remplir(selMic, 'audioinput', choix.mic);
     // indicateur de son
     if (at) {
@@ -157,16 +165,17 @@ function ReglagesMedia({ boite, cle, texteBouton = 'Démarrer ma caméra', surDe
   selMic.onchange = () => { choix.mic = selMic.value; ouvrir(); };
   boite.querySelector('.rm-go').onclick = () => {
     const cam = selCam.selectedOptions[0], mic = selMic.selectedOptions[0];
-    const appCam = cam ? cam.textContent.replace(/^Par défaut : /, '') : '';
+    const sansCam = !!cam && cam.value === SANS_CAM;
+    const appCam = cam && !sansCam ? cam.textContent.replace(/^Par défaut : /, '') : '';
     const appMic = mic ? mic.textContent.replace(/^Par défaut : /, '') : '';
-    choix.nomCam = appCam; choix.nomMic = appMic;
+    choix.nomCam = appCam; choix.nomMic = appMic; choix.sansCam = sansCam;
     if (selFlou) choix.flou = selFlou.value || '';
     if (caseBruit) choix.antibruit = caseBruit.value;
     if (caseCadrage) choix.cadrage = caseCadrage.checked;
     try { localStorage.setItem(cle, JSON.stringify(choix)); } catch (e) { /* rien */ }
     arreter();   // libère la caméra avant que la salle l'ouvre (évite le conflit Cam Link)
     choix.eclat = eclat;
-    surDemarrer(Object.assign({ vd: appCam ? paramAppareil(appCam) : '1', ad: appMic ? paramAppareil(appMic) : '1', nomCam: appCam, nomMic: appMic, h: choix.h || 0, eclat },
+    surDemarrer(Object.assign({ vd: sansCam ? '0' : appCam ? paramAppareil(appCam) : '1', sansCam, ad: appMic ? paramAppareil(appMic) : '1', nomCam: appCam, nomMic: appMic, h: choix.h || 0, eclat },
       effets ? { flou: choix.flou || '', antibruit: niveauAntibruit(choix.antibruit, antibruitDefaut), cadrage: !choix.flou && choix.cadrage === true } : {}));
   };
   return { ouvrir, arreter, choix: () => choix };
@@ -177,7 +186,7 @@ function appareilsRetenus(cle, antibruitDefaut = 'doux') {
   try {
     const c = JSON.parse(localStorage.getItem(cle) || '{}');
     if (!c.nomCam && !c.nomMic) return null;
-    return { vd: c.nomCam ? paramAppareil(c.nomCam) : '1', ad: c.nomMic ? paramAppareil(c.nomMic) : '1', nomCam: c.nomCam, nomMic: c.nomMic, h: c.h || 0, eclat: facteurEclatSur(c.eclat),
+    return { vd: c.sansCam ? '0' : c.nomCam ? paramAppareil(c.nomCam) : '1', sansCam: !!c.sansCam, ad: c.nomMic ? paramAppareil(c.nomMic) : '1', nomCam: c.nomCam, nomMic: c.nomMic, h: c.h || 0, eclat: facteurEclatSur(c.eclat),
       flou: ['leger', 'fort'].includes(c.flou) ? c.flou : '', antibruit: niveauAntibruit(c.antibruit, antibruitDefaut), cadrage: !c.flou && c.cadrage === true };
   } catch (e) { return null; }
 }

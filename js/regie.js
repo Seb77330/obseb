@@ -93,12 +93,22 @@ function demarrerCamera(app) {
   // la salle démarre directement avec les appareils choisis, sans son propre écran de réglage
   // la meilleure image que la caméra sait donner (1080p avec une Cam Link, 720p avec une webcam) ; « detail » : le navigateur baisse les images/s plutôt que la définition
   // son brut (proaudio) seulement avec « Aucun » ; flou d'arrière-plan calculé sur ton ordinateur
-  maCamera.src = urlPublier(session, ID_HOTE, session.hote, { noaudio: true, vd: app.vd, ad: app.ad, autostart: true, proaudio: niveauAntibruit(app.antibruit, 'aucun') === 'aucun', maxframerate: 30, contenthint: 'detail',
+  // la régie écoutait la salle sous le même nom : on la quitte d'abord, le temps que la salle libère ce nom
+  const ecoutait = /[?&]datamode(&|$)/.test(maCamera.src);
+  if (ecoutait) maCamera.src = 'about:blank';
+  const url = urlPublier(session, ID_HOTE, session.hote, { noaudio: true, vd: app.vd, ad: app.ad, autostart: true, proaudio: niveauAntibruit(app.antibruit, 'aucun') === 'aucun', maxframerate: 30, contenthint: 'detail',
     flou: app.flou || false, cadrage: !!app.cadrage, antibruit: niveauAntibruit(app.antibruit, 'aucun') });
+  if (ecoutait) setTimeout(() => { if (maCamera.src === 'about:blank') maCamera.src = url; }, 1500); else maCamera.src = url;
+}
+/* Sans caméra démarrée, la régie écoute quand même la salle (sans image ni son) : les invités qui arrivent sont vus tout de suite.
+   vdo.ninja « datamode » : on rejoint la salle en données seulement (la liste des invités, leurs messages à la régie). */
+function ecouterSalle() {
+  if (typeof transportSession === 'function' && transportSession()) { maCamera.src = 'about:blank'; return; }
+  maCamera.src = urlPublier(session, ID_HOTE, session.hote, { datamode: true, noaudio: true, autostart: true, webcam: false, quality: false });
 }
 $('#btn-cam-changer').onclick = () => {
   if (etat.direct && etat.onair.includes(ID_HOTE) && !confirm('Ta caméra va se couper quelques secondes pendant le changement. Continuer ?')) return;
-  maCamera.src = 'about:blank';
+  ecouterSalle();
   $('#cam-direct').hidden = true; $('#cam-reglage').hidden = false;
   reglageCam.ouvrir();
 };
@@ -110,6 +120,7 @@ const retenus = appareilsRetenus(CLE_CAM);
 if (retenus && retenus.h) demarrerCamera(retenus);   // sans mesure de la caméra (choix retenu avant le 17/11), on repasse une fois par le réglage : il sert à afficher ce qu'elle filme vraiment
 else {
   $('#cam-reglage').hidden = false;
+  ecouterSalle();
   // un live tout juste créé : on choisit d'abord son visuel ; la caméra (et la demande d'autorisation) vient après
   let creation = false;
   try { creation = !!session.choixVisuel && !localStorage.getItem('studioSeb:visuelVu:' + session.room); } catch (e) { /* rien */ }
