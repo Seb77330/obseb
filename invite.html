@@ -11,7 +11,7 @@
 <link rel="icon" href="img/mesa-icone.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="css/app.css?v=4fb2c98b">
+<link rel="stylesheet" href="css/app.css?v=e9e5e662">
 <link rel="stylesheet" href="css/aide.css?v=aa6fa467">
 <style>
   body {
@@ -41,8 +41,33 @@
   .conseils div { background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08); border-radius: 12px; padding: 14px; font-size: 14px; color: var(--muted); }
   .conseils b { display: block; color: var(--text); margin-bottom: 4px; }
   @media (max-width: 640px) { .conseils { grid-template-columns: 1fr; } #accueil form { flex-direction: column; } }
-  #coulisses { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 20px; align-items: start; }
-  @media (max-width: 980px) { #coulisses { grid-template-columns: 1fr; } }
+  /* coulisses : tout l'écran, comme la régie de l'animateur. Ta caméra à gauche, le live au milieu, le chat à droite */
+  #coulisses { display: grid; grid-template-columns: 330px minmax(0, 1fr) 330px; grid-template-areas: "cam live chat"; gap: 16px; align-items: start; }
+  #coulisses > .boite:first-child { grid-area: live; }
+  #boite-camera { grid-area: cam; }
+  #boite-chat { grid-area: chat; display: flex; flex-direction: column; height: calc(100vh - 110px); min-height: 380px; position: sticky; top: 12px; }
+  body.en-coulisses .wrap { max-width: none; padding: 14px 18px 20px; }
+  body.en-coulisses .entete { margin-bottom: 12px; }
+  @media (max-width: 1180px) { #coulisses { grid-template-columns: minmax(0, 1fr) 330px; grid-template-areas: "live cam" "chat cam"; } #boite-chat { height: 360px; position: static; } }
+  @media (max-width: 860px) { #coulisses { grid-template-columns: 1fr; grid-template-areas: "live" "cam" "chat"; } }
+  body.camera-distante #coulisses { grid-template-columns: minmax(0, 1fr) 330px; grid-template-areas: "live cam"; }
+  .ch-onglets { display: flex; gap: 6px; margin-bottom: 10px; }
+  .ch-onglets button { flex: 1; padding: 8px 10px; font-size: 13px; font-weight: 600; background: transparent; }
+  .ch-onglets button.actif { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+  .ch-onglets .nl { display: inline-block; min-width: 18px; padding: 1px 5px; margin-left: 4px; border-radius: 9px; background: #e01e1e; color: #fff; font-size: 11px; }
+  .ch-onglets .nl[hidden] { display: none; }
+  .ch-liste { flex: 1; min-height: 0; overflow-y: auto; font-size: 14px; line-height: 1.4; padding-right: 4px; }
+  .ch-liste[hidden] { display: none; }
+  .ch-liste .vide { color: var(--muted); font-size: 13px; margin: 4px 0; }
+  .ch-msg { padding: 5px 0; border-bottom: 1px solid rgba(255,255,255,.05); overflow-wrap: anywhere; }
+  .ch-msg b { margin-right: 6px; color: var(--accent); }
+  .ch-msg.moi b { color: var(--muted); }
+  .ch-msg.hote b::after { content: ' · animateur'; font-weight: 400; color: var(--muted); font-size: 12px; }
+  .ch-msg i { display: inline-block; font-style: normal; font-size: 10px; font-weight: 700; color: #fff; padding: 1px 4px; border-radius: 4px; margin-right: 6px; vertical-align: 1px; }
+  #ch-form { display: flex; gap: 6px; margin-top: 10px; }
+  #ch-form[hidden] { display: none; }
+  #ch-form input { flex: 1; min-width: 0; padding: 10px 12px; }
+  #ch-form button { padding: 10px 14px; }
   .boite { background: rgba(10,10,12,.72); border: 1px solid rgba(255,255,255,.09); border-radius: 14px; padding: 16px; backdrop-filter: blur(8px); }
   .boite h2 { margin: 0 0 12px; font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); display: flex; justify-content: space-between; align-items: center; gap: 10px; }
   #statut { font-size: 12px; font-weight: 600; letter-spacing: .12em; padding: 4px 10px; border-radius: 6px; background: rgba(255,255,255,.1); color: var(--text); }
@@ -51,9 +76,9 @@
   #wi-etat.lecture { background: #1f9d57; color: #fff; }
   #wi-etat.top { background: var(--accent); color: var(--bg); }
   body.camera-distante .pas-cam { display: none !important; }
-  #ma-camera { width: 100%; height: 300px; border: 0; border-radius: 10px; background: #000; }
+  #ma-camera { width: 100%; height: 240px; border: 0; border-radius: 10px; background: #000; }
   body.essai #boite-camera { display: none; }
-  body.essai #coulisses { grid-template-columns: 1fr; }
+  body.essai #coulisses { grid-template-columns: 1fr; grid-template-areas: "live"; }
   body.essai .wrap { padding: 14px 12px 24px; }
   body.essai .entete { margin-bottom: 12px; }
   #bandeau-essai { background: color-mix(in srgb, var(--accent) 16%, transparent); border: 1px solid color-mix(in srgb, var(--accent) 50%, transparent); border-radius: 12px; padding: 8px 12px; font-size: 13px; margin-bottom: 12px; }
@@ -171,6 +196,15 @@
         <p class="aide" style="margin:6px 0 0">Seulement si l'animateur te le demande. Il choisit ensuite s'il l'affiche.</p>
       </div>
     </div>
+    <div class="boite" id="boite-chat">
+      <div class="ch-onglets" role="tablist">
+        <button type="button" data-ch="prive" class="actif">Coulisses <span class="nl" hidden></span></button>
+        <button type="button" data-ch="public">Commentaires <span class="nl" hidden></span></button>
+      </div>
+      <div id="ch-prive" class="ch-liste"><p class="vide">Ici, tu parles avec l'animateur et les autres invités. Le public ne voit rien.</p></div>
+      <div id="ch-public" class="ch-liste" hidden><p class="vide">Les commentaires du public arrivent ici dès que l'animateur a branché son chat YouTube ou Twitch.</p></div>
+      <form id="ch-form"><input type="text" id="ch-texte" maxlength="300" placeholder="Écris aux coulisses…" autocomplete="off"><button type="submit">Envoyer</button></form>
+    </div>
   </section>
 </div>
 <script src="js/common.js?v=627cb68a"></script>
@@ -178,7 +212,8 @@
 <script src="js/reglages-media.js?v=972d3951"></script>
 <script src="js/enregistrement-local.js?v=815cd7b4"></script>
 <script src="js/sous-titres.js?v=b5985c39"></script>
-<script src="js/invite.js?v=0fdeb919"></script>
+<script src="js/invite.js?v=527c4b6d"></script>
+<script src="js/invite-chat.js?v=bad58c89"></script>
 <script src="js/aide-config.js?v=85ddffac"></script>
 <script src="js/aide-faq.js?v=f964c314"></script>
 <script src="js/aide.js?v=d5159d99" data-place="droite"></script>

@@ -67,6 +67,7 @@ let maCamera, apercu, monApp = null;
 function entrer() {
   $('#accueil').hidden = true;
   $('#coulisses').hidden = false;
+  document.body.classList.add('en-coulisses');
   if (ESSAI) {
     document.body.classList.add('essai'); $('#bandeau-essai').hidden = false;
     maCamera = $('#ma-camera');   // cadre vide : rien n'est filmé ni envoyé

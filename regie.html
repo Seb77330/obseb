@@ -11,7 +11,7 @@
 <link rel="icon" href="img/mesa-icone.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="css/app.css?v=4fb2c98b">
+<link rel="stylesheet" href="css/app.css?v=e9e5e662">
 <link rel="stylesheet" href="css/aide.css?v=aa6fa467">
 <link rel="stylesheet" href="css/regie-habillages.css?v=bde699a7">
 <link rel="stylesheet" href="css/checkup.css?v=838ba7db">
@@ -1029,6 +1029,10 @@
 
       </section>
       <section class="onglet" data-onglet="chat" hidden>
+        <h3 class="sous-titre" style="margin-top:0" title="Toi et tes invités. Le public ne voit rien, et rien ne s'affiche à l'écran.">Coulisses · privé</h3>
+        <div id="cp-liste"><div class="vide">Ici, tu parles avec tes invités. Le public ne voit rien.</div></div>
+        <form id="cp-form"><input type="text" id="cp-texte" maxlength="300" placeholder="Écris à tes invités…" autocomplete="off"><button class="petit">Envoyer</button></form>
+        <h3 class="sous-titre">Commentaires du public</h3>
         <div class="chat-src">
           <i style="background:#FF0000">YT</i>
           <input type="text" id="chat-youtube" placeholder="Ta chaîne YouTube (@nom) ou le lien du live">
@@ -1244,6 +1248,7 @@
 <script src="js/regie-qr.js?v=2cc8d871"></script>
 <script src="js/regie-public.js?v=1e06e4f0"></script>
 <script src="js/regie-chat.js?v=4c6bd38c"></script>
+<script src="js/regie-coulisses.js?v=93a41e8a"></script>
 <script src="js/regie-moderation.js?v=77083142"></script>
 <script src="js/regie-webinaire.js?v=8f383180"></script>
 <script src="js/regie-comptes.js?v=1cd9e2e3"></script>
