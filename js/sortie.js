@@ -297,6 +297,26 @@ function gererMediaPlein(st, scene) {
           else if (/vimeo/.test(u)) u += sep() + 'autoplay=1';
           else if (/dailymotion/.test(u)) u += sep() + 'autoplay=1';
           if (PREVIEW) u += /twitch/.test(u) ? sep() + 'muted=true' : /vimeo/.test(u) ? '&muted=1' : '&mute=1';
+          // YouTube : l'aperçu de la régie écoute la fin de la vidéo (pour passer tout seul à la scène suivante)
+          if (PREVIEW && /youtube\.com/.test(u) && window.parent !== window) {
+            u += '&enablejsapi=1&origin=' + encodeURIComponent(location.origin);
+            let fini = false;
+            const ecouter = () => {
+              try {
+                f.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 'mesa' }), 'https://www.youtube.com');
+                f.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'addEventListener', args: ['onStateChange'], id: 'mesa' }), 'https://www.youtube.com');
+              } catch (e) {}
+            };
+            const surMessage = e => {
+              if (e.source !== f.contentWindow || !/^https:\/\/www\.youtube(-nocookie)?\.com$/.test(e.origin)) return;
+              let d; try { d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch (x) { return; }
+              const etatYt = d && (d.event === 'onStateChange' ? d.info : d.info && d.info.playerState);
+              if (etatYt === 0 && !fini) { fini = true; window.parent.postMessage({ studioSebMediaFin: m.ref }, '*'); }
+            };
+            addEventListener('message', surMessage);
+            f.addEventListener('load', () => { ecouter(); setTimeout(ecouter, 1000); setTimeout(ecouter, 3000); });
+            const t = setInterval(() => { if (!f.isConnected) { clearInterval(t); removeEventListener('message', surMessage); } else ecouter(); }, 5000);
+          }
         }
         f.src = u;
         box.appendChild(f);
