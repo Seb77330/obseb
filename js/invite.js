@@ -161,6 +161,11 @@ $('#form-nom').onsubmit = e => {
 /* L'animateur envoie l'état du live : on affiche « À l'antenne » ou « En coulisses » */
 /* Partage d'écran de l'invité (l'animateur décide s'il l'affiche) */
 let ecranActif = false;
+/* Mon avatar : montré à la place de mon initiale quand ma caméra est coupée */
+let monAvatar = '';
+try { monAvatar = localStorage.getItem('studioSeb:avatar') || ''; } catch (e) { /* rien */ }
+if (!avatarValide(monAvatar)) monAvatar = '';
+grilleAvatars(document.getElementById('avatar-moi'), monAvatar, v => { monAvatar = v; try { localStorage.setItem('studioSeb:avatar', v); } catch (e) { /* rien */ } direBonjour(); });
 document.getElementById('btn-mon-ecran').onclick = () => {
   const f = $('#mon-ecran'), b = $('#btn-mon-ecran');
   if (ecranActif) { f.src = 'about:blank'; f.hidden = true; $('#mon-ecran-note').hidden = true; ecranActif = false; b.textContent = '🖥️ Partager mon écran'; return; }
@@ -173,7 +178,7 @@ document.getElementById('btn-mon-ecran').onclick = () => {
 let maQualite = null;
 function direBonjour() {
   if (!maCamera) return;
-  ordre(maCamera, { sendData: { studioSebSalut: { id: moi.id, nom: moi.nom, q: maQualite, ecran: ecranActif ? moi.id + 'ecr' : null, besoin: besoinApercu, coupe, enr: enrLocal.etat(), main: maMain, eclat: monApp ? facteurEclatSur(monApp.eclat) : 1 } }, type: 'rpcs' });
+  ordre(maCamera, { sendData: { studioSebSalut: { id: moi.id, nom: moi.nom, q: maQualite, ecran: ecranActif ? moi.id + 'ecr' : null, besoin: besoinApercu, coupe, enr: enrLocal.etat(), main: maMain, avatar: monAvatar || null, eclat: monApp ? facteurEclatSur(monApp.eclat) : 1 } }, type: 'rpcs' });
   besoinApercu = '';
 }
 setInterval(() => {

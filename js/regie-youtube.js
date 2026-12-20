@@ -301,6 +301,28 @@
       }
     }, 4000);
   };
+  /* Commentaires du live : dès que le live YouTube de MESA existe, son chat arrive dans l'onglet Chat (sans coller de lien) */
+  let chatVerifie = '';
+  async function brancherCommentaires() {
+    if (!jetonValide() || typeof chatYoutubeDirect !== 'function') return;
+    const l = lives();
+    let id = l.horizontal;
+    // live lancé ailleurs (YouTube Studio…) : on prend ton live en cours
+    if (!id) {
+      try { const x = await yt('GET', 'liveBroadcasts?part=id&broadcastStatus=active&broadcastType=all&maxResults=1'); id = x.items && x.items[0] && x.items[0].id; } catch (e) { return; }
+      if (!id) return;
+    }
+    if (typeof chatYoutubeId === 'function' && chatYoutubeId() && chatVerifie === id) return;
+    try {
+      const x = await yt('GET', 'liveBroadcasts?part=snippet&id=' + encodeURIComponent(id));
+      const chat = x.items && x.items[0] && x.items[0].snippet && x.items[0].snippet.liveChatId;
+      if (!chat) return;
+      chatVerifie = id;
+      chatYoutubeDirect(chat, chemin => yt('GET', chemin));
+    } catch (e) { /* on réessaie plus tard */ }
+  }
+  setTimeout(brancherCommentaires, 4000);
+  setInterval(brancherCommentaires, 30000);
   /* Une ligne dans le menu « Démarrer le direct » */
   window.ligneYoutube = () => {
     const c = compte(pfYoutube);

@@ -11,7 +11,7 @@
 <link rel="icon" href="img/mesa-icone.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="css/app.css?v=e9e5e662">
+<link rel="stylesheet" href="css/app.css?v=bce642aa">
 <link rel="stylesheet" href="css/aide.css?v=aa6fa467">
 <style>
   body {
@@ -59,6 +59,11 @@
   .ch-liste { flex: 1; min-height: 0; overflow-y: auto; font-size: 14px; line-height: 1.4; padding-right: 4px; }
   .ch-liste[hidden] { display: none; }
   .ch-liste .vide { color: var(--muted); font-size: 13px; margin: 4px 0; }
+  #ch-prive { display: flex; flex-direction: column; gap: 8px; }
+  #ch-prive .ch-msg { max-width: 85%; align-self: flex-start; padding: 7px 11px 8px; border-radius: 14px 14px 14px 4px; background: rgba(255,255,255,.08); border: 0; font-size: 15px; line-height: 1.4; }
+  #ch-prive .ch-msg b { display: block; font-size: 12px; margin-bottom: 2px; }
+  #ch-prive .ch-msg.moi { align-self: flex-end; border-radius: 14px 14px 4px 14px; background: var(--accent); color: #111; }
+  #ch-prive .ch-msg.moi b { display: none; }
   .ch-msg { padding: 5px 0; border-bottom: 1px solid rgba(255,255,255,.05); overflow-wrap: anywhere; }
   .ch-msg b { margin-right: 6px; color: var(--accent); }
   .ch-msg.moi b { color: var(--muted); }
@@ -193,6 +198,7 @@
         <input type="text" id="mon-nom" maxlength="28" placeholder="Ton nom à l'écran" style="flex:1">
         <button type="submit">Renommer</button>
       </form>
+      <details class="pas-cam pli-avatar" style="margin-top:10px"><summary>🖼️ Mon avatar <span class="aide">(quand ta caméra est coupée)</span></summary><div id="avatar-moi"></div></details>
       <div style="margin-top:14px" class="pas-cam">
         <button id="btn-mon-ecran" style="width:100%">🖥️ Partager mon écran</button>
         <p id="mon-ecran-note" hidden style="margin:10px 0 0;padding:10px 12px;border-radius:10px;background:#2563eb;color:#fff;font-weight:600;line-height:1.35">👇 Encore un clic : touche le bouton ci-dessous pour choisir l’écran ou la fenêtre à montrer.</p>
@@ -216,7 +222,8 @@
 <script src="js/reglages-media.js?v=3c42524f"></script>
 <script src="js/enregistrement-local.js?v=815cd7b4"></script>
 <script src="js/sous-titres.js?v=b5985c39"></script>
-<script src="js/invite.js?v=0bc38830"></script>
+<script src="js/avatars.js?v=4e48e890"></script>
+<script src="js/invite.js?v=9ef7de6d"></script>
 <script src="js/invite-chat.js?v=bad58c89"></script>
 <script src="js/aide-config.js?v=85ddffac"></script>
 <script src="js/aide-faq.js?v=f964c314"></script>

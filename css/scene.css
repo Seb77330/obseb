@@ -706,6 +706,8 @@ body.vertical.st-cinema #sous-titres > div { font-size: 42px; white-space: norma
   font: 700 clamp(40px, 9vw, 140px)/1 var(--police-titre, inherit); color: rgba(255,255,255,.9);
   background: radial-gradient(circle at 50% 45%, rgba(255,255,255,.10), rgba(0,0,0,.85)); z-index: 1; }
 .tuile.cam-off .nom, .tuile.sans-image .nom { z-index: 2; }
+/* avatar choisi : au milieu, sans prendre toute la place */
+.tuile.avec-avatar.cam-off::before, .tuile.avec-avatar.sans-image::before { content: ''; background: var(--avatar) center / min(42%, 42vmin) no-repeat, radial-gradient(circle at 50% 45%, rgba(255,255,255,.10), rgba(0,0,0,.85)); }
 .tuile.sans-image .attente, .tuile.cam-off .attente { font-size: 0; }
 .tuile.sans-image iframe { visibility: hidden; }   /* rien à voir ; le son continue */
 

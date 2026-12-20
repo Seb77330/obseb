@@ -393,6 +393,10 @@ function appliquerEtat(st) {
       // caméra coupée par la régie : l'initiale à la place de l'image (le son, lui, suit le bouton micro)
       t.el.classList.toggle('cam-off', !!(st.camOff || {})[t.id] || (!!st.hoteSansCam && st.hoteSansCam === t.id));
       t.el.dataset.initiale = (nom.trim()[0] || '?').toUpperCase();
+      const av = (st.avatars || {})[t.id];
+      const avOk = typeof av === 'string' && /^a(10|[1-9])$/.test(av);
+      t.el.classList.toggle('avec-avatar', avOk);
+      if (avOk) t.el.style.setProperty('--avatar', `url("${new URL('img/avatars/' + av + '.svg', location.href).href}")`); else t.el.style.removeProperty('--avatar');
     }
   }
 
