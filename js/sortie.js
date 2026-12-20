@@ -1058,6 +1058,8 @@ lecteurs.forEach(a => a.addEventListener('ended', () => {
   if (a !== lecteur || !etat || !(etat.musique || {}).lecture) return;
   const suite = suiteMusique(etat);
   if (!suite.length) return;
+  // intro et outro : la musique ne boucle pas. Si elle finit avant le compte à rebours, c'est le silence.
+  if ((etat.scene === 'intro' || etat.scene === 'fin') && (etat.musique || {}).auto && suite.indexOf(enCours.id) === suite.length - 1) return;
   const suivant = suite[(suite.indexOf(enCours.id) + 1) % suite.length];
   if (suivant === enCours.id) { a.currentTime = 0; a.play().catch(() => {}); return; }
   if (!jouerId(suivant, 0)) enCours.cle = '';

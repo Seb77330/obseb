@@ -175,7 +175,7 @@ function majInfosScene() {
   // le nom de la scène choisie, en tête du tiroir
   const nomSc = sc === 'video' ? (planActif() ? planActif().nom : 'Vidéo') : sc === 'live' ? (modeCourant() === 'plateau' ? nomPlan(planActif()) : SCENES_MODE[modeCourant()][0]) : (NOMS_SCENES[sc] || [''])[0];
   const stn = $('#st-nom'); if (stn && stn.textContent !== nomSc) stn.textContent = nomSc;
-  const cle = JSON.stringify([sc, etat.introStyle, etat.outroStyle, !!etat.fin, etat.apresIntro, etat.plans.map(p => [p.id, p.nom]), !!etat.mediaPause, !!etat.micsVideo]);
+  const cle = JSON.stringify([sc, etat.introStyle, etat.outroStyle, !!etat.fin, etat.apresIntro, etat.plans.map(p => [p.id, p.nom]), !!etat.mediaPause, !!etat.micsVideo, (etat.playlist || []).map(m => m.id + m.nom), (etat.musiqueScenes || {}).intro, (etat.musiqueScenes || {}).fin]);
   box.hidden = !['intro', 'fin', 'watch', 'video'].includes(sc);
   if (box.hidden || cle === majInfosScene.cle) return;
   majInfosScene.cle = cle;
@@ -188,6 +188,25 @@ function majInfosScene() {
     : `<button type="button" class="petit si-principal" data-si="${sc}" title="Choisir un autre visuel">✦ Style : ${esc(nomHb(sc, sc === 'intro' ? etat.introStyle : etat.outroStyle))}</button>`
       + (sc === 'intro' ? `<span class="si-sep"></span><span class="si-tit">Compte à rebours :</span>${[2, 5, 10].map(m => `<button type="button" class="petit" data-si-min="${m}" title="L'intro tourne ${m} minutes">${m} min</button>`).join('')}${etat.fin ? '<button type="button" class="petit" data-si="sans" title="Arrêter le compte à rebours">Aucun</button>' : ''}`
         + `<span class="si-sep"></span><label class="si-tit" for="si-apres">À zéro :</label><select id="si-apres" title="Quand le compte à rebours arrive à zéro, MESA passe tout seul à cette scène">${optionsScenes(etat.apresIntro, 'Rester sur l\'intro')}</select>` : '');
+  // la musique de l'intro ou de l'outro, choisie ici (les morceaux viennent de l'onglet Musique)
+  if (sc === 'intro' || sc === 'fin') {
+    const l = etat.playlist || [], choisi = ((etat.musiqueScenes || {})[sc] || [])[0] || '';
+    const zone = document.createElement('span');
+    zone.innerHTML = `<span class="si-sep"></span><label class="si-tit" for="si-musique">Musique :</label>`
+      + (l.length ? `<select id="si-musique" title="Elle démarre avec cette scène et s'arrête à sa fin, sans boucler"><option value="">Aucune</option>${l.map(m => `<option value="${esc(m.id)}"${m.id === choisi ? ' selected' : ''}>${esc(m.nom)}</option>`).join('')}</select>`
+        : `<button type="button" class="petit" data-si-musique>+ Ajouter un morceau</button>`);
+    box.appendChild(zone);
+    const sel = zone.querySelector('#si-musique');
+    if (sel) sel.onchange = () => {
+      etat.musiqueScenes = etat.musiqueScenes || {};
+      etat.musiqueScenes[sc] = sel.value ? [sel.value] : [];
+      if (etat.scene === sc && typeof musiqueAuto === 'function') { contexteMusique = null; musiqueAuto(true); }
+      envoyer(); if (typeof afficherMusiques === 'function') afficherMusiques();
+      toast(sel.value ? `Musique de ${sc === 'intro' ? 'l\'intro' : 'l\'outro'} : ${sel.selectedOptions[0].textContent}` : `Pas de musique pour ${sc === 'intro' ? 'l\'intro' : 'l\'outro'}`);
+    };
+    const aj = zone.querySelector('[data-si-musique]');
+    if (aj) aj.onclick = () => ouvrirOnglet('musique');
+  }
   const apres = box.querySelector('#si-apres');
   if (apres) apres.onchange = () => { etat.apresIntro = apres.value; envoyerBientot(); toast(apres.value ? `À zéro, MESA passera à « ${apres.selectedOptions[0].textContent} »` : 'À zéro, l\'intro reste à l\'écran'); };
   box.querySelectorAll('[data-si]').forEach(b => b.onclick = () => {
