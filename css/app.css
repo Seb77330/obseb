@@ -265,3 +265,6 @@ sup { line-height: 0; font-size: .68em; }
 .diff-etape span { width: 22px; height: 22px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: var(--ui-accent); color: #111; font-size: 12px; font-weight: 800; }
 .yt-plus summary, .pli-checkup summary { cursor: pointer; font-size: 13px; padding: 8px 0; }
 .pli-checkup { margin-top: 14px; border-top: 1px solid var(--ui-line); padding-top: 4px; }
+#yt-ecrire { display: flex; gap: 8px; margin: 6px 0 10px; }
+#yt-ecrire[hidden] { display: none; }
+#yt-ecrire input { flex: 1; min-width: 0; padding: 10px 12px; border-radius: 12px; }

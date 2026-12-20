@@ -321,6 +321,8 @@
       chatYoutubeDirect(chat, chemin => yt('GET', chemin));
     } catch (e) { /* on réessaie plus tard */ }
   }
+  // écrire dans le chat du live, avec ta chaîne (visible par tout le public)
+  window.ytEcrireChat = (chatId, texte) => yt('POST', 'liveChat/messages?part=snippet', { snippet: { liveChatId: chatId, type: 'textMessageEvent', textMessageDetails: { messageText: texte } } });
   setTimeout(brancherCommentaires, 4000);
   setInterval(brancherCommentaires, 30000);
   /* Une ligne dans le menu « Démarrer le direct » */
