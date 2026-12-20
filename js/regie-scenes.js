@@ -129,6 +129,36 @@ function dessinerScenes() {
       b.oncontextmenu = e => { e.preventDefault(); ouvrirEditionScene(b.dataset.plan, b); };
     });
     if ($('#sc-plus')) $('#sc-plus').onclick = ajouterScene;
+    // l'ordre des scènes : glisse une carte à droite ou à gauche (les caméras et les vidéos, entre l'Intro et l'Outro)
+    $$('#scenes [data-plan]').forEach(b => {
+      b.draggable = true;
+      b.ondragstart = e => { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/x-mesa-scene', b.dataset.plan); b.classList.add('sc-glisse'); };
+      b.ondragend = () => { b.classList.remove('sc-glisse'); $$('#scenes .sc-cible').forEach(x => x.classList.remove('sc-cible', 'sc-apres')); };
+      b.ondragover = e => {
+        if (!e.dataTransfer.types.includes('text/x-mesa-scene')) return;
+        e.preventDefault(); e.dataTransfer.dropEffect = 'move';
+        const r = b.getBoundingClientRect();
+        $$('#scenes .sc-cible').forEach(x => x !== b && x.classList.remove('sc-cible', 'sc-apres'));
+        b.classList.add('sc-cible'); b.classList.toggle('sc-apres', e.clientX > r.left + r.width / 2);
+      };
+      b.ondragleave = () => b.classList.remove('sc-cible', 'sc-apres');
+      b.ondrop = e => {
+        const id = e.dataTransfer.getData('text/x-mesa-scene');
+        if (!id) return;
+        e.preventDefault();
+        const apres = b.classList.contains('sc-apres');
+        b.classList.remove('sc-cible', 'sc-apres');
+        if (id === b.dataset.plan) return;
+        const de = etat.plans.findIndex(x => x.id === id);
+        if (de < 0) return;
+        const [p] = etat.plans.splice(de, 1);
+        let vers = etat.plans.findIndex(x => x.id === b.dataset.plan);
+        if (apres) vers++;
+        etat.plans.splice(vers, 0, p);
+        dessinerScenes.cle = null; dessinerScenes(); envoyer();
+        toast('« ' + p.nom + ' » déplacée');
+      };
+    });
   }
   $$('#scenes [data-scene]').forEach(b => b.classList.toggle('actif', b.dataset.scene === etat.scene));
   $$('#scenes [data-plan]').forEach(b => b.classList.toggle('actif', b.dataset.plan === etat.plan && (etat.scene === 'video' || (etat.scene === 'live' && modeCourant() === 'plateau'))));
