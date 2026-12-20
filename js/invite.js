@@ -88,7 +88,7 @@ function entrer() {
     $('#cam-reglage').hidden = true; $('#cam-direct').hidden = false;
     $('#cam-appareils').textContent = [app.nomCam, app.nomMic, app.flou ? 'fond flou' : '', app.cadrage ? 'cadrage auto' : '', texteAntibruit(app.antibruit)].filter(Boolean).join(' · ');
     maCamera = $('#ma-camera');
-    maCamera.style.filter = filtreEclat(facteurEclatSur(app.eclat));   // pièce sombre : il se voit éclairci, comme dans le live
+    maCamera.style.filter = '';   /* image telle quelle */ void app.eclat;   // pièce sombre : il se voit éclairci, comme dans le live
     // l'invité entend tout le monde ici ; flou et anti-bruit sont traduits pour le transport du live (voir vdo() dans common.js)
     // téléphone : 720p à 30 images/s, fluidité d'abord (un téléphone encode une fois par personne qui le regarde)
     // fluidité d'abord pour tout le monde : 30 images/s gardées, la netteté baisse un peu si l'appareil ou la connexion peinent

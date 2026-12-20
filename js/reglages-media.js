@@ -63,7 +63,7 @@ function ReglagesMedia({ boite, cle, texteBouton = 'Démarrer ma caméra', surDe
     if (lumieres.length > 7) lumieres.shift();
     const med = [...lumieres].sort((a, b) => a - b)[Math.floor(lumieres.length / 2)];
     eclat = facteurEclat(med);
-    video.style.filter = filtreEclat(eclat);
+    video.style.filter = '';   // image telle quelle, sans retouche
     const n = boite.querySelector('.rm-eclat');
     if (n) { n.hidden = eclat <= 1; n.textContent = 'Ta pièce est sombre : ton image est éclaircie automatiquement. Une lampe face à toi, c\'est encore mieux.'; }
   }
