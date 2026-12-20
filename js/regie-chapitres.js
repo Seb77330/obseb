@@ -6,6 +6,17 @@
   etat.chap = Object.assign({ slots: [], i: -1, debut: 0, visible: true }, etat.chap || {});
   while (etat.chap.slots.length < N) etat.chap.slots.push({ t: '', m: 20 });
   const c = etat.chap, lignes = $('#chap-lignes');
+  // Live DUNE : le conducteur préparé est posté une seule fois, si les parties sont encore vides (tu peux tout modifier)
+  try {
+    const drapeau = 'studioSeb:chap:dune:' + session.room;
+    if (/dune/i.test(session.titre || '') && !localStorage.getItem(drapeau) && !c.slots.some(s => (s.t || '').trim())) {
+      [['Dune, des livres à Jodorowsky', 20], ['Lynch et Villeneuve, Partie 1', 20], ['Dune\u00a0: Deuxième partie', 15],
+       ['⚠️ Zone spoilers\u00a0: Troisième partie', 15], ['La trilogie, les thèmes et le mot de la fin', 33]]
+        .forEach(([t, m], i) => { c.slots[i] = { t, m }; });
+      localStorage.setItem(drapeau, '1');
+      setTimeout(() => { envoyer(); toast('Conducteur DUNE prêt dans « Parties du live » (onglet Titres)'); }, 1500);
+    }
+  } catch (e) {}
   const remplies = () => c.slots.map((s, i) => ({ s, i })).filter(x => x.s.t.trim());
   function dessiner() {
     lignes.textContent = '';
