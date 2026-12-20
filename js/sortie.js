@@ -293,13 +293,22 @@ function gererMediaPlein(st, scene) {
         let u = /^https:\/\//i.test(m.ref) ? m.ref : 'about:blank';
         if (lecteur) {
           const sep = () => (u.includes('?') ? '&' : '?');
-          if (/youtube\.com/.test(u)) { u += sep() + 'autoplay=1&controls=0&rel=0&playsinline=1'; if (ecoule > 1) u += '&start=' + Math.floor(ecoule); }
+          if (/youtube\.com/.test(u)) {
+            // pas de sous-titres automatiques ni d'annotations : la vidéo telle quelle
+            u += sep() + 'autoplay=1&controls=0&rel=0&playsinline=1&cc_load_policy=0&iv_load_policy=3&enablejsapi=1&origin=' + encodeURIComponent(location.origin);
+            if (ecoule > 1) u += '&start=' + Math.floor(ecoule);
+            const sansSousTitres = () => { try {
+              f.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 'mesa' }), 'https://www.youtube.com');
+              f.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'unloadModule', args: ['captions'], id: 'mesa' }), 'https://www.youtube.com');
+              f.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'unloadModule', args: ['cc'], id: 'mesa' }), 'https://www.youtube.com');
+            } catch (e) {} };
+            f.addEventListener('load', () => { for (const t of [300, 1000, 2000, 3500, 5000, 8000, 12000, 20000]) setTimeout(sansSousTitres, t); });
+          }
           else if (/vimeo/.test(u)) u += sep() + 'autoplay=1';
           else if (/dailymotion/.test(u)) u += sep() + 'autoplay=1';
           if (PREVIEW) u += /twitch/.test(u) ? sep() + 'muted=true' : /vimeo/.test(u) ? '&muted=1' : '&mute=1';
           // YouTube : l'aperçu de la régie écoute la fin de la vidéo (pour passer tout seul à la scène suivante)
           if (PREVIEW && /youtube\.com/.test(u) && window.parent !== window) {
-            u += '&enablejsapi=1&origin=' + encodeURIComponent(location.origin);
             let fini = false;
             const ecouter = () => {
               try {
