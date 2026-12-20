@@ -257,6 +257,12 @@ $$('[data-ajout]').forEach(b => b.onclick = () => {
   else { etat.fin = Math.max(now + 5000, etat.fin + d); if (!etat.debutCompte || etat.debutCompte > now) etat.debutCompte = now; }
   envoyer();
 });
+// la puce du minuteur, au-dessus de l'aperçu : visible dès qu'un compte à rebours tourne, quelle que soit la scène
+setInterval(() => {
+  const p = $('#minuteur-puce'), reste = etat.fin ? etat.fin - Date.now() : 0;
+  p.hidden = !(reste > 0);
+  if (reste > 0) { const s = Math.ceil(reste / 1000); $('#minuteur-reste').textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; }
+}, 500);
 $('#btn-heure').onclick = () => {
   const v = $('#heure-debut').value; if (!v) return toast("Choisis d'abord une heure");
   const [h, m] = v.split(':').map(Number); const d = new Date(); d.setHours(h, m, 0, 0);
