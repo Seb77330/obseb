@@ -89,6 +89,20 @@
   }
   addEventListener('keydown', e => { if (e.key === 'Escape' && panneau) fermer(); });
 
+  /* Changer le titre du live sans recharger la régie (live repris de YouTube) : OBS, les invités et l'aperçu suivent
+     par l'état (etat.visuel), le lien de la régie garde le nouveau titre pour la prochaine ouverture */
+  window.renommerLive = titre => {
+    titre = String(titre || '').trim().slice(0, 120);
+    if (!titre || titre === session.titre) return;
+    const ancien = session.titre;
+    session.titre = titre;
+    if (!etat.bandeau || etat.bandeau === ancien) { etat.bandeau = titre; const b = $('#bandeau'); if (b) b.value = titre; }
+    const v = visuelDe(session); etat.visuel = { v: v.v, o: v.o };
+    document.title = `${titre} · Régie`;
+    const t = $('#titre-session'); if (t) t.textContent = titre;
+    try { const h = hashParams(); h.set('s', b64e(session)); history.replaceState(null, '', location.pathname + location.search + '#' + h.toString()); } catch (e) { /* rien */ }
+    envoyer();
+  };
   addEventListener('message', e => {
     if (e.origin !== location.origin || !e.data || !e.data.obsebVisuel) return;
     const m = e.data.obsebVisuel;

@@ -158,8 +158,11 @@
     l.adopte = { id: b.id, debut: b.snippet.scheduledStartTime, lie: !!sid };
     l.reglages = Object.assign(reglages(), { titre: b.snippet.title, description: b.snippet.description || '', visibilite: b.status.privacyStatus });
     ecrireJson(localStorage, cleLive(), l);
+    try { await demarrageAuto(b.id); } catch (e) { toast(e.message); }
+    // le titre à l'écran suit celui de YouTube : plus de « Mon live » à l'image d'un live qui s'appelle autrement
+    if (b.snippet.title && typeof renommerLive === 'function') renommerLive(b.snippet.title);
     if (typeof obsMettreCle === 'function') await obsMettreCle();
-    toast('Ton live programmé est repris : sa clé est prête');
+    toast('Ton live programmé est repris : sa clé est prête, il démarrera tout seul');
   }
   function deconnecter() {
     if (jeton) fetch('https://oauth2.googleapis.com/revoke?token=' + encodeURIComponent(jeton.v), { method: 'POST' }).catch(() => {});
@@ -207,6 +210,17 @@
 
   /* ---------- Créer (ou mettre à jour) les lives YouTube de ce live MESA ---------- */
   const propre = (t, max) => String(t || '').replace(/[<>]/g, '').trim().slice(0, max);
+  /* Démarrage et arrêt automatiques : sans eux, YouTube reçoit l'image mais attend un clic sur « Passer au direct » */
+  async function demarrageAuto(id) {
+    const x = await yt('GET', 'liveBroadcasts?part=id,contentDetails&id=' + encodeURIComponent(id));
+    const cd = x.items && x.items[0] && x.items[0].contentDetails;
+    if (!cd || (cd.enableAutoStart && cd.enableAutoStop)) return;
+    const garder = ['monitorStream', 'enableDvr', 'enableEmbed', 'recordFromStart', 'enableClosedCaptions', 'closedCaptionsType', 'enableLowLatency', 'latencyPreference', 'projection'];
+    const contentDetails = { enableAutoStart: true, enableAutoStop: true };
+    for (const k of garder) if (cd[k] !== undefined) contentDetails[k] = cd[k];
+    if (contentDetails.monitorStream) contentDetails.monitorStream = { enableMonitorStream: !!cd.monitorStream.enableMonitorStream, broadcastStreamDelayMs: cd.monitorStream.broadcastStreamDelayMs || 0 };
+    await yt('PUT', 'liveBroadcasts?part=id,contentDetails', { id, contentDetails });
+  }
   async function preparer() {
     const c = compte(pfYoutube);
     if (!c.auto || !c.fluxH) await assurerFlux();
@@ -225,7 +239,10 @@
         const x = await yt('GET', 'liveBroadcasts?part=id,status&id=' + encodeURIComponent(id)).catch(() => ({}));
         const st = x.items && x.items[0] && x.items[0].status.lifeCycleStatus;
         encore = !!st && !['complete', 'revoked'].includes(st);
-        if (encore) await yt('PUT', 'liveBroadcasts?part=id,snippet,status', { id, snippet, status });
+        if (encore) {
+          await yt('PUT', 'liveBroadcasts?part=id,snippet,status', { id, snippet, status });
+          await demarrageAuto(id);   // un live repris de YouTube Studio peut avoir le démarrage automatique coupé
+        }
       }
       if (!encore) {
         const b = await yt('POST', 'liveBroadcasts?part=id,snippet,status,contentDetails', {
@@ -259,8 +276,10 @@
     if (!c.auto || !(ids.includes('youtube') || (obs && c.actif))) return;
     const l = lives();
     if (!jetonValide()) {
-      if (l.horizontal || l.vertical) return;   // déjà prêt sur YouTube
-      throw new Error('Connecte YouTube (onglet Diffusion) avant de démarrer');
+      // préparé il y a moins d'une heure : le live est encore bon. Plus vieux : il peut être terminé, ou avoir le démarrage
+      // automatique coupé (YouTube attendrait un clic) : on demande de reconnecter, au lieu de partir sur un mauvais live
+      if ((l.horizontal || l.vertical) && l.t && Date.now() - l.t < 3600e3) return;
+      throw new Error('La connexion YouTube a expiré : clique sur « Reconnecter YouTube » (1 clic), puis démarre. Sinon YouTube garderait un ancien live, avec son ancien titre.');
     }
     await preparer();
   };
@@ -269,7 +288,7 @@
     const c = compte(pfYoutube);
     if (!c.auto || !c.actif) return '';
     const l = lives(), pret = !!(l.horizontal || l.vertical);
-    if (jetonValide() || pret) return `<p class="aide yt-pop">YouTube : ${pret ? 'live prêt' : 'le live sera créé au démarrage'}, il démarre tout seul quand l'image arrive.</p>`;
+    if (jetonValide() || (pret && l.t && Date.now() - l.t < 3600e3)) return `<p class="aide yt-pop">YouTube : ${pret ? 'live prêt' : 'le live sera créé au démarrage'}, il démarre tout seul quand l'image arrive.</p>`;
     return '<p class="aide yt-pop">YouTube : la connexion a expiré. <button type="button" class="petit" data-yt-connecter>Reconnecter YouTube</button></p>';
   };
 
