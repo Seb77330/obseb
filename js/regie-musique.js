@@ -324,7 +324,8 @@ setInterval(() => { if (etat.musique.lecture && idEnCours() !== dernierAffiche &
 /* ---------- Envoi d'un fichier (musique ou image) à la sortie qui le demande ---------- */
 async function envoyerFichier(id) {
   // un morceau de la liste, ou une image de l'onglet Partage
-  const p = etat.playlist.find(m => m.id === id && m.fichier) || (etat.sources.find(s => s.fichier && s.fichier.id === id) || {}).fichier;
+  const p = etat.playlist.find(m => m.id === id && m.fichier) || (etat.sources.find(s => s.fichier && s.fichier.id === id) || {}).fichier
+    || ((etat.plans || []).some(x => x.media && x.media.ref === 'fichier:' + id) ? { type: '' } : null);   // vidéo ou image d'une scène
   if (!p) return;
   const suivi = envoisMusique.get(id);
   if (suivi && Date.now() - suivi.t < 20000) return;     // un envoi sert toutes les sorties : pas de doublon
@@ -333,17 +334,18 @@ async function envoyerFichier(id) {
   if (!blob) { fichiersPerdus.add(id); envoisMusique.delete(id); afficherMusiques(); return; }
   const octets = new Uint8Array(await blob.arrayBuffer());
   const PAS = 24000, n = Math.ceil(octets.length / PAS);
+  const debit = octets.length > 3e6 ? 500 : 300;   // ko/s : une vidéo de scène va un peu plus vite
   let i = 0, avant = Date.now();
   while (i < n) {
     // environ 300 ko par seconde, pour ne pas gêner la vidéo ; si l'onglet est en arrière-plan, on rattrape par paquets
     await new Promise(r => setTimeout(r, 80));
-    const lot = Math.max(1, Math.min(16, Math.floor((Date.now() - avant) * 300 / PAS)));
+    const lot = Math.max(1, Math.min(24, Math.floor((Date.now() - avant) * debit / PAS)));
     avant = Date.now();
     for (let k = 0; k < lot && i < n; k++, i++) {
       const bout = octets.subarray(i * PAS, (i + 1) * PAS);
       let bin = '';
       for (let j = 0; j < bout.length; j += 8000) bin += String.fromCharCode.apply(null, bout.subarray(j, j + 8000));
-      const morceau = { sendData: { studioSebFichier: { id, i, n, type: p.type || 'audio/mpeg', d: btoa(bin) } }, type: 'pcs' };
+      const morceau = { sendData: { studioSebFichier: { id, i, n, type: p.type || blob.type || 'audio/mpeg', d: btoa(bin) } }, type: 'pcs' };
       ordre(maCamera, morceau); if (typeof ecouteSalle !== 'undefined') ordre(ecouteSalle, morceau);
     }
     const pct = Math.round(i / n * 100), s = envoisMusique.get(id);

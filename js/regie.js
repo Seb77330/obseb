@@ -173,6 +173,8 @@ function envoyer() {
   for (const [id, nom] of Object.entries(etat.noms)) if (id === ID_HOTE || presents.has(id)) st.noms[id] = nom;
   st.onair = etat.onair.filter(id => id in st.noms);
   if (typeof visiblesPlan === 'function') st.visibles = visiblesPlan(st.onair);   // la scène peut ne montrer qu'une partie des personnes à l'antenne
+  // les vidéos et images de ton ordinateur posées dans des scènes : OBS les demande à l'avance (js/sortie.js)
+  st.fichiersScenes = (etat.plans || []).map(p => p.media && p.media.ref).filter(r => typeof r === 'string' && r.startsWith('fichier:')).map(r => r.slice(8)).slice(0, 12);
   delete st.plans;
   // les questions préparées (avec les bonnes réponses) restent dans la régie
   if (st.quiz) st.quiz = { active: st.quiz.active, afficherScores: st.quiz.afficherScores, classement: st.quiz.classement, style: st.quiz.style, dispo: st.quiz.dispo };
@@ -289,6 +291,9 @@ function basculerAntenne(id) {
 }
 const IC_MICRO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>';
 const IC_MICRO_COUPE = IC_MICRO.replace('</svg>', '<path d="M4 4l16 16"/></svg>');
+// bouton « antenne » des cartes : un bonhomme avec + (le mettre à l'antenne) ou − (le retirer)
+const IC_ANTENNE_PLUS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.3-5.5 6.5-5.5s5.9 1.9 6.5 5.5M19 8v6M16 11h6"/></svg>';
+const IC_ANTENNE_MOINS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.3-5.5 6.5-5.5s5.9 1.9 6.5 5.5M16 11h6"/></svg>';
 const IC_CAMERA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6.5" width="12.5" height="11" rx="2"/><path d="M15.5 10.5l5-3v9l-5-3z"/></svg>';
 const IC_CAMERA_COUPEE = IC_CAMERA.replace('</svg>', '<path d="M3 3l18 18"/></svg>');
 const IC_SEUL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V5h4M20 9V5h-4M4 15v4h4M20 15v4h-4"/><circle cx="12" cy="10.5" r="2"/><path d="M8.8 16a3.2 3.2 0 0 1 6.4 0"/></svg>';
@@ -400,7 +405,7 @@ function majArrivees(invites) {
   zone.hidden = !attente.length;
   if (!attente.length) { zone.innerHTML = ''; return; }
   zone.innerHTML = `<div class="arr-tete">${attente.length > 1 ? attente.length + ' invités attendent' : '1 invité attend'} en coulisses</div>`
-    + attente.map(id => `<div class="arr-ligne${Date.now() - (arrivesA.get(id) || 0) < 60000 ? ' nouveau' : ''}"><span class="arr-nom">${esc(etat.noms[id] || 'Invité')}</span><button type="button" class="primaire petit" data-ajouter="${esc(id)}">Ajouter au live</button></div>`).join('');
+    + attente.map(id => `<div class="arr-ligne${Date.now() - (arrivesA.get(id) || 0) < 60000 ? ' nouveau' : ''}"><span class="arr-nom" data-initiale="${esc((etat.noms[id] || 'I').trim().charAt(0).toUpperCase())}">${esc(etat.noms[id] || 'Invité')}</span><button type="button" class="primaire petit" data-ajouter="${esc(id)}">${IC_ANTENNE_PLUS}<span>Mettre à l'antenne</span></button></div>`).join('');
   zone.querySelectorAll('[data-ajouter]').forEach(b => b.onclick = () => { const id = b.dataset.ajouter; if (!etat.onair.includes(id)) basculerAntenne(id); });
 }
 /* Ce que tu entends dans ton casque suit le même volume que le live */
@@ -417,9 +422,12 @@ function majCarte(id) {
   c.el.classList.toggle('nouveau', nouveau);
   c.el.querySelector('.temoin').textContent = enDirect ? (etat.direct ? 'À L\'ANTENNE' : 'À L\'ÉCRAN') : nouveau ? 'VIENT D\'ARRIVER' : (id === ID_HOTE || camsLocales.has(id) ? 'HORS ANTENNE' : 'EN COULISSES');
   const b = c.el.querySelector('.antenne-btn');
-  b.textContent = enDirect ? 'Retirer du live' : 'Ajouter au live';
-  b.title = enDirect ? 'Retirer du live (la personne repasse en coulisses)' : 'Afficher cette personne à l\'écran, dans le live';
-  b.className = 'petit antenne-btn' + (enDirect ? '' : ' primaire');
+  if (b.dataset.etat !== String(enDirect)) {
+    b.dataset.etat = String(enDirect);
+    b.innerHTML = (enDirect ? IC_ANTENNE_MOINS + '<span>Retirer</span>' : IC_ANTENNE_PLUS + '<span>Mettre à l\'antenne</span>');
+  }
+  b.title = enDirect ? 'Retirer de l\'antenne : la personne repasse en coulisses' : 'Mettre cette personne à l\'antenne : elle apparaît dans le live';
+  b.className = 'petit antenne-btn' + (enDirect ? ' sortir' : ' primaire');
   const camoff = c.el.querySelector('.camoff-btn'), off = !!(etat.camOff || {})[id];
   if (camoff && camoff.dataset.coupe !== String(off)) {
     camoff.dataset.coupe = String(off);
@@ -444,7 +452,7 @@ function majCarte(id) {
       // la qualité mesurée est celle que l'invité ENVOIE, et il envoie ce qu'on lui demande : en coulisses, personne ne lui
       // demande la grande image (seulement des aperçus légers), donc « 360p · 0,9 Mb/s » y est normal. On ne juge qu'à l'antenne.
       if (!q.h) qe.innerHTML = `<span class="voyant ok"></span>Micro seul (pas d'image)`;
-      else if (!enDirect && id !== ID_HOTE && !camsLocales.has(id)) qe.innerHTML = `<span class="voyant"></span>${res} ${debit} · aperçu léger en coulisses (pleine qualité une fois dans le live)`;
+      else if (!enDirect && id !== ID_HOTE && !camsLocales.has(id)) { qe.innerHTML = `<span class="voyant"></span>${res} ${debit} · aperçu léger`; qe.title = 'En coulisses, l\'aperçu est léger. Pleine qualité une fois à l\'antenne.'; }
       else qe.innerHTML = `<span class="voyant ${bon ? 'ok' : moyen ? 'att' : 'ko'}"></span>${res} ${debit} · ${bon ? 'bonne image' : moyen ? 'image moyenne' : 'connexion faible'}`;
     }
     const cp = coupesInvites.get(id);
@@ -498,6 +506,7 @@ function arrivee(id, label) {
   if (typeof ecranEnDirect === 'function') ecranEnDirect(id);      // ton propre partage d'écran est bien arrivé dans la salle
   const nouveau = !presents.has(id);
   presents.set(id, { vu: Date.now() });
+  vusIci.add(id); absentsDepuis.delete(id);
   if (estEcran(id)) { if (label) nomsEcrans.set(id, label); if (nouveau && typeof majSources === 'function') majSources(); }
   else {
     // le vrai nom de l'invité remplace « Invité » dès qu'il arrive (sauf si tu l'as renommé toi-même)
@@ -512,7 +521,7 @@ function arrivee(id, label) {
     if (estEcran(id)) toast(`Nouvel écran partagé : ${nomsEcrans.get(id) || 'écran'} (voir Sources)`);
     else {
       arrivesA.set(id, Date.now()); setTimeout(() => { majCarte(id); majInterface(); }, 60500);
-      toast(etat.onair.includes(id) ? `${etat.noms[id]} est arrivé·e : dans le live` : `${etat.noms[id]} vient d'arriver : « Ajouter au live » à gauche`);
+      toast(etat.onair.includes(id) ? `${etat.noms[id]} est arrivé·e : dans le live` : `${etat.noms[id]} vient d'arriver : « Mettre à l'antenne » à gauche`);
     }
     envoyer();
   }
@@ -528,6 +537,23 @@ setInterval(() => {
   let change = false;
   for (const [id, p] of presents) if (Date.now() - p.vu > 12000) { presents.delete(id); change = true; }
   if (change) envoyer();
+}, 2000);
+
+/* Quelqu'un à l'antenne qui s'en va (page fermée, « Quitter le live ») est retiré de l'antenne au bout de 8 s.
+   À son retour, il attend en coulisses : c'est toi qui le remets. 8 s : une petite coupure réseau ne le fait pas sortir.
+   Seulement les personnes vues depuis l'ouverture de cette régie (une régie rechargée ne vide pas l'antenne). */
+var vusIci = new Set(), absentsDepuis = new Map();
+setInterval(() => {
+  let change = false;
+  for (const id of [...etat.onair]) {
+    if (id === ID_HOTE || camsLocales.has(id) || !vusIci.has(id)) continue;
+    if (presents.has(id)) { absentsDepuis.delete(id); continue; }
+    if (!absentsDepuis.has(id)) { absentsDepuis.set(id, Date.now()); continue; }
+    if (Date.now() - absentsDepuis.get(id) < 8000) continue;
+    etat.onair.splice(etat.onair.indexOf(id), 1); absentsDepuis.delete(id); change = true;
+    if (!estEcran(id)) toast(`${etat.noms[id] || 'Un invité'} a quitté le live : retiré·e de l'antenne. À son retour, la personne attendra en coulisses.`);
+  }
+  if (change) { majInterface(); envoyer(); }
 }, 2000);
 
 addEventListener('message', e => {

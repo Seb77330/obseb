@@ -328,7 +328,7 @@
     if (!b) return;
     if (b.matches('[data-yt-connecter]')) {
       const p = connecter();   // la fenêtre Google s'ouvre ici, dans le clic
-      return action(b, async () => { await p; if (!programmes.length) await chargerProgrammes(); if (typeof dessinerPop === 'function' && !$('#direct-pop').hidden) dessinerPop(); });
+      return action(b, async () => { await p; if (!programmes.length) await chargerProgrammes(); if (lives().aAdopter) await adopterDemande(); if (typeof dessinerPop === 'function' && !$('#direct-pop').hidden) dessinerPop(); });
     }
     if (b.matches('[data-yt-deco]')) return confirmer('Déconnecter YouTube de MESA ? Tu pourras le reconnecter en un clic.', { oui: 'Déconnecter', non: 'Annuler' }).then(ok => ok && deconnecter());
     if (b.matches('[data-yt-preparer]')) return action(b, async () => { const liens = await preparer(); toast('Live prêt sur YouTube'); const l = liens.horizontal || liens.vertical; if (l) copier(l, 'Lien du live copié'); });
@@ -344,6 +344,20 @@
   });
   zone.addEventListener('change', e => { const k = e.target.dataset && e.target.dataset.yt; if (k) sauverReglage(k, e.target.value); });
   dessiner();
+  // live choisi sur l'accueil parmi les lives programmés de YouTube Studio : on le relie tout de suite (clé, description)
+  async function adopterDemande() {
+    const id = lives().aAdopter;
+    if (!id || !jetonValide()) return;
+    try {
+      await chargerProgrammes();
+      if (!programmes.some(b => b.id === id)) throw new Error('Ce live n\'est plus programmé sur YouTube');
+      await adopter(id);
+    } catch (e) { toast(e.message); }
+    const l = lives(); delete l.aAdopter; ecrireJson(localStorage, cleLive(), l);
+    dessiner();
+  }
+  window.ytAdopterDemande = adopterDemande;
+  setTimeout(adopterDemande, 1500);
   // la connexion expire au bout d'une heure : la carte le montre
   setInterval(() => { const v = jetonValide(); if (v !== dessiner.v) { dessiner.v = v; if (!zone.contains(document.activeElement)) dessiner(); } }, 30000);
 })();

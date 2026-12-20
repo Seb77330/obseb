@@ -19,19 +19,23 @@
   /* ----- Nouveau live : on le crée tout de suite et on part dans la régie -----
      Le titre, la date, le thème, les couleurs : tout se règle ensuite dans la régie, bouton « Visuel », par étapes. */
   let enCours = false;
-  async function creerEtOuvrir(modele) {
+  async function creerEtOuvrir(modele, depuisYoutube) {
     if (enCours) return;
     enCours = true;
     const s = nouvelleSession('Mon live', 'minimal');
+    if (depuisYoutube) { s.titre = depuisYoutube.titre || s.titre; if (depuisYoutube.debut > Date.now() - 6 * 3600e3) s.debut = depuisYoutube.debut; }
     if (modele) Object.assign(s, { theme: JSON.parse(JSON.stringify(modele.theme)), hote: modele.hote, handle: modele.handle, limite: modele.limite || 0 });
     else if (typeof appliquerStyleDefaut === 'function') appliquerStyleDefaut(s);   // ton style par défaut, s'il y en a un
     s.choixVisuel = true;                       // la régie ouvre le visuel, par étapes, à sa première ouverture
     const cle = rnd(20);
     s.room = await salleDepuisCle(cle);
+    // live repris de YouTube Studio : la régie le relie toute seule (titre, description, clé) dès son ouverture
+    if (depuisYoutube) try { localStorage.setItem(`studioSeb:yt:live:${s.room}`, JSON.stringify({ aAdopter: depuisYoutube.id, reglages: { titre: depuisYoutube.titre, description: depuisYoutube.description || '', visibilite: depuisYoutube.visibilite || 'public' } })); } catch (e) { /* rien */ }
     const l = lire(); l.unshift({ session: s, cle }); ecrire(l);
     location.href = liens(s, cle).regie;
   }
-  const ouvrirNouveau = () => creerEtOuvrir();
+  // avec YouTube branché sur MESA : on demande d'abord « nouveau live » ou « un live programmé » (js/accueil-youtube.js)
+  const ouvrirNouveau = () => (typeof choisirNouveau === 'function' ? choisirNouveau() : creerEtOuvrir());
   window.creerEtOuvrir = creerEtOuvrir;
   // tous les boutons qui créaient un live ouvrent maintenant la petite fenêtre
   $('#btn-nouveau').onclick = ouvrirNouveau;

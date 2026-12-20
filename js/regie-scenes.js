@@ -14,7 +14,8 @@ if (!Array.isArray(etat.plans) || !etat.plans.length || !etat.scenesAuto) {
   etat.layout = 'grille';
   etat.scenesAuto = true;
 }
-const mediaPropre = m => m && typeof m.ref === 'string' && /^https:\/\//i.test(m.ref)
+// un lien https, ou un fichier de ton ordinateur (« fichier:<id> », gardé dans ce navigateur et envoyé à OBS)
+const mediaPropre = m => m && typeof m.ref === 'string' && (/^https:\/\//i.test(m.ref) || /^fichier:[\w-]{1,24}$/.test(m.ref))
   ? { type: ['video', 'image', 'web'].includes(m.type) ? m.type : 'web', ref: m.ref.slice(0, 600), nom: String(m.nom || '').slice(0, 40) } : null;
 etat.plans = etat.plans.filter(p => p && p.id).slice(0, MAX_PLANS).map(p => Object.assign({
   id: String(p.id), nom: String(p.nom || 'Scène').slice(0, 18), layout: CADRAGES.includes(p.layout) ? p.layout : 'grille',
@@ -249,7 +250,7 @@ function majEditionScene() {
     $('#se-sources').innerHTML = dispo.map((s, k) => `<button data-k="${k}" class="${p.media && p.media.ref === s.ref ? 'actif' : ''}">${esc(s.nom || (s.type === 'image' ? 'Image' : 'Vidéo'))}</button>`).join('');
     $$('#se-sources button').forEach(b => b.onclick = () => choisirMedia(p, dispo[+b.dataset.k]));
     $('#se-media-aide').textContent = p.media ? `Choisie : ${p.media.nom || p.media.ref}. Elle passe en plein écran, avec son son, quand tu cliques sur la scène.`
-      : 'Colle le lien de ta vidéo (YouTube, même non répertoriée, ou un fichier .mp4 en ligne), ou choisis-en une déjà dans Partage.';
+      : 'Choisis une vidéo ou une image sur ton ordinateur, colle un lien (YouTube, même non répertoriée), ou prends-en une déjà dans Partage.';
     $('#se-ensuite').innerHTML = optionsScenes(p.ensuite, 'Rester sur la dernière image', p.id);
     const yt = p.media && p.media.type === 'web';
     $('#se-ensuite').disabled = !!yt;
@@ -297,6 +298,24 @@ $$('#se-type button').forEach(b => b.onclick = () => {
   else if (b.dataset.t === 'cams' && estPlanMedia(p)) { delete p.media; delete p.ensuite; }
   envoyer(); dessinerScenes(); majEditionScene();
 });
+/* Une vidéo ou une image de ton ordinateur : gardée dans ce navigateur, puis envoyée à OBS (et aux aperçus) par la régie */
+const MAX_VIDEO_SCENE = 40e6;
+$('#se-fichier-btn').onclick = () => $('#se-fichier').click();
+$('#se-fichier').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = '';
+  const p = planEdite; if (!p || !f) return;
+  const video = /^video\//.test(f.type), image = /^image\//.test(f.type);
+  if (!video && !image) return toast('Choisis une vidéo (.mp4, .webm) ou une image');
+  if (video && !/^video\/(mp4|webm|ogg|quicktime)$/.test(f.type)) return toast('Cette vidéo ne se lit pas dans le navigateur : prends un fichier .mp4 ou .webm');
+  if (video && f.size > MAX_VIDEO_SCENE) return toast(`Vidéo trop lourde (${Math.round(f.size / 1e6)} Mo) : 40 Mo maximum. Raccourcis-la, ou mets-la sur YouTube et colle le lien.`);
+  let blob = f;
+  if (image) { try { blob = await preparerImage(f); } catch (err) { blob = null; } if (!blob) return toast('Impossible de lire cette image (ou elle est trop lourde)'); }
+  const id = (video ? 'v' : 'i') + rnd(8);
+  try { await fichiers.mettre(id, blob); } catch (err) { return toast('Ce navigateur refuse de garder le fichier'); }
+  choisirMedia(p, { type: video ? 'video' : 'image', ref: 'fichier:' + id, nom: (f.name || '').replace(/\.\w+$/, '').slice(0, 40) || (video ? 'Vidéo' : 'Image') });
+  toast(video ? `Vidéo choisie : elle part vers OBS (${f.size < 15e6 ? 'quelques secondes' : 'environ une minute'}). Fais-le avant le direct.` : 'Image choisie pour la scène « ' + p.nom + ' »');
+  envoyer();
+};
 $('#se-lien').onchange = () => {
   const p = planEdite; if (!p) return;
   const lu = lireLien($('#se-lien').value);
