@@ -20,7 +20,7 @@ const mediaPropre = m => m && typeof m.ref === 'string' && (/^https:\/\//i.test(
 etat.plans = etat.plans.filter(p => p && p.id).slice(0, MAX_PLANS).map(p => Object.assign({
   id: String(p.id), nom: String(p.nom || 'Scène').slice(0, 18), layout: CADRAGES.includes(p.layout) ? p.layout : 'grille',
   qui: p.qui === 'tous' || (Number.isInteger(p.qui) && p.qui > 0) || Array.isArray(p.qui) ? p.qui : 'tous'
-}, p.media !== undefined ? { media: mediaPropre(p.media), ensuite: typeof p.ensuite === 'string' ? p.ensuite : '' } : {}));
+}, p.media !== undefined ? { media: mediaPropre(p.media), ensuite: typeof p.ensuite === 'string' ? p.ensuite : '', micros: p.micros === true } : {}));
 etat.apresIntro = typeof etat.apresIntro === 'string' ? etat.apresIntro : '';
 if (etat.scene === 'partage') etat.scene = 'live';   // l'ancienne scène « Partage » : ce qui est partagé s'affiche maintenant dans les scènes de caméras
 const planActif = () => etat.plans.find(p => p.id === etat.plan) || etat.plans[0];
@@ -49,7 +49,7 @@ function allerPlan(id, garderMode) {
     if (!p.media) { toast('Cette scène n\'a pas encore de vidéo : clique sur ✎ pour en choisir une'); return; }
     etat.plan = id; etat.focus = null;
     etat.media = p.media; etat.mediaDepuis = Date.now();
-    etat.mediaPause = 0; etat.mediaDecale = 0; etat.micsVideo = false;   // chaque vidéo part en lecture, micros coupés
+    etat.mediaPause = 0; etat.mediaDecale = 0; etat.micsVideo = p.micros === true;   // chaque vidéo part en lecture ; micros selon le réglage de la scène (coupés d'office)
     changerScene('video');
     if (typeof majModes === 'function') majModes();
     majInfosScene();
@@ -312,6 +312,7 @@ function majEditionScene() {
     $('#se-ensuite').innerHTML = optionsScenes(p.ensuite, 'Rester sur la dernière image', p.id);
     const yt = p.media && p.media.type === 'web';
     $('#se-ensuite').disabled = false;
+    $('#se-micros').checked = p.micros === true;
     $('#se-ensuite').title = '';
     return;
   }
@@ -382,6 +383,13 @@ $('#se-lien').onchange = () => {
   if (lu.type === 'web' && !lu.lecteur) return toast('Ce lien n\'est pas une vidéo : colle un lien YouTube, Vimeo, ou un fichier .mp4 / une image');
   choisirMedia(p, lu);
   toast('Vidéo choisie pour la scène « ' + p.nom + ' »');
+};
+$('#se-micros').onchange = () => {
+  if (!planEdite) return;
+  planEdite.micros = $('#se-micros').checked;
+  if (etat.scene === 'video' && etat.plan === planEdite.id) etat.micsVideo = planEdite.micros;
+  envoyerBientot(); majInfosScene();
+  toast(planEdite.micros ? 'Pendant cette vidéo, les micros restent ouverts' : 'Pendant cette vidéo, les micros sont coupés');
 };
 $('#se-ensuite').onchange = () => { if (planEdite) { planEdite.ensuite = $('#se-ensuite').value; envoyerBientot(); } };
 $('#se-nom').oninput = e => { if (planEdite) { planEdite.nom = e.target.value.trim().slice(0, 18) || 'Scène'; envoyerBientot(); } };
