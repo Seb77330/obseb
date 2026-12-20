@@ -135,7 +135,7 @@ $('#btn-quitter').onclick = () => {
   if (!confirm('Quitter le live ? Ta caméra et ton micro s\'éteignent tout de suite.')) return;
   if (maCamera) { ordre(maCamera, { close: true }); maCamera.src = 'about:blank'; }
   maCamera = null; enrLocal.arreter();
-  const f = $('#mon-ecran'); f.src = 'about:blank'; f.hidden = true; ecranActif = false; $('#btn-mon-ecran').textContent = '🖥️ Partager mon écran';
+  const f = $('#mon-ecran'); f.src = 'about:blank'; f.hidden = true; $('#mon-ecran-note').hidden = true; ecranActif = false; $('#btn-mon-ecran').textContent = '🖥️ Partager mon écran';
   if (apercu) apercu.src = 'about:blank';
   monEcoute.arreter();
   $('#cam-direct').hidden = true; $('#cam-reglage').hidden = true; $('#parti').hidden = false;
@@ -159,10 +159,10 @@ $('#form-nom').onsubmit = e => {
 let ecranActif = false;
 document.getElementById('btn-mon-ecran').onclick = () => {
   const f = $('#mon-ecran'), b = $('#btn-mon-ecran');
-  if (ecranActif) { f.src = 'about:blank'; f.hidden = true; ecranActif = false; b.textContent = '🖥️ Partager mon écran'; return; }
+  if (ecranActif) { f.src = 'about:blank'; f.hidden = true; $('#mon-ecran-note').hidden = true; ecranActif = false; b.textContent = '🖥️ Partager mon écran'; return; }
   f.src = vdo({ room: session.room, push: moi.id + 'ecr', label: moi.nom + ' (écran)', screenshare: true, quality: 0,
     novideo: true, noaudio: true, ln: 'fr', cleanish: true });
-  f.hidden = false; ecranActif = true; b.textContent = 'Arrêter le partage d\'écran';
+  f.hidden = false; $('#mon-ecran-note').hidden = false; ecranActif = true; b.textContent = 'Arrêter le partage d\'écran';
 };
 
 /* Toutes les 3 s : on mesure sa qualité d'envoi et on dit « je suis là » à l'animateur */

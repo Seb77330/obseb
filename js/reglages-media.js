@@ -186,8 +186,19 @@ function ReglagesMedia({ boite, cle, texteBouton = 'Démarrer ma caméra', surDe
   if (caseBruit) { caseBruit.onchange = noteBruit; noteBruit(); }
   selCam.onchange = () => { choix.cam = selCam.value; delete choix.camForcee; ouvrir(); };
   selMic.onchange = () => { choix.mic = selMic.value; choix.micManuel = true; ouvrir(); };
-  boite.querySelector('.rm-go').onclick = () => {
+  const boutonGo = boite.querySelector('.rm-go');
+  boutonGo.onclick = () => {
     const cam = selCam.selectedOptions[0], mic = selMic.selectedOptions[0];
+    // clic avant que la liste des caméras soit remplie : on attend qu'elle le soit (sinon on entrerait sans caméra)
+    if (!cam && !boutonGo.dataset.attente) {
+      boutonGo.dataset.attente = '1';
+      const t0 = Date.now();
+      const attendre = () => {
+        if (selCam.options.length || Date.now() - t0 > 8000) { boutonGo.onclick(); delete boutonGo.dataset.attente; }
+        else setTimeout(attendre, 100);
+      };
+      return attendre();
+    }
     // aucune caméra dans la liste (l'aperçu n'a pas pu s'ouvrir) : micro seul, jamais une caméra au hasard
     const sansCam = !cam || cam.value === SANS_CAM;
     const appCam = cam && !sansCam ? cam.textContent.replace(/^Par défaut : /, '') : '';
