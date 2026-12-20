@@ -672,7 +672,8 @@ function urlPublier(session, streamId, label, opts = {}) {
   return vdo(Object.assign({
     room: session.room, push: streamId, label, webcam: true, quality: 0, ln: 'fr',
     novideo: true,          // ne reçoit pas la vidéo des autres (économise la connexion)
-    cleanish: true
+    cleanish: true,
+    nocontrols: true       // pas de barre de lecture vdo.ninja qui clignote sur l'image au branchement (téléphone)
   }, opts));
 }
 /* Regarder un seul flux (programme, vignettes de régie, aperçu invité). */
