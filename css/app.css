@@ -279,5 +279,8 @@ sup { line-height: 0; font-size: .68em; }
 .chap-ligne.en-cours .chap-n { color: var(--ui-accent); }
 .chap-ligne.en-cours input[type=text] { border-color: var(--ui-accent); }
 .chap-ligne input { min-width: 0; }
-.chap-voir { display: flex; gap: 8px; align-items: center; margin: 10px 0 8px; font-size: 13px; }
+.chap-voir { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0 8px; font-size: 13px; }
 .chap-fini { color: #ff5a5a !important; font-weight: 700; }
+.chap-scenes { margin: 0 0 8px; font-size: 13px; }
+#chap-scenes { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 4px; }
+.chap-scene { display: inline-flex; gap: 4px; align-items: center; white-space: nowrap; }

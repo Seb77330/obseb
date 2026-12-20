@@ -373,7 +373,7 @@ function suivreVisuel(vis) {
 function majChapitre() {
   const el = document.getElementById('chapitre'); if (!el) return;
   const c = etat && etat.chap, p = c && c.slots && c.i >= 0 ? c.slots[c.i] : null;
-  const montrer = !!(p && c.visible && c.debut && etat.scene !== 'intro' && etat.scene !== 'fin');
+  const montrer = !!(p && (c.voir ? c.voir === 'tous' : c.visible) && c.debut && !chapitreCacheDansScene(etat));
   el.classList.toggle('cachee', !montrer);
   if (!montrer) return;
   document.getElementById('ch-titre').textContent = String(p.t || '').slice(0, 60);

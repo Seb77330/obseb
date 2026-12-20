@@ -11,7 +11,7 @@
 <link rel="icon" href="img/mesa-icone.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="css/app.css?v=2612a656">
+<link rel="stylesheet" href="css/app.css?v=c3995761">
 <link rel="stylesheet" href="css/aide.css?v=aa6fa467">
 <link rel="stylesheet" href="css/regie-habillages.css?v=bde699a7">
 <link rel="stylesheet" href="css/checkup.css?v=838ba7db">
@@ -794,7 +794,8 @@
         <p class="onglet-intro">Ce que ton public voit : bandeau, titres, intro et outro.</p>
         <details class="pli-chap" id="chap-bloc"><summary><b>⏱ Parties du live</b> <span class="aide" id="chap-resume">jusqu'à 5 parties, avec leur durée</span></summary>
           <div id="chap-lignes"></div>
-          <label class="chap-voir"><input type="checkbox" id="chap-visible" checked> Afficher la partie et son minuteur en haut à gauche</label>
+          <label class="chap-voir">Qui voit la partie et son minuteur ?<select id="chap-voir"><option value="tous">Tout le monde (public et invités)</option><option value="invites">Mes invités et moi</option><option value="moi">Moi seul</option></select></label>
+          <div class="chap-scenes"><span class="aide">Afficher pendant ces scènes :</span><div id="chap-scenes"></div></div>
           <div class="ligne-boutons"><button type="button" class="primaire petit" id="chap-suivant">▶ Commencer</button><button type="button" class="petit" id="chap-stop">Arrêter</button></div>
         </details>
         <h3 class="sous-titre" style="margin-top:0">Ce que ton public voit</h3>
@@ -1249,7 +1250,7 @@
 </div>
 <script src="js/vendor/qrcode.js?v=105f38a7"></script>
 <script src="js/effets.js?v=fd6c30a8"></script>
-<script src="js/common.js?v=627cb68a"></script>
+<script src="js/common.js?v=3279f539"></script>
 <script src="js/regie-onglet.js?v=18abdd1e"></script>
 <script src="js/typo.js?v=f3f2b542" data-auto="non"></script>
 <script src="js/reglages-media.js?v=3c42524f"></script>
@@ -1269,7 +1270,7 @@
 <script src="js/regie-essai.js?v=cc78e443"></script>
 <script src="js/regie-qr.js?v=2cc8d871"></script>
 <script src="js/regie-public.js?v=1e06e4f0"></script>
-<script src="js/regie-chapitres.js?v=cbdabba5"></script>
+<script src="js/regie-chapitres.js?v=caab5291"></script>
 <script src="js/regie-chat.js?v=817e2ec4"></script>
 <script src="js/regie-coulisses.js?v=93a41e8a"></script>
 <script src="js/regie-moderation.js?v=77083142"></script>
