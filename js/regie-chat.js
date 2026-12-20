@@ -215,9 +215,16 @@ async function lireYoutube(session_) {
   if (ytActif !== session_) return;
   let attente = 6000;
   try {
-    const d = await apiYoutube(`liveChat/messages?liveChatId=${session_.chatId}&part=snippet,authorDetails&maxResults=200${session_.page ? '&pageToken=' + session_.page : ''}`);
+    const chemin = `liveChat/messages?liveChatId=${session_.chatId}&part=snippet,authorDetails&maxResults=200${session_.page ? '&pageToken=' + session_.page : ''}`;
+    let d;
+    try { d = session_.appel ? await session_.appel(chemin) : await apiYoutube(chemin); }
+    catch (e) {
+      // connexion Google expirée (elle dure une heure) : on continue avec la clé YouTube s'il y en a une
+      if (session_.appel && e.reconnexion && lireCleYt()) { session_.appel = null; d = await apiYoutube(chemin); }
+      else throw e;
+    }
     session_.page = d.nextPageToken || session_.page;
-    attente = Math.max(6000, d.pollingIntervalMillis || 0);   // reste bien sous le quota gratuit
+    attente = Math.max(session_.appel ? 8000 : 6000, d.pollingIntervalMillis || 0);   // reste bien sous le quota gratuit
     let items = d.items || [];
     if (session_.premier) { items = items.slice(-15); session_.premier = false; }
     for (const it of items) {
@@ -226,14 +233,25 @@ async function lireYoutube(session_) {
       const texte = it.snippet.displayMessage || (it.snippet.superChatDetails && it.snippet.superChatDetails.userComment) || '';
       ajouterMessage({ p: 'youtube', auteur: it.authorDetails.displayName, couleur: '', texte });
     }
-    if (ytActif === session_) statut('youtube', 'Connecté', true);
+    if (ytActif === session_) statut('youtube', session_.appel ? 'Connecté à ton live (compte YouTube)' : 'Connecté', true);
   } catch (e) {
+    if (e.reconnexion) { statut('youtube', 'Commentaires en pause : la connexion YouTube a expiré. Clique sur « Reconnecter YouTube » (onglet Diffusion).', false); attente = 20000; if (ytActif === session_) session_.t = setTimeout(() => lireYoutube(session_), attente); return; }
     statut('youtube', e.message, false);
     if (/ended|no longer live|not found/i.test(e.message)) return;
     attente = 15000;
   }
   if (ytActif === session_) session_.t = setTimeout(() => lireYoutube(session_), attente);
 }
+/* Le live YouTube créé ou repris par MESA : ses commentaires arrivent tout seuls, sans coller de lien */
+window.chatYoutubeDirect = (chatId, appel) => {
+  if (ytActif && ytActif.chatId === chatId) return;
+  deconnecterYoutube();
+  ytActif = { chatId, page: '', vus: new Set(), premier: true, appel };
+  statut('youtube', 'Connecté à ton live (compte YouTube)', true);
+  majBoutonsChat();
+  lireYoutube(ytActif);
+};
+window.chatYoutubeId = () => ytActif && ytActif.chatId;
 function deconnecterYoutube() {
   if (ytActif) clearTimeout(ytActif.t);
   if (ytAttente) clearTimeout(ytAttente.t);

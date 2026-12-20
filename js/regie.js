@@ -610,6 +610,12 @@ addEventListener('message', e => {
         && !(typeof d.streamID === 'string' && d.streamID !== salut.id)) {   // pas d'usurpation du nom d'un autre
       listeRecue = true;
       dernierSalut.set(salut.id, Date.now()); partis.delete(salut.id);
+      // avatar choisi par l'invité (seulement un des 10 avatars de MESA)
+      if ('avatar' in salut) {
+        const av = typeof avatarValide === 'function' && avatarValide(salut.avatar) ? salut.avatar : null;
+        etat.avatars = etat.avatars || {};
+        if ((etat.avatars[salut.id] || null) !== av) { if (av) etat.avatars[salut.id] = av; else delete etat.avatars[salut.id]; envoyerBientot(); }
+      }
       if (typeof salut.besoin === 'string' && salut.besoin && typeof envoyerFichier === 'function') envoyerFichier(salut.besoin);
       const nomInvite = String(salut.nom || '').trim().slice(0, 28);
       arrivee(salut.id, nomInvite);
