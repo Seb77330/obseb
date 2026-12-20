@@ -106,7 +106,8 @@ function majEtatStudio() {
 
   // Invités
   const invites = [...presents.keys()].filter(id => id !== ID_HOTE && !estEcran(id) && !camsLocales.has(id));
-  const faibles = invites.filter(id => { const q = qualites.get(id); return q && (q.h < 480 || q.kbps < 600); });
+  // micro seul (pas d'image) ou invité en coulisses (il n'envoie qu'un aperçu léger) : rien à juger, ce n'est pas une connexion faible
+  const faibles = invites.filter(id => { const q = qualites.get(id); return q && q.h > 0 && etat.onair.includes(id) && (q.h < 480 || q.kbps < 600); });
   if (!invites.length) poser(elsVoyant.invites, 'off', 'Invités : aucun', 'Clique pour copier le lien à envoyer à tes invités');
   else if (faibles.length) poser(elsVoyant.invites, 'att', `<b>${invites.length} invité${invites.length > 1 ? 's' : ''}</b> · ${faibles.length} connexion${faibles.length > 1 ? 's' : ''} faible${faibles.length > 1 ? 's' : ''}`, faibles.map(id => etat.noms[id]).join(', ') + ' : image dégradée');
   else poser(elsVoyant.invites, 'ok', `<b>${invites.length} invité${invites.length > 1 ? 's' : ''}</b>`, 'Tous tes invités ont une bonne connexion');
