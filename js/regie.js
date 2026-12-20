@@ -366,6 +366,16 @@ function creerCarte(id) {
   majCadreBtn(id);
   return c;
 }
+/* En haut de la colonne de gauche : tous les invités arrivés qui ne sont pas encore dans le live, avec « Ajouter au live » */
+function majArrivees(invites) {
+  const zone = $('#arrivees'); if (!zone) return;
+  const attente = invites.filter(id => presents.has(id) && !etat.onair.includes(id));
+  zone.hidden = !attente.length;
+  if (!attente.length) { zone.innerHTML = ''; return; }
+  zone.innerHTML = `<div class="arr-tete">${attente.length > 1 ? attente.length + ' invités attendent' : '1 invité attend'} en coulisses</div>`
+    + attente.map(id => `<div class="arr-ligne${Date.now() - (arrivesA.get(id) || 0) < 60000 ? ' nouveau' : ''}"><span class="arr-nom">${esc(etat.noms[id] || 'Invité')}</span><button type="button" class="primaire petit" data-ajouter="${esc(id)}">Ajouter au live</button></div>`).join('');
+  zone.querySelectorAll('[data-ajouter]').forEach(b => b.onclick = () => { const id = b.dataset.ajouter; if (!etat.onair.includes(id)) basculerAntenne(id); });
+}
 /* Ce que tu entends dans ton casque suit le même volume que le live */
 function volumeCasque(id) {
   const c = cartes.get(id); if (!c || !c.iframe) return;
@@ -376,10 +386,12 @@ function majCarte(id) {
   const enDirect = etat.onair.includes(id);
   c.el.classList.toggle('antenne', enDirect);
   c.el.classList.toggle('parti', id !== ID_HOTE && !presents.has(id));
-  c.el.querySelector('.temoin').textContent = enDirect ? (etat.direct ? 'À L\'ANTENNE' : 'À L\'ÉCRAN') : (id === ID_HOTE || camsLocales.has(id) ? 'HORS ANTENNE' : 'EN COULISSES');
+  const nouveau = !enDirect && id !== ID_HOTE && !camsLocales.has(id) && presents.has(id) && Date.now() - (arrivesA.get(id) || 0) < 60000;
+  c.el.classList.toggle('nouveau', nouveau);
+  c.el.querySelector('.temoin').textContent = enDirect ? (etat.direct ? 'À L\'ANTENNE' : 'À L\'ÉCRAN') : nouveau ? 'VIENT D\'ARRIVER' : (id === ID_HOTE || camsLocales.has(id) ? 'HORS ANTENNE' : 'EN COULISSES');
   const b = c.el.querySelector('.antenne-btn');
-  b.textContent = enDirect ? 'Retirer' : 'Mettre à l\'antenne';
-  b.title = enDirect ? 'Retirer de l\'antenne' : 'Afficher cette source à l\'écran';
+  b.textContent = enDirect ? 'Retirer du live' : 'Ajouter au live';
+  b.title = enDirect ? 'Retirer du live (la personne repasse en coulisses)' : 'Afficher cette personne à l\'écran, dans le live';
   b.className = 'petit antenne-btn' + (enDirect ? '' : ' primaire');
   const muet = c.el.querySelector('.muet-btn');
   if (muet && muet.dataset.coupe !== String(!!etat.muet[id])) {
@@ -425,6 +437,7 @@ function majInterface() {
     $('#vide-inviter').onclick = () => $('#btn-invite').click();
   }
   if (nbInvites > 0) $('#liste .vide')?.remove();
+  majArrivees(invites);
   if (typeof dessinerScenes === 'function') dessinerScenes();
   if (typeof majDirect === 'function') majDirect();
   if (typeof majCommutation === 'function') majCommutation();
@@ -433,6 +446,7 @@ function majInterface() {
 /* ----- Qui est connecté ? (liste fournie par vdo.ninja) ----- */
 const nomsInvites = new Map();      // dernier nom choisi par chaque invité
 const renommesParMoi = new Set();   // invités que tu as renommés : leur propre nom ne t'écrase plus
+const arrivesA = new Map();         // heure d'arrivée des invités : « Vient d'arriver » pendant 1 min, tant qu'ils ne sont pas dans le live
 function arrivee(id, label) {
   label = String(label || '').trim().slice(0, 28);   // le nom vient de l'invité : longueur bornée
   if (!id || id === ID_HOTE || camsLocales.has(id)) return;     // tes propres caméras sont déjà connues
@@ -448,7 +462,10 @@ function arrivee(id, label) {
   if (nouveau && !estEcran(id) && etat.autoAntenne && !etat.onair.includes(id) && etat.onair.length < MAX_ANTENNE) etat.onair.push(id);
   if (nouveau) {
     if (estEcran(id)) toast(`Nouvel écran partagé : ${nomsEcrans.get(id) || 'écran'} (voir Sources)`);
-    else toast(`${etat.noms[id]} est en coulisses`);
+    else {
+      arrivesA.set(id, Date.now()); setTimeout(() => { majCarte(id); majInterface(); }, 60500);
+      toast(etat.onair.includes(id) ? `${etat.noms[id]} est arrivé·e : dans le live` : `${etat.noms[id]} vient d'arriver : « Ajouter au live » à gauche`);
+    }
     envoyer();
   }
 }

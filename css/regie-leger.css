@@ -298,3 +298,14 @@ body.regie-simple #etat-studio:not(:has(> button:not(.pousse):not([data-niveau="
 .mod-compte { margin-left: 6px; padding: 0 6px; border-radius: 5px; background: var(--ui-line); color: var(--ui-muted); font-size: 11px; text-transform: none; letter-spacing: 0; }
 .mod-mots-titre { display: block; margin: 8px 0 4px; font-size: 12.5px; color: var(--ui-muted); }
 #mod-mots { width: 100%; resize: vertical; }
+
+/* Un invité qui vient d'arriver : bien visible dans la colonne de gauche, avec « Ajouter au live » */
+.participant.nouveau { outline: 2px solid var(--ui-accent, #f5c518); outline-offset: 2px; border-radius: 10px; animation: arrivee 1.2s ease-in-out 3; }
+.participant.nouveau .temoin { background: var(--ui-accent, #f5c518); color: #111; }
+@keyframes arrivee { 50% { outline-color: transparent; } }
+@media (prefers-reduced-motion: reduce) { .participant.nouveau { animation: none; } }
+#arrivees { position: sticky; top: 0; z-index: 5; margin: 0 0 10px; padding: 10px; border-radius: 10px; background: #1d1a0c; border: 1px solid var(--ui-accent, #f5c518); }
+#arrivees .arr-tete { font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--ui-accent, #f5c518); margin-bottom: 6px; }
+#arrivees .arr-ligne { display: flex; align-items: center; gap: 8px; padding: 4px 0; }
+#arrivees .arr-nom { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+#arrivees .arr-ligne.nouveau .arr-nom::after { content: " · vient d'arriver"; font-weight: 400; opacity: .7; font-size: 12px; }
