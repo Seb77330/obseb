@@ -254,6 +254,54 @@ function placer(t, r) {
   t.el.classList.remove('horsantenne');
 }
 
+/* ----- Scène « Vidéo » : une vidéo, une image ou un lecteur (YouTube…) en plein écran, sans caméras ni bandeau.
+   etat.media = { type, ref, nom }, etat.mediaDepuis = l'heure (régie) où la scène a commencé : OBS et les aperçus
+   partent du même endroit, et une page OBS rechargée reprend où en est la vidéo. Fin d'une vidéo : la régie est
+   prévenue par son aperçu (elle peut enchaîner sur la scène suivante). */
+let mediaCle = null, mediaVideo = null;
+function gererMediaPlein(st, scene) {
+  const box = $('#media-plein'); if (!box) return;
+  const m = scene === 'video' && st.media && typeof st.media.ref === 'string' && st.media.ref ? st.media : null;
+  box.classList.toggle('cachee', !m);
+  const cle = m ? m.type + '|' + m.ref + '|' + (st.mediaDepuis || 0) : null;
+  if (cle !== mediaCle) {
+    mediaCle = cle; mediaVideo = null; box.innerHTML = '';
+    if (m) {
+      const ecoule = Math.max(0, (maintenantHote() - (+st.mediaDepuis || maintenantHote())) / 1000);
+      if (m.type === 'image') {
+        const adresse = idFichierSource(m) ? adresseFichier(idFichierSource(m)) : lienSur(m.ref);
+        if (adresse) box.innerHTML = `<img class="flou" src="${esc(adresse)}" alt="" aria-hidden="true"><img class="nette" src="${esc(adresse)}" alt="">`;
+      } else if (m.type === 'video') {
+        const v = document.createElement('video');
+        Object.assign(v, { src: lienSur(m.ref), playsInline: true, muted: PREVIEW, autoplay: true, preload: 'auto' });
+        v.addEventListener('loadedmetadata', () => { if (ecoule > 0.5 && ecoule < (v.duration || 0)) v.currentTime = ecoule; v.play().catch(() => {}); }, { once: true });
+        v.addEventListener('ended', () => { if (PREVIEW && window.parent !== window) window.parent.postMessage({ studioSebMediaFin: m.ref }, '*'); });
+        box.appendChild(v); mediaVideo = v;
+      } else if (m.type === 'web') {
+        const lecteur = /^https:\/\/(www\.youtube\.com\/embed|player\.vimeo\.com|www\.dailymotion\.com\/embed|player\.twitch\.tv)\//.test(m.ref);
+        const f = document.createElement('iframe');
+        f.allow = 'autoplay *; fullscreen *; encrypted-media *';
+        f.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-presentation allow-forms');
+        f.referrerPolicy = lecteur ? 'strict-origin' : 'no-referrer';
+        let u = /^https:\/\//i.test(m.ref) ? m.ref : 'about:blank';
+        if (lecteur) {
+          const sep = () => (u.includes('?') ? '&' : '?');
+          if (/youtube\.com/.test(u)) { u += sep() + 'autoplay=1&controls=0&rel=0&playsinline=1'; if (ecoule > 1) u += '&start=' + Math.floor(ecoule); }
+          else if (/vimeo/.test(u)) u += sep() + 'autoplay=1';
+          else if (/dailymotion/.test(u)) u += sep() + 'autoplay=1';
+          if (PREVIEW) u += /twitch/.test(u) ? sep() + 'muted=true' : /vimeo/.test(u) ? '&muted=1' : '&mute=1';
+        }
+        f.src = u;
+        box.appendChild(f);
+      }
+    }
+  }
+  if (mediaVideo) {
+    mediaVideo.volume = PREVIEW ? 0 : Math.max(0, Math.min(1, st.volMedia ?? 1));
+    if (mediaVideo.paused && !mediaVideo.ended) mediaVideo.play().catch(() => {});
+  }
+}
+
 /* ----- Volumes : réglés par la régie, appliqués ici (donc dans OBS) ----- */
 function appliquerVolumes() {
   if (!etat) return;
@@ -341,6 +389,7 @@ function appliquerEtat(st) {
   }
 
   gererHabillages(st, scene);
+  gererMediaPlein(st, scene);
   $('#intro').classList.toggle('cachee', scene !== 'intro');
   $('#fin').classList.toggle('cachee', scene !== 'fin');
   $('#tuiles').classList.toggle('cachee', !sceneCameras(scene));
