@@ -158,7 +158,7 @@
     l.adopte = { id: b.id, debut: b.snippet.scheduledStartTime, lie: !!sid };
     l.reglages = Object.assign(reglages(), { titre: b.snippet.title, description: b.snippet.description || '', visibilite: b.status.privacyStatus });
     ecrireJson(localStorage, cleLive(), l);
-    if (typeof obsMettreCle === 'function') obsMettreCle();
+    if (typeof obsMettreCle === 'function') await obsMettreCle();
     toast('Ton live programmé est repris : sa clé est prête');
   }
   function deconnecter() {
@@ -247,7 +247,7 @@
     ecrireJson(localStorage, cleLive(), l);
     appliquerCles(c);
     sauverComptes();
-    if (typeof obsMettreCle === 'function') obsMettreCle();
+    if (typeof obsMettreCle === 'function') await obsMettreCle();
     dessiner();
     return liens;
   }
