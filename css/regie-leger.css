@@ -309,3 +309,4 @@ body.regie-simple #etat-studio:not(:has(> button:not(.pousse):not([data-niveau="
 #arrivees .arr-ligne { display: flex; align-items: center; gap: 8px; padding: 4px 0; }
 #arrivees .arr-nom { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
 #arrivees .arr-ligne.nouveau .arr-nom::after { content: " · vient d'arriver"; font-weight: 400; opacity: .7; font-size: 12px; }
+.participant.cam-off .vignette iframe { opacity: .25; }

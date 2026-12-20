@@ -93,19 +93,21 @@ function demarrerCamera(app) {
   // la salle démarre directement avec les appareils choisis, sans son propre écran de réglage
   // la meilleure image que la caméra sait donner (1080p avec une Cam Link, 720p avec une webcam) ; « detail » : le navigateur baisse les images/s plutôt que la définition
   // son brut (proaudio) seulement avec « Aucun » ; flou d'arrière-plan calculé sur ton ordinateur
-  // la régie écoutait la salle sous le même nom : on la quitte d'abord, le temps que la salle libère ce nom
-  const ecoutait = /[?&]datamode(&|$)/.test(maCamera.src);
-  if (ecoutait) maCamera.src = 'about:blank';
-  const url = urlPublier(session, ID_HOTE, session.hote, { noaudio: true, vd: app.vd, ad: app.ad, autostart: true, proaudio: niveauAntibruit(app.antibruit, 'aucun') === 'aucun', maxframerate: 30, contenthint: 'detail',
+  maCamera.src = urlPublier(session, ID_HOTE, session.hote, { noaudio: true, vd: app.vd, ad: app.ad, autostart: true, proaudio: niveauAntibruit(app.antibruit, 'aucun') === 'aucun', maxframerate: 30, contenthint: 'detail',
     flou: app.flou || false, cadrage: !!app.cadrage, antibruit: niveauAntibruit(app.antibruit, 'aucun') });
-  if (ecoutait) setTimeout(() => { if (maCamera.src === 'about:blank') maCamera.src = url; }, 1500); else maCamera.src = url;
 }
-/* Sans caméra démarrée, la régie écoute quand même la salle (sans image ni son) : les invités qui arrivent sont vus tout de suite.
-   vdo.ninja « datamode » : on rejoint la salle en données seulement (la liste des invités, leurs messages à la régie). */
-function ecouterSalle() {
-  if (typeof transportSession === 'function' && transportSession()) { maCamera.src = 'about:blank'; return; }
-  maCamera.src = urlPublier(session, ID_HOTE, session.hote, { datamode: true, noaudio: true, autostart: true, webcam: false, quality: false });
+/* La régie écoute la salle en permanence, sans image ni son, indépendamment de ta caméra (pas démarrée, bloquée par OBS…) :
+   les invités qui arrivent sont toujours vus. vdo.ninja « datamode » : données seulement (liste des invités, leurs messages). */
+const ID_ECOUTE = session.room + '_regie';
+const ecouteSalle = document.createElement('iframe');
+ecouteSalle.id = 'ecoute-salle'; ecouteSalle.title = 'Écoute de la salle'; ecouteSalle.setAttribute('aria-hidden', 'true');
+ecouteSalle.style.cssText = 'position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;border:0;left:-10px;top:-10px';
+if (!(typeof transportSession === 'function' && transportSession())) {
+  ecouteSalle.src = urlPublier(session, ID_ECOUTE, 'Régie', { datamode: true, noaudio: true, autostart: true, webcam: false, quality: false });
+  document.body.appendChild(ecouteSalle);
 }
+const ecouteOk = e => !!ecouteSalle.contentWindow && e.source === ecouteSalle.contentWindow;
+function ecouterSalle() { maCamera.src = 'about:blank'; }
 $('#btn-cam-changer').onclick = () => {
   if (etat.direct && etat.onair.includes(ID_HOTE) && !confirm('Ta caméra va se couper quelques secondes pendant le changement. Continuer ?')) return;
   ecouterSalle();
@@ -167,8 +169,8 @@ function envoyer() {
   const texte = JSON.stringify(st), n = ++envoiSigne;
   signerEtat(cle, texte).then(sig => {
     if (n !== envoiSigne) return;   // un état plus récent est déjà parti
-    ordre(maCamera, { sendData: sig ? { studioSebSigne: { d: texte, s: sig } } : { [CANAL]: st }, type: 'pcs' });
-  }).catch(() => ordre(maCamera, { sendData: { [CANAL]: st }, type: 'pcs' }));
+    for (const f of [maCamera, ecouteSalle]) ordre(f, { sendData: sig ? { studioSebSigne: { d: texte, s: sig } } : { [CANAL]: st }, type: 'pcs' });
+  }).catch(() => { for (const f of [maCamera, ecouteSalle]) ordre(f, { sendData: { [CANAL]: st }, type: 'pcs' }); });
   ordre(apercu, { [CANAL]: st });                                  // vers l'aperçu de la régie
   if (typeof envoyerEssai === 'function') envoyerEssai(st);        // vers la « Vue invité », si elle est ouverte
   try { localStorage.setItem(CLE_STOCKAGE, JSON.stringify(etat)); } catch (e) { /* rien */ }
@@ -275,6 +277,8 @@ function basculerAntenne(id) {
 }
 const IC_MICRO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>';
 const IC_MICRO_COUPE = IC_MICRO.replace('</svg>', '<path d="M4 4l16 16"/></svg>');
+const IC_CAMERA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6.5" width="12.5" height="11" rx="2"/><path d="M15.5 10.5l5-3v9l-5-3z"/></svg>';
+const IC_CAMERA_COUPEE = IC_CAMERA.replace('</svg>', '<path d="M3 3l18 18"/></svg>');
 const IC_SEUL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V5h4M20 9V5h-4M4 15v4h4M20 15v4h-4"/><circle cx="12" cy="10.5" r="2"/><path d="M8.8 16a3.2 3.2 0 0 1 6.4 0"/></svg>';
 const IC_LIEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>';
 const IC_SON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg>';
@@ -310,6 +314,7 @@ function creerCarte(id) {
     <div class="actions">
       <button class="petit antenne-btn"></button>
       ${cam ? '' : '<button class="petit muet-btn ic-btn"></button>'}
+      ${estHote || cam ? '' : '<button class="petit camoff-btn ic-btn"></button>'}
       <button class="petit focus-btn ic-btn" title="Seul à l'écran">${IC_SEUL}</button>
       ${cam ? '<button class="petit retirer-btn" title="Débrancher cette caméra">✕</button>' : ''}
     </div>`;
@@ -337,7 +342,15 @@ function creerCarte(id) {
   };
   if (estHote) el.classList.add('hote');
   const muet = el.querySelector('.muet-btn');
-  if (muet) muet.onclick = () => { etat.muet[id] = !etat.muet[id]; volumeCasque(id); envoyer(); };
+  if (muet) muet.onclick = () => { etat.muet[id] = !etat.muet[id]; volumeCasque(id); envoyer(); toast(etat.muet[id] ? `Micro de ${etat.noms[id] || 'l\'invité'} coupé dans le live` : `Micro de ${etat.noms[id] || 'l\'invité'} remis`); };
+  // couper la caméra d'un invité : dans le live, son image est remplacée par son initiale (il reste là, on l'entend)
+  const camoff = el.querySelector('.camoff-btn');
+  if (camoff) camoff.onclick = () => {
+    etat.camOff = etat.camOff || {};
+    if (etat.camOff[id]) delete etat.camOff[id]; else etat.camOff[id] = true;
+    majCarte(id); envoyer();
+    toast(etat.camOff[id] ? `Caméra de ${etat.noms[id] || 'l\'invité'} coupée dans le live` : `Caméra de ${etat.noms[id] || 'l\'invité'} remise`);
+  };
   el.querySelector('.focus-btn').onclick = () => {
     if (!etat.onair.includes(id)) etat.onair.push(id);
     etat.focus = id; etat.layout = 'solo'; envoyer();
@@ -393,6 +406,14 @@ function majCarte(id) {
   b.textContent = enDirect ? 'Retirer du live' : 'Ajouter au live';
   b.title = enDirect ? 'Retirer du live (la personne repasse en coulisses)' : 'Afficher cette personne à l\'écran, dans le live';
   b.className = 'petit antenne-btn' + (enDirect ? '' : ' primaire');
+  const camoff = c.el.querySelector('.camoff-btn'), off = !!(etat.camOff || {})[id];
+  if (camoff && camoff.dataset.coupe !== String(off)) {
+    camoff.dataset.coupe = String(off);
+    camoff.innerHTML = off ? IC_CAMERA_COUPEE : IC_CAMERA;
+    camoff.title = off ? 'Caméra coupée dans le live. Clique pour la remettre.' : 'Couper la caméra dans le live (on l\'entend toujours)';
+    camoff.classList.toggle('rouge', off);
+  }
+  c.el.classList.toggle('cam-off', off);
   const muet = c.el.querySelector('.muet-btn');
   if (muet && muet.dataset.coupe !== String(!!etat.muet[id])) {
     muet.dataset.coupe = String(!!etat.muet[id]);
@@ -449,7 +470,7 @@ const renommesParMoi = new Set();   // invités que tu as renommés : leur propr
 const arrivesA = new Map();         // heure d'arrivée des invités : « Vient d'arriver » pendant 1 min, tant qu'ils ne sont pas dans le live
 function arrivee(id, label) {
   label = String(label || '').trim().slice(0, 28);   // le nom vient de l'invité : longueur bornée
-  if (!id || id === ID_HOTE || camsLocales.has(id)) return;     // tes propres caméras sont déjà connues
+  if (!id || id === ID_HOTE || id === ID_ECOUTE || camsLocales.has(id)) return;     // tes propres caméras sont déjà connues
   if (typeof enAttente === 'function' && enAttente(id, label)) return;   // serveur MESA : salle d'attente (js/regie-securite.js)
   if (typeof ecranEnDirect === 'function') ecranEnDirect(id);      // ton propre partage d'écran est bien arrivé dans la salle
   const nouveau = !presents.has(id);
@@ -471,6 +492,7 @@ function arrivee(id, label) {
 }
 setInterval(() => {
   ordre(maCamera, { getStreamIDs: true });
+  ordre(ecouteSalle, { getStreamIDs: true });
   ordre(maCamera, { getStats: true });
   if (typeof ecransActifs !== 'undefined') for (const id of ecransActifs) presents.set(id, { vu: Date.now() });
   for (const id of camsLocales.keys()) presents.set(id, { vu: Date.now() });
@@ -484,8 +506,8 @@ setInterval(() => {
 addEventListener('message', e => {
   const d = e.data;
   if (!d || typeof d !== 'object') return;
-  if (e.source === maCamera.contentWindow) {
-    if (d.stats) {
+  if (e.source === maCamera.contentWindow || ecouteOk(e)) {
+    if (d.stats && e.source === maCamera.contentWindow) {
       const q = resumeStats(d.stats);
       const n = d.stats.total_outbound_connections;
       const el = $('#etat-camera');
