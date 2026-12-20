@@ -131,8 +131,12 @@ $('#btn-ma-cam').onclick = () => {
   if (!maCamera) return;
   majCoupe({ cam: !coupe.cam }); ordre(maCamera, { camera: !coupe.cam }); direBonjour();
 };
+/* « au revoir » à la régie : elle te retire de l'antenne tout de suite (sans attendre que la connexion tombe) */
+function direAuRevoir() { if (maCamera) ordre(maCamera, { sendData: { studioSebAuRevoir: moi.id }, type: 'rpcs' }); }
+addEventListener('pagehide', direAuRevoir);
 $('#btn-quitter').onclick = () => {
   if (!confirm('Quitter le live ? Ta caméra et ton micro s\'éteignent tout de suite.')) return;
+  direAuRevoir();
   if (maCamera) { ordre(maCamera, { close: true }); maCamera.src = 'about:blank'; }
   maCamera = null; enrLocal.arreter();
   const f = $('#mon-ecran'); f.src = 'about:blank'; f.hidden = true; $('#mon-ecran-note').hidden = true; ecranActif = false; $('#btn-mon-ecran').textContent = '🖥️ Partager mon écran';
