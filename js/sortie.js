@@ -231,7 +231,9 @@ function lireTaille(stats) {
   if (!stats || typeof stats !== 'object') return null;
   const cherche = o => {
     if (!o || typeof o !== 'object') return null;
-    if (typeof o.resolution === 'string') { const m = o.resolution.match(/(\d+)\s*x\s*(\d+)/); if (m && +m[1] && +m[2]) return { w: +m[1], h: +m[2] }; }
+    // VDO.Ninja écrit « resolution » ou « Resolution » selon l'endroit des statistiques
+    const res = typeof o.resolution === 'string' ? o.resolution : typeof o.Resolution === 'string' ? o.Resolution : '';
+    if (res) { const m = res.match(/(\d+)\s*x\s*(\d+)/); if (m && +m[1] && +m[2]) return { w: +m[1], h: +m[2] }; }
     for (const v of Object.values(o)) { if (v && typeof v === 'object') { const r = cherche(v); if (r) return r; } }
     return null;
   };
