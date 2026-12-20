@@ -323,6 +323,18 @@
   }
   // écrire dans le chat du live, avec ta chaîne (visible par tout le public)
   window.ytEcrireChat = (chatId, texte) => yt('POST', 'liveChat/messages?part=snippet', { snippet: { liveChatId: chatId, type: 'textMessageEvent', textMessageDetails: { messageText: texte } } });
+  /* La connexion Google dure une heure. Pendant un direct, on prévient 5 min avant et on garde un bouton bien visible :
+     sans elle, plus de commentaires automatiques, et YouTube ne serait pas terminé à l'arrêt. */
+  const bandeauYt = document.createElement('div');
+  bandeauYt.id = 'yt-rappel'; bandeauYt.hidden = true;
+  bandeauYt.innerHTML = '<span></span><button class="rouge petit" data-yt-connecter>Reconnecter YouTube (1 clic)</button>';
+  document.body.appendChild(bandeauYt);
+  setInterval(() => {
+    const reste = jeton && jeton.exp ? jeton.exp - Date.now() : 0;
+    const montrer = !!(chaine && etat.direct && reste < 7 * 60e3);
+    bandeauYt.hidden = !montrer;
+    if (montrer) bandeauYt.querySelector('span').textContent = reste > 2 * 60e3 ? `La connexion YouTube expire dans ${Math.ceil((reste - 2 * 60e3) / 60e3)} min : reconnecte-la pour garder les commentaires.` : 'Connexion YouTube expirée : les commentaires sont en pause.';
+  }, 15000);
   setTimeout(brancherCommentaires, 4000);
   setInterval(brancherCommentaires, 30000);
   /* Une ligne dans le menu « Démarrer le direct » */
