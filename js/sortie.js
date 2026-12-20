@@ -317,7 +317,7 @@ function appliquerVolumes() {
       v = visible && enDirect ? (etat.vol[t.id] ?? 1) : 0;
       if (etat.muet && etat.muet[t.id]) v = 0;
     }
-    ordre(t.iframe, { volume: v });
+    ordre(t.iframe, { volume: Math.min(1, v) });   // au-dessus de 1 (curseur jusqu'à 200 %), c'est le micro de la personne qui est amplifié à la source
   }
   for (const [cle, o] of sourcesEl) {
     if (!o.video) continue;
