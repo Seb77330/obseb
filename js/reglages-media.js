@@ -121,6 +121,7 @@ function ReglagesMedia({ boite, cle, texteBouton = 'Démarrer ma caméra', surDe
         const o = document.createElement('option');
         o.value = d.deviceId; o.textContent = (d.deviceId === 'default' ? 'Par défaut : ' : '') + (nomAppareil(d.label) || (type === 'videoinput' ? 'Caméra ' : 'Micro ') + (i + 1));
         o.selected = d.deviceId === actuel;
+        o.dataset.reel = d.label ? '1' : '';   // un vrai nom d'appareil (sinon « Micro 1 » : la salle ne pourrait pas le retrouver)
         sel.appendChild(o);
       });
     };
@@ -169,7 +170,9 @@ function ReglagesMedia({ boite, cle, texteBouton = 'Démarrer ma caméra', surDe
     const sansCam = !!cam && cam.value === SANS_CAM;
     const appCam = cam && !sansCam ? cam.textContent.replace(/^Par défaut : /, '') : '';
     const appMic = mic ? mic.textContent.replace(/^Par défaut : /, '') : '';
-    choix.nomCam = appCam; choix.nomMic = appMic; choix.sansCam = sansCam;
+    // micro : sur téléphone, ou micro par défaut, ou nom inconnu, la salle prend le micro par défaut (un nom qu'elle ne retrouve pas = aucun son)
+    const micDefaut = !mic || estMobile() || mic.value === 'default' || !mic.dataset.reel;
+    choix.nomCam = appCam; choix.nomMic = appMic; choix.sansCam = sansCam; choix.micDefaut = micDefaut;
     if (selFlou) choix.flou = selFlou.value || '';
     if (caseBruit) choix.antibruit = caseBruit.value;
     if (caseCadrage) choix.cadrage = caseCadrage.checked;
@@ -178,7 +181,7 @@ function ReglagesMedia({ boite, cle, texteBouton = 'Démarrer ma caméra', surDe
     choix.eclat = eclat;
     // téléphone : caméra avant ou arrière dite aussi à la salle ; et on lui laisse un instant pour libérer la caméra (sinon la salle retombe sur la caméra arrière)
     const facing = sansCam ? undefined : /front|avant|user|frontale/i.test(appCam) ? 'user' : /back|rear|arri[eè]re|environment/i.test(appCam) ? 'environment' : undefined;
-    const lancer = () => surDemarrer(Object.assign({ facing, vd: sansCam ? '0' : appCam ? paramAppareil(appCam) : '1', sansCam, ad: appMic ? paramAppareil(appMic) : '1', nomCam: appCam, nomMic: appMic, h: choix.h || 0, eclat },
+    const lancer = () => surDemarrer(Object.assign({ facing, vd: sansCam ? '0' : appCam ? paramAppareil(appCam) : '1', sansCam, ad: appMic && !micDefaut ? paramAppareil(appMic) : '1', nomCam: appCam, nomMic: appMic, h: choix.h || 0, eclat },
       effets ? { flou: choix.flou || '', antibruit: niveauAntibruit(choix.antibruit, antibruitDefaut), cadrage: !choix.flou && choix.cadrage === true } : {}));
     if (estMobile()) setTimeout(lancer, 800); else lancer();
   };
@@ -190,7 +193,7 @@ function appareilsRetenus(cle, antibruitDefaut = 'doux') {
   try {
     const c = JSON.parse(localStorage.getItem(cle) || '{}');
     if (!c.nomCam && !c.nomMic) return null;
-    return { vd: c.sansCam ? '0' : c.nomCam ? paramAppareil(c.nomCam) : '1', sansCam: !!c.sansCam, ad: c.nomMic ? paramAppareil(c.nomMic) : '1', nomCam: c.nomCam, nomMic: c.nomMic, h: c.h || 0, eclat: facteurEclatSur(c.eclat),
+    return { vd: c.sansCam ? '0' : c.nomCam ? paramAppareil(c.nomCam) : '1', sansCam: !!c.sansCam, ad: c.nomMic && !c.micDefaut ? paramAppareil(c.nomMic) : '1', nomCam: c.nomCam, nomMic: c.nomMic, h: c.h || 0, eclat: facteurEclatSur(c.eclat),
       flou: ['leger', 'fort'].includes(c.flou) ? c.flou : '', antibruit: niveauAntibruit(c.antibruit, antibruitDefaut), cadrage: !c.flou && c.cadrage === true };
   } catch (e) { return null; }
 }
