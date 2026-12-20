@@ -314,7 +314,7 @@ function creerCarte(id) {
     <div class="actions">
       <button class="petit antenne-btn"></button>
       ${cam ? '' : '<button class="petit muet-btn ic-btn"></button>'}
-      ${estHote || cam ? '' : '<button class="petit camoff-btn ic-btn"></button>'}
+      ${cam ? '' : '<button class="petit camoff-btn ic-btn"></button>'}
       <button class="petit focus-btn ic-btn" title="Seul à l'écran">${IC_SEUL}</button>
       ${cam ? '<button class="petit retirer-btn" title="Débrancher cette caméra">✕</button>' : ''}
     </div>`;
@@ -349,7 +349,7 @@ function creerCarte(id) {
     etat.camOff = etat.camOff || {};
     if (etat.camOff[id]) delete etat.camOff[id]; else etat.camOff[id] = true;
     majCarte(id); envoyer();
-    toast(etat.camOff[id] ? `Caméra de ${etat.noms[id] || 'l\'invité'} coupée dans le live` : `Caméra de ${etat.noms[id] || 'l\'invité'} remise`);
+    toast(estHote ? (etat.camOff[id] ? 'Ta caméra est cachée dans le live : on t\'entend toujours' : 'Ta caméra est remise dans le live') : etat.camOff[id] ? `Caméra de ${etat.noms[id] || 'l\'invité'} coupée dans le live` : `Caméra de ${etat.noms[id] || 'l\'invité'} remise`);
   };
   el.querySelector('.focus-btn').onclick = () => {
     if (!etat.onair.includes(id)) etat.onair.push(id);
