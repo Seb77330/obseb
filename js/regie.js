@@ -62,6 +62,7 @@ document.title = `${session.titre} · Régie`;
 $('#bandeau').value = etat.bandeau || session.titre;
 $('#message').value = etat.message || '';
 $('#surbrillance').checked = etat.surbrillance !== false;
+$('#attenuer').checked = !!etat.attenuer;
 
 function toast(t) {
   const el = $('#toast'); el.textContent = t; el.classList.add('vu');
@@ -241,6 +242,7 @@ $$('[data-layout]').forEach(b => b.onclick = () => changerLayout(b.dataset.layou
 $('#auto-antenne').checked = !!etat.autoAntenne;
 $('#auto-antenne').onchange = e => { etat.autoAntenne = e.target.checked; envoyer(); };
 $('#surbrillance').onchange = e => { etat.surbrillance = e.target.checked; envoyer(); };
+$('#attenuer').onchange = e => { etat.attenuer = e.target.checked; envoyer(); toast(e.target.checked ? 'Quand quelqu\'un parle, les autres baissent tout seuls' : 'Le son des autres ne baisse plus quand quelqu\'un parle'); };
 $('#bandeau').oninput = e => { etat.bandeau = e.target.value; envoyerBientot(); };
 $('#message').oninput = e => { etat.message = e.target.value; envoyerBientot(); };
 function envoyerBientot() { clearTimeout(envoyerBientot.t); envoyerBientot.t = setTimeout(envoyer, 250); }
