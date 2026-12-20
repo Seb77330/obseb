@@ -89,7 +89,10 @@ function entrer() {
     maCamera = $('#ma-camera');
     maCamera.style.filter = filtreEclat(facteurEclatSur(app.eclat));   // pièce sombre : il se voit éclairci, comme dans le live
     // l'invité entend tout le monde ici ; flou et anti-bruit sont traduits pour le transport du live (voir vdo() dans common.js)
-    maCamera.src = urlPublier(session, moi.id, moi.nom, { vd: app.vd, ad: app.ad, facing: app.facing, autostart: true, flou: app.flou || false, cadrage: !!app.cadrage, antibruit: niveauAntibruit(app.antibruit, 'aucun') });
+    // téléphone : 720p à 30 images/s, fluidité d'abord (un téléphone encode une fois par personne qui le regarde)
+    // fluidité d'abord pour tout le monde : 30 images/s gardées, la netteté baisse un peu si l'appareil ou la connexion peinent
+    const tel = Object.assign({ maxframerate: 30, contenthint: 'motion' }, typeof estMobile === 'function' && estMobile() ? { quality: 1 } : {});
+    maCamera.src = urlPublier(session, moi.id, moi.nom, { ...tel, vd: app.vd, ad: app.ad, facing: app.facing, autostart: true, flou: app.flou || false, cadrage: !!app.cadrage, antibruit: niveauAntibruit(app.antibruit, 'aucun') });
   }
   $('#btn-cam-changer').onclick = () => {
     $('#ma-camera').src = 'about:blank'; maCamera = null; enrLocal.arreter(); majCoupe({ mic: false, cam: false });
