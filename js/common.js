@@ -641,7 +641,12 @@ function vdo(params) {
     if (flou === 'leger') p.effects = '3';        // flou d'arrière-plan de vdo.ninja (MediaPipe)
     else if (flou === 'fort') p.effects = '3a';   // le même, plus appuyé
     const nb = niveauAntibruit(antibruit, 'aucun');
-    if (nb === 'fort') { p.denoise = '1'; p.isolation = '1'; }   // réduction de bruit + isolation de la voix de Chrome/Edge
+    if (nb === 'fort') {
+      p.denoise = '1'; p.isolation = '1';   // réduction de bruit + isolation de la voix de Chrome/Edge
+      // porte de bruit, comme le filtre d'OBS : quand on ne parle pas, le micro est coupé (bruit de fond, bruits de bouche).
+      // noisegatesettings = volume quand c'est fermé (0 = rien), seuil, temps de maintien en ms (la fin des phrases n'est pas coupée)
+      p.noisegate = '1'; p.noisegatesettings = '0,25,500';
+    }
     // 'doux' : rien à ajouter, la réduction de bruit et le gain automatique du navigateur sont déjà actifs
   }
   if (t) {
