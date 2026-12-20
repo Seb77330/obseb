@@ -20,6 +20,14 @@ function demarrerDirect(ids) {
 /* Sans OBS : le check-up a choisi le chemin ; si c'est le navigateur, la fenêtre de diffusion part en même temps que le direct */
 async function lancerDirect(ids) {
   const go = $('#pop-go');
+  // Personne n'enverra l'image : ni OBS piloté par MESA, ni le navigateur, ni un serveur. On le dit au lieu d'afficher « EN DIRECT » pour rien.
+  if (ids.length && rienNePart(ids)) {
+    const obsCo = typeof obsBranche === 'function' && obsBranche();
+    if (!confirm((obsCo ? 'OBS est connecté, mais MESA ne le pilote pas.' : 'OBS n\'est pas connecté à MESA.') + ' Rien ne partira vers ' + (ids.length > 1 ? 'tes plateformes' : 'YouTube') + ' depuis MESA.\n\n'
+      + 'Clique « Annuler », puis « Connecter OBS » (bouton OBS en haut).\nClique « OK » seulement si tu lances toi-même le streaming dans OBS.')) {
+      pop.hidden = true; if (!obsCo) $('#menu-liens').hidden = false; return;
+    }
+  }
   if (go) { go.disabled = true; go.textContent = 'Connexion…'; }
   try {
     // YouTube connecté : le live est créé (titre, miniature, horizontal et/ou vertical) juste avant que l'image parte
@@ -30,6 +38,13 @@ async function lancerDirect(ids) {
   }
   catch (e) { toast(e.message); if (go) { go.disabled = false; go.textContent = 'Démarrer le direct'; } return; }
   demarrerDirect(ids);
+}
+function rienNePart(ids) {
+  if (typeof modeObs === 'function' && modeObs()) return false;
+  if (typeof preparationEnvoi !== 'function') return false;
+  const prep = preparationEnvoi(ids);
+  if (prep.plan.mode === 'navigateur' && prep.formatsNav.length) return false;
+  return !(typeof serveurOBSeb === 'function' && serveurOBSeb());
 }
 function arreterDirect() {
   if (!etat.direct) return;
