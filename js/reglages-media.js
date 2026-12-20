@@ -11,6 +11,7 @@ function nomAppareil(label) {
     .replace(/\s*\([0-9a-f]{4}:[0-9a-f]{4}\)\s*$/i, '')
     .trim();
 }
+const estMobile = () => /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
 function paramAppareil(label) { return nomAppareil(label).replace(/\s+/g, '_'); }
 
 /* effets = true : on propose aussi le flou d'arrière-plan et l'anti-bruit (doux, fort ou aucun).
@@ -175,8 +176,11 @@ function ReglagesMedia({ boite, cle, texteBouton = 'Démarrer ma caméra', surDe
     try { localStorage.setItem(cle, JSON.stringify(choix)); } catch (e) { /* rien */ }
     arreter();   // libère la caméra avant que la salle l'ouvre (évite le conflit Cam Link)
     choix.eclat = eclat;
-    surDemarrer(Object.assign({ vd: sansCam ? '0' : appCam ? paramAppareil(appCam) : '1', sansCam, ad: appMic ? paramAppareil(appMic) : '1', nomCam: appCam, nomMic: appMic, h: choix.h || 0, eclat },
+    // téléphone : caméra avant ou arrière dite aussi à la salle ; et on lui laisse un instant pour libérer la caméra (sinon la salle retombe sur la caméra arrière)
+    const facing = sansCam ? undefined : /front|avant|user|frontale/i.test(appCam) ? 'user' : /back|rear|arri[eè]re|environment/i.test(appCam) ? 'environment' : undefined;
+    const lancer = () => surDemarrer(Object.assign({ facing, vd: sansCam ? '0' : appCam ? paramAppareil(appCam) : '1', sansCam, ad: appMic ? paramAppareil(appMic) : '1', nomCam: appCam, nomMic: appMic, h: choix.h || 0, eclat },
       effets ? { flou: choix.flou || '', antibruit: niveauAntibruit(choix.antibruit, antibruitDefaut), cadrage: !choix.flou && choix.cadrage === true } : {}));
+    if (estMobile()) setTimeout(lancer, 800); else lancer();
   };
   return { ouvrir, arreter, choix: () => choix };
 }
