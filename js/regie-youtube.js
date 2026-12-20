@@ -283,6 +283,24 @@
     }
     await preparer();
   };
+  /* « Arrêter le direct » : on termine aussi le live sur YouTube (sinon il reste « en direct » tant qu'OBS envoie,
+     ou de longues minutes quand le démarrage automatique était coupé) */
+  window.youtubeApresDirect = () => {
+    const c = compte(pfYoutube), l = lives(), ids = [l.horizontal, l.vertical].filter(Boolean);
+    if (!c.auto || !ids.length || !jetonValide()) return;
+    setTimeout(async () => {
+      for (const id of ids) {
+        try {
+          const x = await yt('GET', 'liveBroadcasts?part=status&id=' + encodeURIComponent(id));
+          const st = x.items && x.items[0] && x.items[0].status && x.items[0].status.lifeCycleStatus;
+          if (st === 'live' || st === 'liveStarting') {
+            await yt('POST', 'liveBroadcasts/transition?broadcastStatus=complete&part=status&id=' + encodeURIComponent(id));
+            toast('Live terminé sur YouTube');
+          }
+        } catch (e) { toast('YouTube n\'a pas terminé le live : termine-le dans YouTube Studio (' + e.message + ')'); }
+      }
+    }, 4000);
+  };
   /* Une ligne dans le menu « Démarrer le direct » */
   window.ligneYoutube = () => {
     const c = compte(pfYoutube);
