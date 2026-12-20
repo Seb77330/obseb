@@ -68,6 +68,8 @@ function ReglagesMedia({ boite, cle, texteBouton = 'Démarrer ma caméra', surDe
     if (n) { n.hidden = eclat <= 1; n.textContent = 'Ta pièce est sombre : ton image est éclaircie automatiquement. Une lampe face à toi, c\'est encore mieux.'; }
   }
   try { choix = JSON.parse(localStorage.getItem(cle) || '{}'); } catch (e) { /* rien */ }
+  let camEchec = '';
+  if (choix.camForcee) { delete choix.cam; delete choix.camForcee; }   // micro seul imposé la dernière fois : on retente la caméra
 
   function arreter() {
     if (flux) flux.getTracks().forEach(t => t.stop());
@@ -90,6 +92,9 @@ function ReglagesMedia({ boite, cle, texteBouton = 'Démarrer ma caméra', surDe
       if ((choix.cam && choix.cam !== SANS_CAM) || choix.mic) { choix = {}; return ouvrir(); }
       // aucune caméra branchée : on entre avec le micro seulement (caméra prise par OBS : on le dit, plus bas)
       if (choix.cam !== SANS_CAM && ['NotFoundError', 'OverconstrainedError'].includes(e.name)) { choix.cam = SANS_CAM; return ouvrir(); }
+      // caméra qui ne s'ouvre pas (prise par un autre logiciel, caméra virtuelle éteinte, refusée…) : on n'empêche pas d'entrer,
+      // on passe au micro seul (sinon la salle essaie la caméra et affiche « Problem with Camera »). Retentée à la prochaine visite.
+      if (choix.cam !== SANS_CAM) { camEchec = e.name || 'erreur'; choix.cam = SANS_CAM; choix.camForcee = true; return ouvrir(); }
       boite.querySelector('.rm-vide').textContent = e.name === 'NotReadableError'
         ? 'La caméra est déjà utilisée par un autre logiciel (OBS, Teams…). Ferme-la là-bas puis clique ici.'
         : 'Caméra ou micro refusé. Clique sur le cadenas à gauche de l\'adresse pour autoriser, puis ici.';
@@ -98,6 +103,12 @@ function ReglagesMedia({ boite, cle, texteBouton = 'Démarrer ma caméra', surDe
     }
     boite.querySelector('.rm-vide').hidden = true;
     video.srcObject = flux;
+    if (camEchec && choix.cam === SANS_CAM) {
+      aide.textContent = camEchec === 'NotReadableError'
+        ? 'Ta caméra est déjà utilisée par un autre logiciel (OBS, Teams…) : tu entres au micro seulement. Ferme-la là-bas puis choisis-la dans la liste pour réessayer.'
+        : 'Ta caméra ne répond pas : tu entres au micro seulement, on t\'entend et ton nom s\'affiche. Choisis-la dans la liste pour réessayer.';
+      camEchec = '';
+    }
     mesureLumiere = setInterval(mesurer, 600);
     const vt = flux.getVideoTracks()[0], at = flux.getAudioTracks()[0];
     const s = vt && vt.getSettings();
@@ -163,11 +174,12 @@ function ReglagesMedia({ boite, cle, texteBouton = 'Démarrer ma caméra', surDe
   const NOTE_BRUIT = { doux: 'Enlève le souffle et les petits bruits, sans couper une voix qui parle bas.', fort: 'Comme le filtre d\'OBS : quand tu ne parles pas, le micro se coupe (bruit de fond, bruits de bouche, voix derrière toi). Parle près du micro.', aucun: 'Son brut et naturel, sans aucun traitement.' };
   const noteBruit = () => { const n = boite.querySelector('.rm-bruit-note'); if (n && caseBruit) n.textContent = NOTE_BRUIT[caseBruit.value]; };
   if (caseBruit) { caseBruit.onchange = noteBruit; noteBruit(); }
-  selCam.onchange = () => { choix.cam = selCam.value; ouvrir(); };
+  selCam.onchange = () => { choix.cam = selCam.value; delete choix.camForcee; ouvrir(); };
   selMic.onchange = () => { choix.mic = selMic.value; ouvrir(); };
   boite.querySelector('.rm-go').onclick = () => {
     const cam = selCam.selectedOptions[0], mic = selMic.selectedOptions[0];
-    const sansCam = !!cam && cam.value === SANS_CAM;
+    // aucune caméra dans la liste (l'aperçu n'a pas pu s'ouvrir) : micro seul, jamais une caméra au hasard
+    const sansCam = !cam || cam.value === SANS_CAM;
     const appCam = cam && !sansCam ? cam.textContent.replace(/^Par défaut : /, '') : '';
     const appMic = mic ? mic.textContent.replace(/^Par défaut : /, '') : '';
     // micro : sur téléphone, ou micro par défaut, ou nom inconnu, la salle prend le micro par défaut (un nom qu'elle ne retrouve pas = aucun son)
