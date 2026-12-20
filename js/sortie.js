@@ -983,7 +983,7 @@ setInterval(() => {
   // « Baisser quand on parle » : dès qu'une personne à l'antenne parle, la musique descend vite ; elle remonte doucement après
   const but = etat && etat.musiqueBaisse && sceneCameras(etat.scene) && t - dernierParole < 900 ? NIVEAU_SOUS_LA_VOIX : 1;
   baisse += (but - baisse) * Math.min(1, dt / (but < baisse ? 160 : 800));
-  const v = volumeMusique() * baisse;
+  const v = volumeMusique() * baisse * facteurFonduNoir();
   for (const a of lecteurs) {
     const pas = dt / a._ms;
     if (a._gain !== a._but) a._gain = a._gain < a._but ? Math.min(a._but, a._gain + pas) : Math.max(a._but, a._gain - pas);
@@ -991,6 +991,28 @@ setInterval(() => {
     if (Math.abs(a.volume - vol) > 0.0005) a.volume = vol;
     if (a._but === 0 && a._gain === 0 && !a.paused) a.pause();
   }
+}, 40);
+/* Fondu au noir à la fin du compte à rebours (etat.fonduNoir = heure de départ, horloge de la régie) :
+   0 → 2,5 s l'image s'assombrit, la musique descend jusqu'à 4,5 s ; la scène change à 5 s ; le noir s'ouvre de 5,3 à 7 s. */
+function tempsFonduNoir() { return etat && etat.fonduNoir ? maintenantHote() - etat.fonduNoir : -1; }
+function facteurFonduNoir() {
+  const t = tempsFonduNoir();
+  if (t < 0 || t > 5400) return 1;
+  if (t >= 4500) return 0;
+  return Math.cos((t / 4500) * Math.PI / 2);
+}
+const voileNoir = document.createElement('div');
+voileNoir.id = 'fondu-noir';
+voileNoir.style.cssText = 'position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:2147483000';
+document.body.appendChild(voileNoir);
+setInterval(() => {
+  const t = tempsFonduNoir();
+  let o = 0;
+  if (t >= 0 && t < 2500) o = t / 2500;
+  else if (t >= 2500 && t < 5300) o = 1;
+  else if (t >= 5300 && t < 7000) o = 1 - (t - 5300) / 1700;
+  o = Math.max(0, Math.min(1, o));
+  if (Math.abs(+voileNoir.style.opacity - o) > 0.004) voileNoir.style.opacity = o.toFixed(3);
 }, 40);
 function couperMusique() {
   lecteurs.forEach(a => { a.pause(); a._gain = 0; a._but = 0; });
