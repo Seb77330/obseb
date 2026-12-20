@@ -207,7 +207,7 @@ const CSS_VOIR = ':root{--fit-style:contain!important}video{object-fit:contain!i
 const CSS_REMPLIR = ':root{--fit-style:cover!important}video{object-fit:cover!important}';
 /* Webcams sombres : éclaircies à l'affichage (le facteur est mesuré dans les coulisses de la personne) */
 function majEclat() {
-  const e = etat && etat.eclairer !== false && etat.eclat || {};
+  const e = etat && etat.eclairer === true && etat.eclat || {};   // seulement si la régie l'a demandé
   for (const t of tuiles.values()) {
     if (t.ecran || !t.iframe) continue;
     const f = filtreEclat(facteurEclatSur(e[t.id]));

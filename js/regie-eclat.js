@@ -6,7 +6,8 @@
 (() => {
   if (typeof cartes === 'undefined') return;
   etat.eclat = etat.eclat && typeof etat.eclat === 'object' ? etat.eclat : {};
-  if (typeof etat.eclairer !== 'boolean') etat.eclairer = true;
+  // image telle quelle d'office : l'éclaircissement ne s'active que si tu coches la case toi-même
+  if (!etat.eclairerChoisi) etat.eclairer = false;
 
   function appliquer() {
     for (const [id, c] of cartes) {
@@ -48,5 +49,5 @@
   };
   bloc.addEventListener('toggle', info);
   $('#eclat-actif').checked = etat.eclairer;
-  $('#eclat-actif').onchange = e => { etat.eclairer = e.target.checked; appliquer(); envoyer(); };
+  $('#eclat-actif').onchange = e => { etat.eclairer = e.target.checked; etat.eclairerChoisi = true; appliquer(); envoyer(); };
 })();
