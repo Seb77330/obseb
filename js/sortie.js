@@ -99,7 +99,10 @@ function creerTuile(id, nom, { ecran = false, demo = false } = {}) {
   }
   el.querySelector('.nom').textContent = nom || '';
   let iframe = null;
-  if (!demo && !faux) {
+  // aperçu d'un invité : sa propre case ne repasse pas par la salle (un encodage de moins pour son appareil, souvent un téléphone)
+  const soiMeme = PREVIEW && !ecran && hashParams().get('moi') === id;
+  if (soiMeme) { el.classList.add('soi'); el.querySelector('.attente').textContent = 'Toi'; }
+  if (!demo && !faux && !soiMeme) {
     iframe = document.createElement('iframe');
     iframe.allow = IFRAME_ALLOW;
     const nb = etat ? etat.onair.length : 1;
