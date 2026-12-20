@@ -57,7 +57,7 @@ function diffuserST() {
       .map(([id, x]) => ({ nom: etat.noms[id] || '', t: texteAffiche(id, x.t), c: etat.st.parCouleur ? couleurST(id) : '' }))
       .filter(x => x.t);
     const msg = { ecran: !!(etat.st.actif && etat.st.ecran), l };
-    ordre(maCamera, { sendData: { studioSebST: msg }, type: 'pcs' });
+    ordre(maCamera, { sendData: { studioSebST: msg }, type: 'pcs' }); if (typeof ecouteSalle !== 'undefined') ordre(ecouteSalle, { sendData: { studioSebST: msg }, type: 'pcs' });
     ordre(apercu, { studioSebST: msg });
   }, 150);
 }

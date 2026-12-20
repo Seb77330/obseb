@@ -477,7 +477,11 @@ function arrivee(id, label) {
   presents.set(id, { vu: Date.now() });
   if (estEcran(id)) { if (label) nomsEcrans.set(id, label); if (nouveau && typeof majSources === 'function') majSources(); }
   else {
-    if (label && !etat.noms[id]) etat.noms[id] = label;
+    // le vrai nom de l'invité remplace « Invité » dès qu'il arrive (sauf si tu l'as renommé toi-même)
+    if (label && (!etat.noms[id] || (etat.noms[id] === 'Invité' && !renommesParMoi.has(id)))) {
+      const avant = etat.noms[id]; etat.noms[id] = label;
+      if (avant) { const c = cartes.get(id); if (c) c.el.querySelector('.nom').value = label; majInterface(); envoyerBientot(); }
+    }
     if (!etat.noms[id]) etat.noms[id] = 'Invité';
   }
   if (nouveau && !estEcran(id) && etat.autoAntenne && !etat.onair.includes(id) && etat.onair.length < MAX_ANTENNE) etat.onair.push(id);
