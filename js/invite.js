@@ -89,11 +89,13 @@ function entrer() {
     maCamera = $('#ma-camera');
     maCamera.style.filter = filtreEclat(facteurEclatSur(app.eclat));   // pièce sombre : il se voit éclairci, comme dans le live
     // l'invité entend tout le monde ici ; flou et anti-bruit sont traduits pour le transport du live (voir vdo() dans common.js)
-    maCamera.src = urlPublier(session, moi.id, moi.nom, { vd: app.vd, ad: app.ad, autostart: true, flou: app.flou || false, cadrage: !!app.cadrage, antibruit: niveauAntibruit(app.antibruit, 'aucun') });
+    maCamera.src = urlPublier(session, moi.id, moi.nom, { vd: app.vd, ad: app.ad, facing: app.facing, autostart: true, flou: app.flou || false, cadrage: !!app.cadrage, antibruit: niveauAntibruit(app.antibruit, 'aucun') });
   }
   $('#btn-cam-changer').onclick = () => {
     $('#ma-camera').src = 'about:blank'; maCamera = null; enrLocal.arreter(); majCoupe({ mic: false, cam: false });
-    $('#cam-direct').hidden = true; $('#cam-reglage').hidden = false; reglage.ouvrir();
+    $('#cam-direct').hidden = true; $('#cam-reglage').hidden = false;
+    // téléphone : on laisse à la salle le temps de rendre la caméra avant de la rouvrir ici
+    if (estMobile()) setTimeout(reglage.ouvrir, 800); else reglage.ouvrir();
   };
   reglage.ouvrir();
   apercu = $('#apercu');
