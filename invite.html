@@ -68,6 +68,9 @@
   #ch-form[hidden] { display: none; }
   #ch-form input { flex: 1; min-width: 0; padding: 10px 12px; }
   #ch-form button { padding: 10px 14px; }
+  /* en coulisses, le bouton Aide monte en haut à droite : en bas, il cachait le champ du chat */
+  body.en-coulisses .aide-racine { top: 14px; bottom: auto; }
+  body.en-coulisses .aide-racine .aide-panneau { top: 50px; bottom: auto; }
   .boite { background: rgba(10,10,12,.72); border: 1px solid rgba(255,255,255,.09); border-radius: 14px; padding: 16px; backdrop-filter: blur(8px); }
   .boite h2 { margin: 0 0 12px; font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); display: flex; justify-content: space-between; align-items: center; gap: 10px; }
   #statut { font-size: 12px; font-weight: 600; letter-spacing: .12em; padding: 4px 10px; border-radius: 6px; background: rgba(255,255,255,.1); color: var(--text); }

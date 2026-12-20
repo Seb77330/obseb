@@ -794,6 +794,34 @@
   </div>
 </main>
 <div class="toast" id="toast"></div>
+<dialog id="dlg-nouveau" aria-labelledby="dn-titre">
+  <div class="dn-tete"><h2 id="dn-titre">Quel live ?</h2><button type="button" class="dn-fermer" aria-label="Fermer">✕</button></div>
+  <div class="dn-choix">
+    <button type="button" class="dn-carte" id="dn-vierge"><b>Nouveau live</b><span>Tu pars de zéro. Le titre et la date se règlent ensuite dans la régie.</span></button>
+    <button type="button" class="dn-carte dn-yt" id="dn-youtube"><b><i>▶</i> Un live programmé sur YouTube</b><span>Tu choisis un live déjà prévu dans YouTube Studio : son titre, sa description, sa date et sa clé arrivent tout seuls.</span></button>
+  </div>
+  <div id="dn-liste" hidden></div>
+</dialog>
+<style>
+  #dlg-nouveau { width: min(640px, 94vw); padding: 22px; border-radius: 16px; border: 1px solid var(--ui-line, rgba(255,255,255,.12)); background: var(--ui-panel, #141417); color: var(--ui-text, #fff); }
+  #dlg-nouveau::backdrop { background: rgba(0,0,0,.6); }
+  .dn-tete { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .dn-tete h2 { margin: 0; font-size: 20px; }
+  .dn-fermer { background: transparent; border: 0; font-size: 18px; color: var(--ui-muted, #aaa); cursor: pointer; }
+  .dn-choix { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 560px) { .dn-choix { grid-template-columns: 1fr; } }
+  .dn-carte { display: flex; flex-direction: column; gap: 6px; text-align: left; padding: 16px; border-radius: 12px; min-height: 120px; cursor: pointer; }
+  .dn-carte b { font-size: 16px; }
+  .dn-carte span { font-size: 13px; color: var(--ui-muted, #aaa); font-weight: 400; line-height: 1.4; }
+  .dn-yt i { display: inline-grid; place-items: center; width: 22px; height: 16px; border-radius: 4px; background: #f00; color: #fff; font-size: 9px; font-style: normal; vertical-align: 2px; margin-right: 4px; }
+  #dn-liste { margin-top: 16px; display: grid; gap: 8px; }
+  #dn-liste[hidden] { display: none; }
+  #dn-liste .dn-info { font-size: 14px; color: var(--ui-muted, #aaa); margin: 0; }
+  .dn-live { display: flex; gap: 12px; align-items: center; text-align: left; padding: 8px; border-radius: 10px; cursor: pointer; }
+  .dn-live img { width: 112px; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 6px; flex: none; background: #000; }
+  .dn-live b { display: block; font-size: 15px; }
+  .dn-live small { display: block; color: var(--ui-muted, #aaa); font-size: 13px; margin-top: 3px; }
+</style>
 <dialog class="atelier" id="atelier-st">
   <div class="atelier-tete"><h2 id="at-titre">Sous-titres</h2><span class="aide" id="at-reste" style="margin:0"></span><button type="button" id="at-fermer">Fermer</button></div>
   <div class="atelier-outils">
@@ -825,7 +853,9 @@
 <script src="js/accueil-st.js?v=e783a3ff"></script>
 <script src="js/accueil-apres.js?v=7efab0d6"></script>
 <script src="js/accueil-biblio.js?v=69aeaf7e"></script>
-<script src="js/accueil-nouveau.js?v=60e2e269"></script>
+<script src="js/diffusion-config.js?v=50d9fc71"></script>
+<script src="js/accueil-nouveau.js?v=e3e2bfc4"></script>
+<script src="js/accueil-youtube.js?v=7687e1da"></script>
 <script src="js/accueil-vitrine.js?v=bdf38eb2"></script>
 <script src="js/accueil-onepage.js?v=c08cec17"></script>
 <script src="js/accueil-equipe.js?v=05a72ae9"></script>

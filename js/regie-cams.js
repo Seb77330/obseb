@@ -92,7 +92,7 @@ $('#cam-valider').onclick = () => {
   if (!n) return toast('4 caméras maximum sur ce PC');
   brancherCam(n, appareil, $('#cam-nom').value.trim());
   camAjout.hidden = true;
-  toast(`Caméra ${n} branchée : « Ajouter au live » pour l'afficher`);
+  toast(`Caméra ${n} branchée : « Mettre à l'antenne » pour l'afficher`);
 };
 /* Caméra à distance : un téléphone ou un autre PC ouvre ce lien et devient une caméra du live (avec son micro) */
 $('#cam-distance').onclick = () => copier(L.invite.replace('invite.html#', 'invite.html?cam=1#'), 'Lien caméra copié : ouvre-le sur le téléphone ou le PC à distance');

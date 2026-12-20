@@ -276,7 +276,9 @@ function gererMediaPlein(st, scene) {
         if (adresse) box.innerHTML = `<img class="flou" src="${esc(adresse)}" alt="" aria-hidden="true"><img class="nette" src="${esc(adresse)}" alt="">`;
       } else if (m.type === 'video') {
         const v = document.createElement('video');
-        Object.assign(v, { src: lienSur(m.ref), playsInline: true, muted: PREVIEW, autoplay: true, preload: 'auto' });
+        const adresse = idFichierSource(m) ? adresseFichier(idFichierSource(m)) : lienSur(m.ref);
+        if (!adresse) mediaCle = 'attente';   // fichier pas encore arrivé : on réessaie au prochain état
+        Object.assign(v, { src: adresse, playsInline: true, muted: PREVIEW, autoplay: true, preload: 'auto' });
         v.addEventListener('loadedmetadata', () => { if (ecoule > 0.5 && ecoule < (v.duration || 0)) v.currentTime = ecoule; v.play().catch(() => {}); }, { once: true });
         v.addEventListener('ended', () => { if (PREVIEW && window.parent !== window) window.parent.postMessage({ studioSebMediaFin: m.ref }, '*'); });
         box.appendChild(v); mediaVideo = v;
@@ -878,6 +880,7 @@ function adresseFichier(id) {
   return '';
 }
 function fichierPret(id) {
+  if (mediaCle && mediaCle.includes('fichier:' + id)) mediaCle = null;   // la vidéo ou l'image de la scène vient d'arriver
   for (const o of sourcesEl.values()) if (o.ref === 'fichier:' + id) o.el.querySelectorAll('img').forEach(img => { img.src = adressesMusique.get(id); });
   gererPlaylist();
 }
@@ -886,6 +889,8 @@ const idFichierSource = s => s && typeof s.ref === 'string' && s.ref.startsWith(
 // les fichiers annoncés par la régie : les musiques (là où elles s'entendent) et les images de la scène Partage
 function fichiersAnnonces() {
   const ids = ((etat && etat.sources) || []).map(idFichierSource).filter(Boolean);
+  if (etat && Array.isArray(etat.fichiersScenes)) for (const id of etat.fichiersScenes) if (typeof id === 'string' && /^[\w-]{1,24}$/.test(id)) ids.push(id);
+  if (etat && etat.media && idFichierSource(etat.media)) ids.push(idFichierSource(etat.media));
   if (musiqueIci()) for (const m of (etat && etat.playlist) || []) if (m.fichier && m.id) ids.push(m.id);
   return ids;
 }
@@ -896,7 +901,7 @@ function fichierDemande() {
 function recevoirMorceau(f) {
   if (!f || typeof f.id !== 'string' || typeof f.d !== 'string' || adressesMusique.has(f.id)) return;
   if (!fichiersAnnonces().includes(f.id)) return;     // seulement un fichier annoncé par la régie
-  if (!Number.isInteger(f.i) || !Number.isInteger(f.n) || f.n < 1 || f.n > 700 || f.i < 0 || f.i >= f.n || f.d.length > 40000) return;
+  if (!Number.isInteger(f.i) || !Number.isInteger(f.n) || f.n < 1 || f.n > 1800 || f.i < 0 || f.i >= f.n || f.d.length > 40000) return;
   if (recuMusique.id !== f.id || recuMusique.n !== f.n) Object.assign(recuMusique, { id: f.id, n: f.n, parts: new Array(f.n), nb: 0 });
   if (recuMusique.parts[f.i]) return;
   let bin;
@@ -905,7 +910,7 @@ function recevoirMorceau(f) {
   for (let i = 0; i < bin.length; i++) o[i] = bin.charCodeAt(i);
   recuMusique.parts[f.i] = o; recuMusique.nb++;
   if (recuMusique.nb < recuMusique.n) return;
-  const blob = new Blob(recuMusique.parts, { type: /^(audio|image)\/[\w.+-]+$/.test(f.type) ? f.type : 'application/octet-stream' });
+  const blob = new Blob(recuMusique.parts, { type: /^(audio|image|video)\/[\w.+-]+$/.test(f.type) ? f.type : 'application/octet-stream' });
   Object.assign(recuMusique, { id: '', n: 0, parts: [], nb: 0 });
   adressesMusique.set(f.id, URL.createObjectURL(blob));
   fichiers.mettre(f.id, blob).catch(() => {});
