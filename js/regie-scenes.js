@@ -199,6 +199,7 @@ function optionsScenes(choisi, sansTexte, sauf) {
   return `<option value="">${esc(sansTexte)}</option>` + etat.plans.filter(p => p.id !== sauf).map(p => `<option value="${esc(p.id)}"${p.id === choisi ? ' selected' : ''}>${esc(estPlanMedia(p) ? p.nom : nomPlan(p))}</option>`).join('')
     + `<option value="fin"${choisi === 'fin' ? ' selected' : ''}>${esc((NOMS_SCENES.fin || ['Outro'])[0])}</option>`;
 }
+const FONDU_NOIR_BASCULE = 5000;   // ms : le moment où la scène change, au milieu du noir
 function allerVers(id) {
   if (id === 'fin') { changerScene('fin'); if (typeof majModes === 'function') majModes(); majInfosScene(); }
   else if (etat.plans.some(p => p.id === id)) allerPlan(id);
@@ -207,8 +208,11 @@ function allerVers(id) {
 setInterval(() => {
   if (etat.scene !== 'intro' || !etat.apresIntro || !etat.fin || Date.now() < etat.fin || etat.apresIntroFait === etat.fin) return;
   etat.apresIntroFait = etat.fin;
-  allerVers(etat.apresIntro);
-  toast('Compte à rebours terminé : MESA passe à la scène suivante');
+  // fondu au noir de 5 s : l'image et la musique de l'intro s'éteignent, puis la scène suivante apparaît
+  etat.fonduNoir = Date.now(); envoyer();
+  toast('Compte à rebours terminé : fondu au noir, puis la scène suivante');
+  const vers = etat.apresIntro;
+  setTimeout(() => { if (etat.scene === 'intro') allerVers(vers); }, FONDU_NOIR_BASCULE);
 }, 300);
 /* Fin d'une vidéo (signalée par l'aperçu de la régie, qui la joue en même temps qu'OBS) */
 addEventListener('message', e => {
