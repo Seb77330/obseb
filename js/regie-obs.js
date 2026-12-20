@@ -116,14 +116,15 @@
     if (!c || !c.actif) return '';
     return c.cleH || (c.format !== 'vertical' ? c.cle : '') || '';
   }
-  async function mettreCle() {
+  async function mettreCle(forcer) {
     const k = cleYoutubeMesa();
     const s = await requete('GetStreamServiceSettings');
     const actuelle = ((s.streamServiceSettings || {}).key || '').trim();
     // YouTube connecté à MESA (« Connecter YouTube ») : sa clé fait foi, elle remplace l'ancienne
     const p = PLATEFORMES_LIVE.find(x => x.id === 'youtube'), auto = !!(p && compte(p).auto);
     if (actuelle === k && k) return 'deja';
-    if ((actuelle && !auto) || !k) return actuelle ? 'deja' : 'aucune';
+    // une clé collée à la main dans MESA remplace celle d'OBS (sinon on ne touche pas à une clé déjà là)
+    if ((actuelle && !auto && !forcer) || !k) return actuelle ? 'deja' : 'aucune';
     await requete('SetStreamServiceSettings', { streamServiceType: 'rtmp_common',
       streamServiceSettings: Object.assign({}, s.streamServiceSettings || {}, { service: 'YouTube - RTMPS', server: 'rtmps://a.rtmps.youtube.com:443/live2', key: k }) });
     return 'envoyee';
@@ -192,7 +193,8 @@
       const s = await requete('GetStreamServiceSettings');
       const k = ((s.streamServiceSettings || {}).key || '').trim();
       const k2 = cleYoutubeMesa();
-      if (k) ajoute('cle', 'Clé de stream', 'ok', 'OBS a une clé de stream' + (/youtube/i.test(JSON.stringify(s.streamServiceSettings || {})) ? ' YouTube' : ''));
+      // les 4 derniers caractères seulement, pour comparer avec la clé du live dans YouTube Studio ; on peut la remplacer ici
+      if (k) ajoute('cle', 'Clé de stream', 'ok', 'OBS a une clé' + (/youtube/i.test(JSON.stringify(s.streamServiceSettings || {})) ? ' YouTube' : '') + ' qui finit par « ' + String(k).trim().slice(-4) + ' ». Elle doit être celle de ton live dans YouTube Studio ; sinon colle la bonne ici.', 'saisir');
       else ajoute('cle', 'Clé de stream', 'ko', k2 ? 'OBS n\'a pas de clé : MESA peut y mettre celle de ta carte YouTube' : 'OBS n\'a pas de clé YouTube : colle-la ici, MESA la met dans OBS', k2 ? 'cle' : 'saisir');
     } catch (e) { /* rien */ }
     // la machine suit
@@ -220,7 +222,7 @@
       const p = PLATEFORMES_LIVE.find(x => x.id === 'youtube'), c = compte(p);
       Object.assign(c, { actif: true, cle: k }); if (c.format === 'vertical') c.format = 'horizontal';
       sauverComptes(); if (typeof dessinerComptes === 'function') dessinerComptes();
-      await mettreCle();
+      await mettreCle(true); toast('Clé YouTube mise dans OBS');
     }
     if (quoi === 'scene') {
       const scene = await sceneProgramme();
