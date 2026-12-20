@@ -390,3 +390,23 @@ body.en-direct #liste .participant.antenne, body.en-direct #cams .participant.an
 #arrivees .arr-ligne button { border-radius: 10px; font-weight: 700; }
 #arrivees .arr-ligne { flex-wrap: wrap; }
 #arrivees .arr-ligne button { flex: 1 1 100%; min-height: 36px; }
+
+/* puce du minuteur au-dessus de l'aperçu */
+#minuteur-puce { display: inline-flex; align-items: center; gap: 6px; margin-left: 8px; padding: 3px 4px 3px 10px; border-radius: 20px; background: color-mix(in srgb, var(--ui-accent) 14%, var(--ui-panel2)); border: 1px solid color-mix(in srgb, var(--ui-accent) 55%, transparent); font-size: 12px; }
+#minuteur-puce[hidden] { display: none; }
+#minuteur-puce svg { width: 14px; height: 14px; color: var(--ui-accent); }
+#minuteur-puce b { font-variant-numeric: tabular-nums; font-size: 13px; min-width: 34px; }
+#minuteur-puce button { padding: 3px 9px; font-size: 12px; border-radius: 14px; }
+
+/* onglets de droite : deux rangées de quatre, icône + nom bien lisibles ; une phrase dit à quoi sert chaque onglet */
+@media (min-width: 761px) {
+  .onglets { grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 8px; }
+  .onglets button { flex-direction: row; justify-content: flex-start; gap: 7px; padding: 8px 9px; font-size: 12.5px; font-weight: 600; border-radius: 9px; border: 1px solid transparent; }
+  .onglets button svg { width: 17px; height: 17px; flex: none; }
+  .onglets button span:not(.pastille-n) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .onglets button.actif { background: color-mix(in srgb, var(--ui-accent) 16%, var(--ui-panel2)); border-color: color-mix(in srgb, var(--ui-accent) 60%, transparent); box-shadow: none; color: var(--ui-text); }
+  .onglets button.actif svg { color: var(--ui-accent); }
+  .onglets .pastille-n { top: 4px; right: 5px; }
+  .onglets .point { top: 6px; right: 6px; }
+}
+.onglet-intro { margin: 0 0 12px; padding: 10px 12px; border-radius: 10px; background: var(--ui-panel2); color: var(--ui-muted); font-size: 13px; line-height: 1.45; border-left: 3px solid var(--ui-accent); }
