@@ -173,6 +173,7 @@ function construireSlots() {
     if (ui === 'image') return champImage.click();
     etat.sources[i].ui = ui;
     if (ui === 'console') Object.assign(etat.sources[i], { type: 'ecran', nom: 'Console' });
+    if (ui === 'ecraninvite' && !ecransInvites().length) { etat.sources[i].ui = ''; return toast('Aucun invité ne partage son écran. Demande-lui de cliquer sur « Partager mon écran » sur sa page : tu pourras le montrer en un clic.'); }
     if (ui === 'ecraninvite') {
       etat.sources[i].type = 'ecran';
       const ids = ecransInvites();
@@ -478,7 +479,42 @@ document.addEventListener('paste', e => {
   remplirCorps(i); poserLien(i, texte.trim()); remplirCorps(i);
 });
 /* appelée quand un écran d'invité arrive ou part */
-function majSources() { etat.sources.forEach((s, i) => { if (s.ui === 'ecraninvite') remplirEcransInvites(i); }); }
+function majSources() {
+  const ids = ecransInvites();
+  let change = false;
+  etat.sources.forEach((s, i) => {
+    // l'invité a arrêté son partage : la case disparaît d'elle-même (plus de « Aucun invité ne partage… » qui traîne)
+    if (s.ui === 'ecraninvite' && s.ref && !ids.includes(s.ref)) { viderSource(i); change = true; return; }
+    if (s.ui === 'ecraninvite') remplirEcransInvites(i);
+  });
+  if (change) { envoyer(); majSlots(); }
+  appelEcran(ids.find(id => !etat.sources.some(s => s.ref === id) && !ecransIgnores.has(id)));
+}
+/* Un invité commence à partager son écran : une bulle en bas de la régie, « Le montrer » fait tout (case, à l'écran, scène) */
+const ecransIgnores = new Set();
+function appelEcran(id) {
+  let b = $('#appel-ecran');
+  if (!id) { if (b) b.hidden = true; return; }
+  if (!b) {
+    b = document.createElement('div'); b.id = 'appel-ecran'; b.setAttribute('role', 'status');
+    b.innerHTML = '<span></span><button type="button" class="primaire petit">Le montrer</button><button type="button" class="petit">Plus tard</button>';
+    document.body.appendChild(b);
+  }
+  if (b.dataset.id === id && !b.hidden) return;
+  b.dataset.id = id; b.hidden = false;
+  b.querySelector('span').textContent = `${String(nomsEcrans.get(id) || 'Un invité').replace(/\s*\(écran\)$/, '')} partage son écran`;
+  const [montrer, plusTard] = b.querySelectorAll('button');
+  plusTard.onclick = () => { ecransIgnores.add(id); b.hidden = true; };
+  montrer.onclick = () => {
+    b.hidden = true;
+    const i = premierVide();
+    if (i < 0) return toast('4 partages à la fois au maximum : retires-en un');
+    Object.assign(etat.sources[i], { ui: 'ecraninvite', type: 'ecran', ref: id, nom: nomsEcrans.get(id) || 'Écran invité', actif: true });
+    remplirCorps(i); envoyer(); majSlots(); majSonSource(i);
+    if (etat.scene === 'intro' || etat.scene === 'fin') $('#src-scene button')?.click();
+    toast('Son écran est affiché dans le live');
+  };
+}
 setInterval(majSources, 4000);
 
 /* ---------- Bandeaux ---------- */

@@ -69,6 +69,8 @@ function afficherQuiz() {
   const liste = banque.filter(q => !filtreCat || (q.cat || 'Général') === filtreCat);
   box.innerHTML = liste.length ? '' : '<div class="vide">Aucune question pour l\'instant.</div>';
   if (!banque.length) $('#qz-form').open = true;
+  // pas encore de question : on ne montre que « Nouvelle question » (la partie et la liste arrivent avec la 1re question)
+  document.querySelector('[data-onglet="quiz"]')?.classList.toggle('qz-vide', !banque.length);
   liste.forEach((q, i) => {
     const enCours = qz.active && qz.active.qid === q.id;
     const el = document.createElement('div');

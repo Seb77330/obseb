@@ -326,3 +326,13 @@ body.regie-simple #etat-studio:not(:has(> button:not(.pousse):not([data-niveau="
 /* invité présent sans aucun son reçu */
 .participant.sans-son .vu { outline: 1px solid #ef5350; }
 .alerte-son { margin-top: 4px; font-size: 11.5px; line-height: 1.35; color: #ffb4ab; }
+
+/* Quiz sans question : seulement le formulaire */
+[data-onglet="quiz"].qz-vide #qz-partie, [data-onglet="quiz"].qz-vide .qz-liste-titre, [data-onglet="quiz"].qz-vide #qz-liste,
+[data-onglet="quiz"].qz-vide #qz-cats, [data-onglet="quiz"].qz-vide #pli-qz-look, [data-onglet="quiz"].qz-vide #qz-zero { display: none; }
+.qz-options { margin: 6px 0 0; }
+.qz-options > summary { font-size: 13px; color: var(--ui-doux, #9aa0aa); cursor: pointer; padding: 4px 0; }
+/* Un invité partage son écran : appel en bas, un clic pour le montrer */
+#appel-ecran { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 60; display: flex; align-items: center; gap: 12px;
+  padding: 10px 12px 10px 16px; border-radius: 12px; background: #1b1f27; border: 1px solid var(--ui-accent, #ffd400); box-shadow: 0 10px 30px rgba(0,0,0,.45); font-size: 14px; }
+#appel-ecran[hidden] { display: none; }
