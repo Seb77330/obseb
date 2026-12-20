@@ -35,7 +35,7 @@ function ReglagesMedia({ boite, cle, texteBouton = 'Démarrer ma caméra', surDe
       <label class="rm-champ">Anti-bruit</label>
       <select class="rm-antibruit">
         <option value="doux">Doux (conseillé)</option>
-        <option value="fort">Fort : pièce bruyante</option>
+        <option value="fort">Fort, comme OBS : seule ta voix passe</option>
         <option value="aucun">Aucun : casque et bon micro</option>
       </select>
       <p class="rm-note rm-bruit-note"></p>
@@ -160,7 +160,7 @@ function ReglagesMedia({ boite, cle, texteBouton = 'Démarrer ma caméra', surDe
   if (caseCadrage) { caseCadrage.checked = choix.cadrage === true; majCadrage(); }
   if (selFlou) selFlou.addEventListener('change', majCadrage);
   if (caseBruit) caseBruit.value = niveauAntibruit(choix.antibruit, antibruitDefaut);
-  const NOTE_BRUIT = { doux: 'Enlève le souffle et les petits bruits, sans couper une voix qui parle bas.', fort: 'Isole la voix : clavier, ventilateur, rue. Une voix très basse peut être coupée.', aucun: 'Son brut et naturel, sans aucun traitement.' };
+  const NOTE_BRUIT = { doux: 'Enlève le souffle et les petits bruits, sans couper une voix qui parle bas.', fort: 'Comme le filtre d\'OBS : quand tu ne parles pas, le micro se coupe (bruit de fond, bruits de bouche, voix derrière toi). Parle près du micro.', aucun: 'Son brut et naturel, sans aucun traitement.' };
   const noteBruit = () => { const n = boite.querySelector('.rm-bruit-note'); if (n && caseBruit) n.textContent = NOTE_BRUIT[caseBruit.value]; };
   if (caseBruit) { caseBruit.onchange = noteBruit; noteBruit(); }
   selCam.onchange = () => { choix.cam = selCam.value; ouvrir(); };
