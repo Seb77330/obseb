@@ -283,8 +283,8 @@ function majEditionScene() {
       : 'Choisis une vidéo ou une image sur ton ordinateur, colle un lien (YouTube, même non répertoriée), ou prends-en une déjà dans Partage.';
     $('#se-ensuite').innerHTML = optionsScenes(p.ensuite, 'Rester sur la dernière image', p.id);
     const yt = p.media && p.media.type === 'web';
-    $('#se-ensuite').disabled = !!yt;
-    $('#se-ensuite').title = yt ? 'Avec YouTube, MESA ne sait pas quand la vidéo se termine : passe à la scène suivante toi-même' : '';
+    $('#se-ensuite').disabled = false;
+    $('#se-ensuite').title = '';
     return;
   }
   const mode = p.qui === 'tous' ? 'tous' : typeof p.qui === 'number' ? String(p.qui) : 'choix';
