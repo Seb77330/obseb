@@ -706,3 +706,9 @@ body.vertical.st-cinema #sous-titres > div { font-size: 42px; white-space: norma
   font: 700 clamp(40px, 9vw, 140px)/1 var(--police-titre, inherit); color: rgba(255,255,255,.9);
   background: radial-gradient(circle at 50% 45%, rgba(255,255,255,.10), rgba(0,0,0,.85)); z-index: 1; }
 .tuile.cam-off .nom { z-index: 2; }
+
+/* Scène « Vidéo » : une vidéo, une image ou un lecteur en plein écran, au-dessus du plateau */
+#media-plein { position: absolute; inset: 0; z-index: 30; background: #000; transition: opacity .5s ease; overflow: hidden; }
+#media-plein video, #media-plein iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; object-fit: contain; background: #000; }
+#media-plein img.flou { position: absolute; inset: -40px; width: calc(100% + 80px); height: calc(100% + 80px); object-fit: cover; filter: blur(40px) brightness(.55); }
+#media-plein img.nette { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }

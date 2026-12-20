@@ -14,10 +14,13 @@ if (!Array.isArray(etat.plans) || !etat.plans.length || !etat.scenesAuto) {
   etat.layout = 'grille';
   etat.scenesAuto = true;
 }
-etat.plans = etat.plans.filter(p => p && p.id).slice(0, MAX_PLANS).map(p => ({
+const mediaPropre = m => m && typeof m.ref === 'string' && /^https:\/\//i.test(m.ref)
+  ? { type: ['video', 'image', 'web'].includes(m.type) ? m.type : 'web', ref: m.ref.slice(0, 600), nom: String(m.nom || '').slice(0, 40) } : null;
+etat.plans = etat.plans.filter(p => p && p.id).slice(0, MAX_PLANS).map(p => Object.assign({
   id: String(p.id), nom: String(p.nom || 'Scène').slice(0, 18), layout: CADRAGES.includes(p.layout) ? p.layout : 'grille',
   qui: p.qui === 'tous' || (Number.isInteger(p.qui) && p.qui > 0) || Array.isArray(p.qui) ? p.qui : 'tous'
-}));
+}, p.media !== undefined ? { media: mediaPropre(p.media), ensuite: typeof p.ensuite === 'string' ? p.ensuite : '' } : {}));
+etat.apresIntro = typeof etat.apresIntro === 'string' ? etat.apresIntro : '';
 if (etat.scene === 'partage') etat.scene = 'live';   // l'ancienne scène « Partage » : ce qui est partagé s'affiche maintenant dans les scènes de caméras
 const planActif = () => etat.plans.find(p => p.id === etat.plan) || etat.plans[0];
 if (!etat.plans.some(p => p.id === etat.plan)) etat.plan = etat.plans[0].id;
@@ -36,9 +39,20 @@ function visiblesPlan(onair) {
   const v = onair.filter(id => p.qui.includes(id));
   return v.length ? v : null;
 }
+/* Une scène « vidéo » (p.media défini) : la vidéo ou l'image en plein écran, sans caméras ni bandeau (scène « video » de la sortie) */
+const estPlanMedia = p => !!p && p.media !== undefined;
 function allerPlan(id, garderMode) {
   const p = etat.plans.find(x => x.id === id);
   if (!p) return;
+  if (estPlanMedia(p)) {
+    if (!p.media) { toast('Cette scène n\'a pas encore de vidéo : clique sur ✎ pour en choisir une'); return; }
+    etat.plan = id; etat.focus = null;
+    etat.media = p.media; etat.mediaDepuis = Date.now();
+    changerScene('video');
+    if (typeof majModes === 'function') majModes();
+    majInfosScene();
+    return;
+  }
   if (!garderMode) etat.mode = 'plateau';
   etat.plan = id; etat.focus = null; etat.layout = p.layout;
   changerScene('live');
@@ -81,7 +95,9 @@ const modeCourant = () => (etat.mode === 'reaction' || etat.mode === 'jeu') ? et
 function allerSceneMode(m) {
   etat.mode = m;
   if (m === 'jeu' && !etat.reactionJeu && etat.reaction) { etat.reaction.taille = 'p'; etat.reactionJeu = true; }
-  allerPlan(etat.plan || etat.plans[0].id, true);
+  // depuis une scène vidéo, Réaction et Jeu reprennent la scène de caméras
+  const cams = estPlanMedia(planActif()) ? (etat.plans.find(p => !estPlanMedia(p)) || etat.plans[0]) : planActif();
+  allerPlan((cams || etat.plans[0]).id, true);
 }
 
 function dessinerScenes() {
@@ -91,7 +107,9 @@ function dessinerScenes() {
     let i = 0;
     const fixe = s => `<button data-scene="${s}" data-i="${i++}" title="${NOMS_SCENES[s][1]} (touche ${i})"><span class="sc-vue">${VIGNETTES[s]}</span><b${NOMS_SCENES[s][2] ? ` data-court="${NOMS_SCENES[s][2]}"` : ''}>${NOMS_SCENES[s][0]}</b><kbd>${i}</kbd>${s === 'intro' || s === 'fin' ? `<span class="sc-mod" data-hb="${s}" role="button" tabindex="0" title="Changer le visuel de ${s === 'intro' ? 'l\'intro' : 'l\'outro'}">✎</span>` : ''}</button>`;
     const auto = p => p.id === 'plateau' && p.qui === 'tous';
-    const plan = p => `<button data-plan="${esc(p.id)}" data-i="${i++}" title="${auto(p) ? 'Les caméras : tout le monde à l\'antenne. Clique sur la carte d\'un invité pour le mettre à l\'antenne, la mise en page suit toute seule' : esc(p.nom) + ' : ' + descriptionPlan(p)} (touche ${i})"><span class="sc-vue">${vignetteCadrage(p.layout, nbPlan(p))}</span><b>${esc(nomPlan(p))}</b><kbd>${i}</kbd>${auto(p) ? '' : '<span class="sc-mod" role="button" tabindex="0" title="Renommer cette scène, choisir qui elle montre, ou la supprimer">✎</span>'}</button>`;
+    const VIGNETTE_MEDIA = '<svg viewBox="0 0 64 36" aria-hidden="true"><rect x="4" y="4" width="56" height="28" rx="2"/><path class="q" d="M27 11v14l11-7z"/></svg>';
+    const plan = p => estPlanMedia(p) ? `<button data-plan="${esc(p.id)}" data-i="${i++}" title="${esc(p.nom)} : ${p.media ? esc(p.media.nom || 'vidéo') + ' en plein écran' : 'pas encore de vidéo'} (touche ${i})"><span class="sc-vue">${VIGNETTE_MEDIA}</span><b>${esc(p.nom)}</b><kbd>${i}</kbd><span class="sc-mod" role="button" tabindex="0" title="Choisir la vidéo, renommer ou supprimer cette scène">✎</span></button>`
+      : `<button data-plan="${esc(p.id)}" data-i="${i++}" title="${auto(p) ? 'Les caméras : tout le monde à l\'antenne. Clique sur la carte d\'un invité pour le mettre à l\'antenne, la mise en page suit toute seule' : esc(p.nom) + ' : ' + descriptionPlan(p)} (touche ${i})"><span class="sc-vue">${vignetteCadrage(p.layout, nbPlan(p))}</span><b>${esc(nomPlan(p))}</b><kbd>${i}</kbd>${auto(p) ? '' : '<span class="sc-mod" role="button" tabindex="0" title="Renommer cette scène, choisir qui elle montre, ou la supprimer">✎</span>'}</button>`;
     const sceneMode = m => `<button data-modescene="${m}" data-i="${i++}" title="${SCENES_MODE[m][1]} (touche ${i})"><span class="sc-vue">${SCENES_MODE[m][2]}</span><b>${SCENES_MODE[m][0]}</b><kbd>${i}</kbd></button>`;
     $('#scenes').innerHTML = fixe('intro') + etat.plans.map(plan).join('') + (session.ent ? '' : sceneMode('reaction') + sceneMode('jeu') + fixe('watch')) + fixe('fin')   // MESA Entreprises : Accueil, intervenants, Fin
       + (etat.plans.length < MAX_PLANS ? '<button class="sc-plus" id="sc-plus" title="Ajouter une scène de caméras : son nom, son cadrage, qui elle montre"><span class="sc-vue">+</span><b>Scène</b></button>' : '');
@@ -112,7 +130,7 @@ function dessinerScenes() {
     if ($('#sc-plus')) $('#sc-plus').onclick = ajouterScene;
   }
   $$('#scenes [data-scene]').forEach(b => b.classList.toggle('actif', b.dataset.scene === etat.scene));
-  $$('#scenes [data-plan]').forEach(b => b.classList.toggle('actif', etat.scene === 'live' && modeCourant() === 'plateau' && b.dataset.plan === etat.plan));
+  $$('#scenes [data-plan]').forEach(b => b.classList.toggle('actif', b.dataset.plan === etat.plan && (etat.scene === 'video' || (etat.scene === 'live' && modeCourant() === 'plateau'))));
   $$('#scenes [data-modescene]').forEach(b => b.classList.toggle('actif', etat.scene === 'live' && modeCourant() === b.dataset.modescene));
   majInfosScene();
   $$('#cadrages button').forEach(b => b.classList.toggle('actif', b.dataset.layout === etat.layout));
@@ -123,9 +141,9 @@ function majInfosScene() {
   const box = $('#scene-infos'); if (!box) return;
   const sc = etat.scene;
   // le nom de la scène choisie, en tête du tiroir
-  const nomSc = sc === 'live' ? (modeCourant() === 'plateau' ? nomPlan(planActif()) : SCENES_MODE[modeCourant()][0]) : (NOMS_SCENES[sc] || [''])[0];
+  const nomSc = sc === 'video' ? (planActif() ? planActif().nom : 'Vidéo') : sc === 'live' ? (modeCourant() === 'plateau' ? nomPlan(planActif()) : SCENES_MODE[modeCourant()][0]) : (NOMS_SCENES[sc] || [''])[0];
   const stn = $('#st-nom'); if (stn && stn.textContent !== nomSc) stn.textContent = nomSc;
-  const cle = JSON.stringify([sc, etat.introStyle, etat.outroStyle, !!etat.fin]);
+  const cle = JSON.stringify([sc, etat.introStyle, etat.outroStyle, !!etat.fin, etat.apresIntro, etat.plans.map(p => [p.id, p.nom])]);
   box.hidden = !['intro', 'fin', 'watch'].includes(sc);
   if (box.hidden || cle === majInfosScene.cle) return;
   majInfosScene.cle = cle;
@@ -133,7 +151,10 @@ function majInfosScene() {
   box.innerHTML = sc === 'watch'
     ? '<button type="button" class="petit si-principal" data-si="watch" title="Le minuteur du film, la lecture, l\'habillage">▶ Régler le film</button><span class="si-aide">Le minuteur, la lecture et l\'habillage du film</span>'
     : `<button type="button" class="petit si-principal" data-si="${sc}" title="Choisir un autre visuel">✦ Style : ${esc(nomHb(sc, sc === 'intro' ? etat.introStyle : etat.outroStyle))}</button>`
-      + (sc === 'intro' ? `<span class="si-sep"></span><span class="si-tit">Compte à rebours :</span>${[2, 5, 10].map(m => `<button type="button" class="petit" data-si-min="${m}" title="L'intro tourne ${m} minutes">${m} min</button>`).join('')}${etat.fin ? '<button type="button" class="petit" data-si="sans" title="Arrêter le compte à rebours">Aucun</button>' : ''}` : '');
+      + (sc === 'intro' ? `<span class="si-sep"></span><span class="si-tit">Compte à rebours :</span>${[2, 5, 10].map(m => `<button type="button" class="petit" data-si-min="${m}" title="L'intro tourne ${m} minutes">${m} min</button>`).join('')}${etat.fin ? '<button type="button" class="petit" data-si="sans" title="Arrêter le compte à rebours">Aucun</button>' : ''}`
+        + `<span class="si-sep"></span><label class="si-tit" for="si-apres">À zéro :</label><select id="si-apres" title="Quand le compte à rebours arrive à zéro, MESA passe tout seul à cette scène">${optionsScenes(etat.apresIntro, 'Rester sur l\'intro')}</select>` : '');
+  const apres = box.querySelector('#si-apres');
+  if (apres) apres.onchange = () => { etat.apresIntro = apres.value; envoyerBientot(); toast(apres.value ? `À zéro, MESA passera à « ${apres.selectedOptions[0].textContent} »` : 'À zéro, l\'intro reste à l\'écran'); };
   box.querySelectorAll('[data-si]').forEach(b => b.onclick = () => {
     const q = b.dataset.si;
     if (q === 'watch') ouvrirOnglet('watch');
@@ -142,6 +163,30 @@ function majInfosScene() {
   });
   box.querySelectorAll('[data-si-min]').forEach(b => b.onclick = () => { const m = +b.dataset.siMin; etat.debutCompte = Date.now(); etat.fin = etat.debutCompte + m * 60000; envoyer(); majInfosScene(); toast(`Compte à rebours : ${m} min`); });
 }
+/* La liste des scènes où aller ensuite (fin du compte à rebours, fin d'une vidéo) */
+function optionsScenes(choisi, sansTexte, sauf) {
+  return `<option value="">${esc(sansTexte)}</option>` + etat.plans.filter(p => p.id !== sauf).map(p => `<option value="${esc(p.id)}"${p.id === choisi ? ' selected' : ''}>${esc(estPlanMedia(p) ? p.nom : nomPlan(p))}</option>`).join('')
+    + `<option value="fin"${choisi === 'fin' ? ' selected' : ''}>${esc((NOMS_SCENES.fin || ['Outro'])[0])}</option>`;
+}
+function allerVers(id) {
+  if (id === 'fin') { changerScene('fin'); if (typeof majModes === 'function') majModes(); majInfosScene(); }
+  else if (etat.plans.some(p => p.id === id)) allerPlan(id);
+}
+/* Fin du compte à rebours : on enchaîne tout seul sur la scène choisie (une seule fois par compte à rebours) */
+setInterval(() => {
+  if (etat.scene !== 'intro' || !etat.apresIntro || !etat.fin || Date.now() < etat.fin || etat.apresIntroFait === etat.fin) return;
+  etat.apresIntroFait = etat.fin;
+  allerVers(etat.apresIntro);
+  toast('Compte à rebours terminé : MESA passe à la scène suivante');
+}, 300);
+/* Fin d'une vidéo (signalée par l'aperçu de la régie, qui la joue en même temps qu'OBS) */
+addEventListener('message', e => {
+  const d = e.data;
+  if (!d || typeof d.studioSebMediaFin !== 'string' || typeof apercu === 'undefined' || e.source !== apercu.contentWindow) return;
+  const p = planActif();
+  if (etat.scene !== 'video' || !p || !p.media || p.media.ref !== d.studioSebMediaFin || !p.ensuite) return;
+  allerVers(p.ensuite);
+});
 function descriptionPlan(p) {
   return p.qui === 'tous' ? 'toutes les personnes à l\'antenne' : typeof p.qui === 'number' ? (p.qui === 1 ? 'la première personne à l\'antenne' : `les ${p.qui} premières personnes à l'antenne`) : `${p.qui.length} personne${p.qui.length > 1 ? 's' : ''} choisie${p.qui.length > 1 ? 's' : ''}`;
 }
@@ -158,6 +203,17 @@ $$('#cadrages button').forEach(b => b.onclick = () => changerLayout(b.dataset.la
 /* ----- Ajouter, renommer, supprimer une scène ----- */
 function ajouterScene() {
   if (etat.plans.length >= MAX_PLANS) return;
+  ajouterSceneDe('cams');
+}
+function ajouterSceneDe(type) {
+  if (etat.plans.length >= MAX_PLANS) return;
+  if (type === 'media') {
+    let n = 1; while (etat.plans.some(p => p.nom === (n > 1 ? 'Vidéo ' + n : 'Vidéo'))) n++;
+    const p = { id: 'p' + rnd(5), nom: n > 1 ? 'Vidéo ' + n : 'Vidéo', layout: 'grille', qui: 'tous', media: null, ensuite: '' };
+    etat.plans.push(p); envoyer(); dessinerScenes();
+    ouvrirEditionScene(p.id, $(`#scenes [data-plan="${p.id}"]`), true);
+    return;
+  }
   let n = 2; while (etat.plans.some(p => p.nom === 'Scène ' + n)) n++;
   const p = { id: 'p' + rnd(5), nom: 'Scène ' + n, layout: 'interview', qui: 'tous' };
   etat.plans.push(p);
@@ -175,12 +231,31 @@ function ouvrirEditionScene(id, ancre, nouveau) {
   box.style.bottom = Math.max(8, innerHeight - r.top + 8) + 'px';
   $('#se-nom').value = p.nom;
   $('#se-suppr').hidden = etat.plans.length < 2;
+  $('#se-lien').value = '';
   majEditionScene();
   if (nouveau) { $('#se-nom').focus(); $('#se-nom').select(); }
 }
 function fermerEditionScene() { $('#scene-edit').hidden = true; planEdite = null; }
 function majEditionScene() {
   const p = planEdite; if (!p) return;
+  const media = estPlanMedia(p);
+  $$('#se-type button').forEach(b => b.classList.toggle('actif', b.dataset.t === (media ? 'media' : 'cams')));
+  for (const id of ['se-qui-titre', 'se-qui', 'se-aide']) $('#' + id).hidden = media;
+  $('#se-media').hidden = !media;
+  if (media) {
+    $('#se-gens').hidden = true;
+    // les vidéos et images déjà prêtes dans Partage, en un clic
+    const dispo = (etat.sources || []).filter(s => s && s.ref && /^https:\/\//i.test(s.ref) && ['video', 'image', 'web'].includes(s.type));
+    $('#se-sources').innerHTML = dispo.map((s, k) => `<button data-k="${k}" class="${p.media && p.media.ref === s.ref ? 'actif' : ''}">${esc(s.nom || (s.type === 'image' ? 'Image' : 'Vidéo'))}</button>`).join('');
+    $$('#se-sources button').forEach(b => b.onclick = () => choisirMedia(p, dispo[+b.dataset.k]));
+    $('#se-media-aide').textContent = p.media ? `Choisie : ${p.media.nom || p.media.ref}. Elle passe en plein écran, avec son son, quand tu cliques sur la scène.`
+      : 'Colle le lien de ta vidéo (YouTube, même non répertoriée, ou un fichier .mp4 en ligne), ou choisis-en une déjà dans Partage.';
+    $('#se-ensuite').innerHTML = optionsScenes(p.ensuite, 'Rester sur la dernière image', p.id);
+    const yt = p.media && p.media.type === 'web';
+    $('#se-ensuite').disabled = !!yt;
+    $('#se-ensuite').title = yt ? 'Avec YouTube, MESA ne sait pas quand la vidéo se termine : passe à la scène suivante toi-même' : '';
+    return;
+  }
   const mode = p.qui === 'tous' ? 'tous' : typeof p.qui === 'number' ? String(p.qui) : 'choix';
   $$('#se-qui button').forEach(b => b.classList.toggle('actif', b.dataset.q === mode));
   const gens = $('#se-gens');
@@ -203,6 +278,35 @@ $$('#se-qui button').forEach(b => b.onclick = () => {
   planEdite.qui = q === 'tous' ? 'tous' : q === 'choix' ? (Array.isArray(planEdite.qui) ? planEdite.qui : etat.onair.slice(0, 2)) : +q;
   envoyer(); majEditionScene();
 });
+function choisirMedia(p, src) {
+  if (!src) return;
+  p.media = mediaPropre({ type: src.type, ref: src.ref, nom: src.nom });
+  if (p.media && /^(Vidéo|Scène)( \d+)?$/.test(p.nom) && src.nom && !/^(Vidéo|YouTube|Image)$/.test(src.nom)) p.nom = src.nom.slice(0, 18);
+  $('#se-nom').value = p.nom;
+  envoyer(); dessinerScenes(); majEditionScene();
+  if (etat.scene === 'video' && etat.plan === p.id) allerPlan(p.id);
+}
+$$('#se-type button').forEach(b => b.onclick = () => {
+  const p = planEdite; if (!p) return;
+  if (b.dataset.t === 'media' && !estPlanMedia(p)) {
+    p.media = null; p.ensuite = '';
+    if (/^Scène( \d+)?$/.test(p.nom)) { p.nom = 'Vidéo'; $('#se-nom').value = p.nom; }
+    // elle était à l'antenne comme scène de caméras : on revient sur les caméras en attendant la vidéo
+    if (etat.plan === p.id && etat.scene === 'live') { const c = etat.plans.find(x => !estPlanMedia(x)); if (c) allerPlan(c.id); }
+  }
+  else if (b.dataset.t === 'cams' && estPlanMedia(p)) { delete p.media; delete p.ensuite; }
+  envoyer(); dessinerScenes(); majEditionScene();
+});
+$('#se-lien').onchange = () => {
+  const p = planEdite; if (!p) return;
+  const lu = lireLien($('#se-lien').value);
+  if (!lu) return;
+  if (lu.erreur) return toast(lu.erreur);
+  if (lu.type === 'web' && !lu.lecteur) return toast('Ce lien n\'est pas une vidéo : colle un lien YouTube, Vimeo, ou un fichier .mp4 / une image');
+  choisirMedia(p, lu);
+  toast('Vidéo choisie pour la scène « ' + p.nom + ' »');
+};
+$('#se-ensuite').onchange = () => { if (planEdite) { planEdite.ensuite = $('#se-ensuite').value; envoyerBientot(); } };
 $('#se-nom').oninput = e => { if (planEdite) { planEdite.nom = e.target.value.trim().slice(0, 18) || 'Scène'; envoyerBientot(); } };
 $('#se-nom').onkeydown = e => { if (e.key === 'Enter') fermerEditionScene(); };
 $('#se-ok').onclick = fermerEditionScene;

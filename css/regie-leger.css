@@ -310,3 +310,10 @@ body.regie-simple #etat-studio:not(:has(> button:not(.pousse):not([data-niveau="
 #arrivees .arr-nom { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
 #arrivees .arr-ligne.nouveau .arr-nom::after { content: " · vient d'arriver"; font-weight: 400; opacity: .7; font-size: 12px; }
 .participant.cam-off .vignette iframe { opacity: .25; }
+
+/* Scène « Vidéo » : choix du lien dans le petit panneau d'une scène */
+#se-media { display: grid; gap: 8px; margin: 8px 0 12px; }
+#se-media input, #se-media select { width: 100%; box-sizing: border-box; }
+#se-media .se-gens:empty { display: none; }
+#se-type { margin-bottom: 2px; }
+#scene-infos select#si-apres { max-width: 180px; }
