@@ -358,6 +358,6 @@
   });
   dessiner();
   // déjà connecté une fois sur cet ordinateur : on se reconnecte tout seul, sans bruit (OBS fermé = rien ne se passe)
-  // (seulement si Chrome a déjà donné sa permission : sinon la demande s'afficherait sans que tu aies cliqué)
-  if (reglage.vu) permissionLocale().then(st => { if (st === 'granted' || st === 'inconnu') connecterWs().then(mettreLien).then(() => verifier()).catch(() => poser('deconnecte')); });
+  // (Edge répond « prompt » sans jamais rien demander : on tente quand même, sauf refus net)
+  if (reglage.vu) permissionLocale().then(st => { if (st !== 'denied') connecterWs().then(mettreLien).then(() => verifier()).catch(() => poser('deconnecte')); });
 })();
