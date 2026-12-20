@@ -427,7 +427,11 @@ function majCarte(id) {
     else {
       const res = q.h ? `${q.h}p` : '?', debit = q.kbps ? `${(q.kbps / 1000).toFixed(1).replace('.', ',')} Mb/s` : '';
       const bon = q.h >= 720 && q.kbps >= 1500, moyen = q.h >= 480 && q.kbps >= 600;
-      qe.innerHTML = `<span class="voyant ${bon ? 'ok' : moyen ? 'att' : 'ko'}"></span>${res} ${debit} · ${bon ? 'bonne image' : moyen ? 'image moyenne' : 'connexion faible'}`;
+      // la qualité mesurée est celle que l'invité ENVOIE, et il envoie ce qu'on lui demande : en coulisses, personne ne lui
+      // demande la grande image (seulement des aperçus légers), donc « 360p · 0,9 Mb/s » y est normal. On ne juge qu'à l'antenne.
+      if (!q.h) qe.innerHTML = `<span class="voyant ok"></span>Micro seul (pas d'image)`;
+      else if (!enDirect && id !== ID_HOTE && !camsLocales.has(id)) qe.innerHTML = `<span class="voyant"></span>${res} ${debit} · aperçu léger en coulisses (pleine qualité une fois dans le live)`;
+      else qe.innerHTML = `<span class="voyant ${bon ? 'ok' : moyen ? 'att' : 'ko'}"></span>${res} ${debit} · ${bon ? 'bonne image' : moyen ? 'image moyenne' : 'connexion faible'}`;
     }
     const cp = coupesInvites.get(id);
     const txt = cp ? [cp.mic ? 'micro' : '', cp.cam ? 'caméra' : ''].filter(Boolean).join(' et ') : '';
