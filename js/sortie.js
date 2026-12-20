@@ -1172,6 +1172,13 @@ addEventListener('message', e => {
       if (t.iframe && !t.ecran && e.source === t.iframe.contentWindow) {
         const r = lireTaille(d.stats);
         if (r && (!t.res || t.res.w !== r.w || t.res.h !== r.h)) { t.res = r; appliquerCadre(t); }
+        // invité au micro seul (sans caméra) : la salle est connectée mais ne donne aucune image.
+        // Après quelques secondes, son initiale remplace « Connexion… » (comme une caméra coupée par la régie).
+        if (r) { t.sonSeulDepuis = 0; t.el.classList.remove('sans-image'); }
+        else if (/audio/i.test(JSON.stringify(d.stats))) {
+          t.sonSeulDepuis = t.sonSeulDepuis || Date.now();
+          if (Date.now() - t.sonSeulDepuis > 4000) t.el.classList.add('sans-image');
+        }
         break;
       }
     }

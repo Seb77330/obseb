@@ -702,10 +702,12 @@ body.vertical.st-cinema #sous-titres > div { font-size: 42px; white-space: norma
 
 /* Caméra coupée par la régie : l'image disparaît, l'initiale de la personne la remplace */
 .tuile.cam-off iframe { visibility: hidden; }
-.tuile.cam-off::before { content: attr(data-initiale); position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+.tuile.cam-off::before, .tuile.sans-image::before { content: attr(data-initiale); position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
   font: 700 clamp(40px, 9vw, 140px)/1 var(--police-titre, inherit); color: rgba(255,255,255,.9);
   background: radial-gradient(circle at 50% 45%, rgba(255,255,255,.10), rgba(0,0,0,.85)); z-index: 1; }
-.tuile.cam-off .nom { z-index: 2; }
+.tuile.cam-off .nom, .tuile.sans-image .nom { z-index: 2; }
+.tuile.sans-image .attente { font-size: 0; }
+.tuile.sans-image iframe { visibility: hidden; }   /* rien à voir ; le son continue */
 
 /* Scène « Vidéo » : une vidéo, une image ou un lecteur en plein écran, au-dessus du plateau */
 #media-plein { position: absolute; inset: 0; z-index: 30; background: #000; transition: opacity .5s ease; overflow: hidden; }
