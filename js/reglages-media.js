@@ -68,7 +68,7 @@ function ReglagesMedia({ boite, cle, texteBouton = 'Démarrer ma caméra', surDe
     if (n) { n.hidden = eclat <= 1; n.textContent = 'Ta pièce est sombre : ton image est éclaircie automatiquement. Une lampe face à toi, c\'est encore mieux.'; }
   }
   try { choix = JSON.parse(localStorage.getItem(cle) || '{}'); } catch (e) { /* rien */ }
-  let camEchec = '';
+  let camEchec = '', micEvite = '', mainsLibresEvite = false;   // une seule tentative (pas de boucle si l'autre micro refuse de s'ouvrir)
   if (choix.camForcee) { delete choix.cam; delete choix.camForcee; }   // micro seul imposé la dernière fois : on retente la caméra
 
   function arreter() {
@@ -126,6 +126,16 @@ function ReglagesMedia({ boite, cle, texteBouton = 'Démarrer ma caméra', surDe
     choix.h = (s && (s.width && s.height ? Math.min(s.width, s.height) : s.height)) || 0;   // ce que la caméra donne ici (pour l'affichage seulement : la salle demande toujours le mieux, voir urlPublier)
     // liste des appareils (les noms n'apparaissent qu'une fois l'accès autorisé)
     const app = await navigator.mediaDevices.enumerateDevices();
+    // micro « mains libres » d'un casque Bluetooth (Windows : « Hands-Free », « AG Audio ») : s'il est pris, le casque passe en mode appel
+    // (son mono, faible, parfois muet, pour la personne ET pour ce qu'elle entend). Choisi d'office : on prend un autre micro s'il y en a un.
+    const MAINS_LIBRES = /hands[- ]?free|mains[- ]libres|\bAG Audio\b/i;
+    const micActuel = app.find(d => d.kind === 'audioinput' && d.deviceId === choix.mic);
+    if (micActuel && MAINS_LIBRES.test(micActuel.label) && !estMobile()) {
+      const autre = app.find(d => d.kind === 'audioinput' && !['default', 'communications'].includes(d.deviceId) && d.label && !MAINS_LIBRES.test(d.label));
+      if (autre && !choix.micManuel && !mainsLibresEvite) { mainsLibresEvite = true; choix.mic = autre.deviceId; micEvite = nomAppareil(micActuel.label); return ouvrir(); }
+      aide.textContent = 'Ce micro est celui d\'un casque Bluetooth : le casque passe en mode appel et le son devient faible et mono. Choisis un autre micro si tu peux.';
+    }
+    if (micEvite) { aide.textContent = `Micro du casque Bluetooth évité (${micEvite}) : il dégrade le son. On prend ${nomAppareil(app.find(d => d.deviceId === choix.mic)?.label || '') || 'un autre micro'}.`; micEvite = ''; }
     const remplir = (sel, type, actuel) => {
       sel.innerHTML = '';
       app.filter(d => d.kind === type && d.deviceId !== 'communications').forEach((d, i) => {
@@ -175,7 +185,7 @@ function ReglagesMedia({ boite, cle, texteBouton = 'Démarrer ma caméra', surDe
   const noteBruit = () => { const n = boite.querySelector('.rm-bruit-note'); if (n && caseBruit) n.textContent = NOTE_BRUIT[caseBruit.value]; };
   if (caseBruit) { caseBruit.onchange = noteBruit; noteBruit(); }
   selCam.onchange = () => { choix.cam = selCam.value; delete choix.camForcee; ouvrir(); };
-  selMic.onchange = () => { choix.mic = selMic.value; ouvrir(); };
+  selMic.onchange = () => { choix.mic = selMic.value; choix.micManuel = true; ouvrir(); };
   boite.querySelector('.rm-go').onclick = () => {
     const cam = selCam.selectedOptions[0], mic = selMic.selectedOptions[0];
     // aucune caméra dans la liste (l'aperçu n'a pas pu s'ouvrir) : micro seul, jamais une caméra au hasard
