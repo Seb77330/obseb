@@ -260,10 +260,22 @@
   const niveauGlobal = () => !verif ? null : verif.some(p => p.niveau === 'ko') ? 'ko' : verif.some(p => p.niveau === 'att') ? 'att' : 'ok';
 
   /* « Démarrer le direct » / « Arrêter » de la régie pilotent aussi OBS (si l'option est cochée) */
+  const cleObs = async () => (((await requete('GetStreamServiceSettings')).streamServiceSettings || {}).key || '').trim();
   window.obsDemarrer = async () => {
-    if (!pret || !reglage.pilote || enStream) return;
+    if (!pret || !reglage.pilote) return;
+    // YouTube connecté à MESA : OBS doit envoyer sur la clé du live créé par MESA, jamais sur une autre (ex. un live programmé)
+    const p = PLATEFORMES_LIVE.find(x => x.id === 'youtube'), k = cleYoutubeMesa(), auto = !!(p && compte(p).auto && k);
+    if (enStream) {
+      if (!auto || (await cleObs()) === k) return;
+      // OBS diffuse déjà, mais vers une autre clé : on l'arrête, puis on repart sur la bonne (OBS refuse de changer la clé en plein streaming)
+      await requete('StopStream').catch(() => {});
+      for (let i = 0; i < 40; i++) { await new Promise(r => setTimeout(r, 250)); if (!(await requete('GetStreamStatus')).outputActive) break; }
+      enStream = false;
+    }
     // la clé du live YouTube créé par MESA doit être dans OBS AVANT le démarrage (sinon OBS part avec l'ancienne)
-    try { await mettreCle(); } catch (e) { /* le démarrage dira s'il manque la clé */ }
+    try { await mettreCle(); }
+    catch (e) { if (auto) throw new Error('OBS n\'a pas pris la clé de ton live YouTube (' + e.message + '). Rien n\'est parti.'); }
+    if (auto && (await cleObs()) !== k) throw new Error('OBS n\'a pas pris la clé de ton live YouTube. Rien n\'est parti : réessaie.');
     try { await requete('StartStream'); }
     catch (e) { throw new Error('OBS n\'a pas démarré : ' + (/key|cl[ée]/i.test(e.message) ? 'il manque la clé de stream (menu OBS de MESA)' : e.message)); }
     // OBS confirme en général en moins d'une seconde ; sinon on le dit, sans bloquer
