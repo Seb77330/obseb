@@ -575,7 +575,7 @@ addEventListener('message', e => {
   }
   if (d.loudness !== undefined) {
     for (const c of cartes.values()) {
-      if (c.iframe && e.source === c.iframe.contentWindow) { c.niveau = Math.max(c.niveau, niveauSonore(d)); break; }
+      if (c.iframe && e.source === c.iframe.contentWindow) { const n = niveauSonore(d); c.niveau = Math.max(c.niveau, n); if (n > 2) c.sonRecu = true; break; }
     }
   }
 });
@@ -587,6 +587,20 @@ setInterval(() => {
     if (bar) bar.style.backgroundSize = (bar.parentElement.clientWidth || 200) + 'px 100%';
   }
 }, 120);
+/* Invité présent depuis 30 s sans le moindre son reçu (micro coupé chez lui exclu) : on le dit sur sa carte,
+   plutôt que de découvrir en direct qu'on ne l'entend pas. */
+setInterval(() => {
+  for (const [id, c] of cartes) {
+    if (id === ID_HOTE || camsLocales.has(id) || estEcran(id)) continue;
+    const coupe = (coupesInvites.get(id) || {}).mic;
+    const muet = presents.has(id) && !coupe && !c.sonRecu && Date.now() - (arrivesA.get(id) || Date.now()) > 30000;
+    if (c.el.classList.contains('sans-son') === muet) continue;
+    c.el.classList.toggle('sans-son', muet);
+    let a = c.el.querySelector('.alerte-son');
+    if (muet && !a) { a = document.createElement('div'); a.className = 'alerte-son'; a.textContent = 'Aucun son reçu de cette personne. Demande-lui de vérifier son micro (bouton « Changer » sur sa page) et de ne pas être sur le même PC que toi.'; c.el.querySelector('.vu')?.after(a); }
+    if (!muet && a) a.remove();
+  }
+}, 3000);
 
 envoyer();
 garderEcranAllume();

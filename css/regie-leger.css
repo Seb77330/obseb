@@ -322,3 +322,7 @@ body.regie-simple #etat-studio:not(:has(> button:not(.pousse):not([data-niveau="
 #btn-ecoute-moi { padding: 4px 7px; min-width: 0; display: inline-flex; align-items: center; justify-content: center; margin-right: 4px; }
 #btn-ecoute-moi .ic { width: 16px; height: 16px; }
 #btn-ecoute-moi.primaire { background: var(--ui-accent); color: #111; }
+
+/* invité présent sans aucun son reçu */
+.participant.sans-son .vu { outline: 1px solid #ef5350; }
+.alerte-son { margin-top: 4px; font-size: 11.5px; line-height: 1.35; color: #ffb4ab; }
