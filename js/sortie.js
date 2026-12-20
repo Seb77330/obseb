@@ -326,7 +326,13 @@ function appliquerEtat(st) {
     }
   }
   for (const t of tuiles.values()) {
-    if (!t.ecran) { t.el.querySelector('.nom').textContent = (st.noms || {})[t.id] || ''; appliquerCadre(t); }
+    if (!t.ecran) {
+      const nom = (st.noms || {})[t.id] || '';
+      t.el.querySelector('.nom').textContent = nom; appliquerCadre(t);
+      // caméra coupée par la régie : l'initiale à la place de l'image (le son, lui, suit le bouton micro)
+      t.el.classList.toggle('cam-off', !!(st.camOff || {})[t.id]);
+      t.el.dataset.initiale = (nom.trim()[0] || '?').toUpperCase();
+    }
   }
 
   gererHabillages(st, scene);
