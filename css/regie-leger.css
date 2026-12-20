@@ -410,3 +410,7 @@ body.en-direct #liste .participant.antenne, body.en-direct #cams .participant.an
   .onglets .point { top: 6px; right: 6px; }
 }
 .onglet-intro { margin: 0 0 12px; padding: 10px 12px; border-radius: 10px; background: var(--ui-panel2); color: var(--ui-muted); font-size: 13px; line-height: 1.45; border-left: 3px solid var(--ui-accent); }
+#scenes [data-plan][draggable="true"] { cursor: grab; }
+#scenes .sc-glisse { opacity: .45; }
+#scenes .sc-cible { box-shadow: inset 4px 0 0 #3b82f6; }
+#scenes .sc-cible.sc-apres { box-shadow: inset -4px 0 0 #3b82f6; }
