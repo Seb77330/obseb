@@ -343,7 +343,8 @@ async function envoyerFichier(id) {
       const bout = octets.subarray(i * PAS, (i + 1) * PAS);
       let bin = '';
       for (let j = 0; j < bout.length; j += 8000) bin += String.fromCharCode.apply(null, bout.subarray(j, j + 8000));
-      ordre(maCamera, { sendData: { studioSebFichier: { id, i, n, type: p.type || 'audio/mpeg', d: btoa(bin) } }, type: 'pcs' });
+      const morceau = { sendData: { studioSebFichier: { id, i, n, type: p.type || 'audio/mpeg', d: btoa(bin) } }, type: 'pcs' };
+      ordre(maCamera, morceau); if (typeof ecouteSalle !== 'undefined') ordre(ecouteSalle, morceau);
     }
     const pct = Math.round(i / n * 100), s = envoisMusique.get(id);
     if (!s) return;                           // morceau retiré pendant l'envoi

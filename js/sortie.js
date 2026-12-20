@@ -25,7 +25,9 @@ const session = lireSession();
 const $ = s => document.querySelector(s);
 const tuiles = new Map();   // id -> { el, iframe, niveau, ecran }
 let etat = null;
-let hote = null;
+let hote = null, ecouteRegie = null;
+/* Un message vient-il de la régie (par ta caméra ou par l'écoute de la salle) ? */
+const deRegie = e => !!e.source && ((hote && e.source === hote.iframe?.contentWindow) || (ecouteRegie && e.source === ecouteRegie.contentWindow));
 
 /* ----- Mise à l'échelle 1920x1080 dans la fenêtre ----- */
 function echelle() {
@@ -1098,15 +1100,15 @@ addEventListener('message', e => {
   const d = e.data;
   if (!d || typeof d !== 'object') return;
   // 1) état envoyé par la régie via la caméra de l'hôte (seule source acceptée dans OBS)
-  if (hote && e.source === hote.iframe?.contentWindow && d.dataReceived && (d.dataReceived[CANAL] || d.dataReceived.studioSebSigne)) {
+  if (deRegie(e) && d.dataReceived && (d.dataReceived[CANAL] || d.dataReceived.studioSebSigne)) {
     // avec un lien récent (&sg=), seul un état signé par la régie est accepté
     etatVerifie(d.dataReceived, CANAL).then(st => { if (st && typeof st === 'object' && !(st.ts && st.ts < dernierEtatHote && st.ts > dernierEtatHote - 10000)) { dernierEtatHote = st.ts || dernierEtatHote; appliquerEtat(st); } });
     return;
   }
-  if (hote && e.source === hote.iframe?.contentWindow && d.dataReceived && d.dataReceived.studioSebFichier) { recevoirMorceau(d.dataReceived.studioSebFichier); return; }
+  if (deRegie(e) && d.dataReceived && d.dataReceived.studioSebFichier) { recevoirMorceau(d.dataReceived.studioSebFichier); return; }
   if (e.source === window.parent && window.parent !== window && d.studioSebFichier) { recevoirMorceau(d.studioSebFichier); return; }
   // sous-titres : envoyés par la régie (par la caméra de l'hôte, ou par la page qui m'intègre)
-  if ((hote && e.source === hote.iframe?.contentWindow && d.dataReceived && d.dataReceived.studioSebST) || (e.source === window.parent && window.parent !== window && d.studioSebST)) {
+  if ((deRegie(e) && d.dataReceived && d.dataReceived.studioSebST) || (e.source === window.parent && window.parent !== window && d.studioSebST)) {
     afficherST(d.studioSebST || d.dataReceived.studioSebST);
     return;
   }
@@ -1140,7 +1142,7 @@ addEventListener('message', e => {
 });
 
 /* ----- La sortie OBS signale sa présence à la régie (voyant « Sortie OBS ») ----- */
-if (!PREVIEW && !DEMO) setInterval(() => { if (hote) ordre(hote.iframe, { sendData: { studioSebSortie: { v: VERTICAL ? 1 : 0, besoin: fichierDemande() } }, type: 'rpcs' }); }, 3000);
+if (!PREVIEW && !DEMO) setInterval(() => { for (const f of [hote && hote.iframe, ecouteRegie]) if (f) ordre(f, { sendData: { studioSebSortie: { v: VERTICAL ? 1 : 0, besoin: fichierDemande() } }, type: 'rpcs' }); }, 3000);
 // dans un aperçu (chez un invité), c'est la page qui m'intègre qui demande le fichier à la régie
 if (PREVIEW && window.parent !== window) setInterval(() => { const b = fichierDemande(); if (b) window.parent.postMessage({ studioSebBesoin: b }, location.origin); }, 3000);
 
@@ -1177,6 +1179,16 @@ if (DEMO) {
 } else {
   hote = creerTuile(idHote(session), session.hote);
   appliquerEtat(etatParDefaut(session));
+  // L'état de la régie arrive aussi par son écoute de la salle (<salle>_regie), toujours là, même quand
+  // ta caméra n'est pas démarrée : sans elle, OBS ne savait ni qui est dans le live ni quelle scène jouer (aucun son).
+  if (!transportSession()) {
+    ecouteRegie = document.createElement('iframe');
+    ecouteRegie.allow = IFRAME_ALLOW;
+    ecouteRegie.setAttribute('aria-hidden', 'true');
+    ecouteRegie.style.cssText = 'position:fixed;left:-20px;top:-20px;width:2px;height:2px;opacity:0;pointer-events:none;border:0';
+    ecouteRegie.src = urlVoir(session, session.room + '_regie', { noaudio: true, novideo: true });
+    document.body.appendChild(ecouteRegie);
+  }
 }
 
 /* ----- Démo « vivante » (vitrine de l'accueil) : la parole passe d'une personne à l'autre,
