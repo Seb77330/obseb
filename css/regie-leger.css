@@ -317,3 +317,8 @@ body.regie-simple #etat-studio:not(:has(> button:not(.pousse):not([data-niveau="
 #se-media .se-gens:empty { display: none; }
 #se-type { margin-bottom: 2px; }
 #scene-infos select#si-apres { max-width: 180px; }
+
+/* « M'écouter » : une petite icône casque à côté de « Changer » (jaune quand tu t'entends) */
+#btn-ecoute-moi { padding: 4px 7px; min-width: 0; display: inline-flex; align-items: center; justify-content: center; margin-right: 4px; }
+#btn-ecoute-moi .ic { width: 16px; height: 16px; }
+#btn-ecoute-moi.primaire { background: var(--ui-accent); color: #111; }
