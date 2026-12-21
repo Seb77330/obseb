@@ -55,13 +55,15 @@
     </div>
   </div>`;
   document.body.append(secParam);
+  let surPageCam = null;   // la page « Caméra et micro » montre tout de suite les réglages
   const pageParam = nomP => {
+    if (nomP === 'cam' && surPageCam) surPageCam();
     secParam.querySelectorAll('.param-menu [data-p]').forEach(b => b.classList.toggle('actif', b.dataset.p === nomP));
     secParam.querySelectorAll('.param-pages > section').forEach(x => { x.hidden = x.dataset.p !== nomP; });
   };
   secParam.querySelectorAll('.param-menu [data-p]').forEach(b => b.onclick = () => pageParam(b.dataset.p));
   let fermerParamAvant = null;
-  const ouvrirParam = (nomP = 'cam') => { pageParam(nomP); secParam.hidden = false; secParam.querySelector('.param-fermer').focus(); };
+  const ouvrirParam = (nomP = 'cam') => { secParam.hidden = false; pageParam(nomP); secParam.querySelector('.param-fermer').focus(); };
   const fermerParam = () => { if (secParam.hidden) return; if (fermerParamAvant) fermerParamAvant(); secParam.hidden = true; };
   secParam.querySelector('.param-fermer').onclick = fermerParam;
   secParam.addEventListener('mousedown', e => { if (e.target === secParam) fermerParam(); });
@@ -266,7 +268,9 @@
   const ajouterCam = document.getElementById('cam-ajouter'), ajout = document.getElementById('cam-ajout');
   if (ajouterCam && ajout) secParam.querySelector('section[data-p="cameras"]').append(ajouterCam, ajout);
   // fermer la fenêtre pendant un réglage : ta caméra repart comme avant
-  fermerParamAvant = () => { if (!fenetre.hidden && typeof appareilsRetenus === 'function' && appareilsRetenus(CLE_CAM)) fermerReglages(); };
+  // fermer la fenêtre : les réglages choisis s'appliquent (ta caméra repart avec)
+  fermerParamAvant = () => { if (!fenetre.hidden) fenetre.querySelector('.rm-go')?.click(); };
+  surPageCam = () => { if (fenetre.hidden && !secParam.hidden) ouvrirReglages(); };
   const resume = secParam.querySelector('.param-resume'), carteCam = secParam.querySelector('.param-cam');
   const majParam = () => {
     const enMarche = !document.getElementById('cam-direct').hidden;
@@ -275,9 +279,17 @@
     secParam.querySelector('.param-changer').textContent = enMarche ? 'Changer ma caméra ou mon micro' : 'Allumer ma caméra';
     if (!fenetre.hidden) {
       ajouterVolume();
-      const avant = typeof appareilsRetenus === 'function' && appareilsRetenus(CLE_CAM);
-      if (avant && !fenetre.contains(annuler)) fenetre.append(annuler);
-      annuler.hidden = !avant;
+      annuler.hidden = true;
+      // deux colonnes : l'image, la caméra et le micro à gauche ; le reste à droite ; tout tient sans défiler
+      const rm = fenetre.querySelector('.rm');
+      if (rm && !rm.querySelector('.rm-col')) {
+        const g = document.createElement('div'), d = document.createElement('div'); g.className = 'rm-col rm-col-g'; d.className = 'rm-col rm-col-d';
+        const enfants = [...rm.children];
+        const fin = enfants.indexOf(rm.querySelector('.rm-vu'));
+        enfants.forEach((el, k) => (k <= fin ? g : d).append(el));
+        rm.append(g, d);
+        const go = rm.querySelector('.rm-go'); if (go) go.textContent = 'Appliquer';
+      }
     }
   };
   secParam.querySelector('.param-changer').onclick = ouvrirReglages;
