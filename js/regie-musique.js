@@ -255,10 +255,13 @@ $('#mu-aleatoire').onclick = () => {
 $('#mu-baisse').checked = !!etat.musiqueBaisse;
 $('#mu-baisse').onchange = e => { etat.musiqueBaisse = e.target.checked; envoyer(); };
 
-/* ---------- Effets sonores : fabriqués par le navigateur, ils passent dans le live par-dessus la musique ---------- */
+/* ---------- Effets sonores : de vrais sons (sons/, CC0), ils passent dans le live par-dessus la musique ---------- */
 const ICONES_EFFETS = {
   applaudissements: '<path d="M8.2 13.2 5.4 9.6a1.3 1.3 0 0 1 2-1.6l2.7 3.3M10.1 11.3 7.3 7.7a1.3 1.3 0 0 1 2-1.6l3 3.8M12.3 9.9l-1.6-2a1.3 1.3 0 0 1 2-1.6l3.4 4.3 .3-2.3a1.3 1.3 0 0 1 2.6.4l-.6 5.3a6 6 0 0 1-10.6 3.2l-2.2-2.8a1.3 1.3 0 0 1 2-1.6l.6.8M17 2.8v1.8M20.6 4.2l-1.2 1.3M13.4 2.9l.5 1.6"/>',
   tambour: '<ellipse cx="12" cy="10.5" rx="7.5" ry="3"/><path d="M4.5 10.5v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-6M3.5 3.5l6 4.6M20.5 3.5l-6 4.6M8 13.2v6M16 13.2v6"/>',
+  hourra: '<path d="M12 3v3M5.6 5.6l2.1 2.1M18.4 5.6l-2.1 2.1"/><circle cx="12" cy="14.5" r="6"/><path d="M9.2 13.5h.01M14.8 13.5h.01M9.3 16.3a3.2 3.2 0 0 0 5.4 0"/>',
+  rires: '<circle cx="12" cy="12" r="8.7"/><path d="M8 10h.01M16 10h.01M7.6 13.2a4.6 4.6 0 0 0 8.8 0z"/>',
+  ooh: '<circle cx="12" cy="12" r="8.7"/><path d="M8.5 9.5h.01M15.5 9.5h.01"/><circle cx="12" cy="15" r="1.8"/>',
   tada: '<path d="M12 3.2l2.6 5.4 5.9.8-4.3 4.1 1.1 5.9L12 16.6l-5.3 2.8 1.1-5.9-4.3-4.1 5.9-.8z"/>',
   ding: '<circle cx="12" cy="12" r="8.7"/><path d="M7.9 12.4l2.8 2.8 5.5-5.7"/>',
   buzzer: '<circle cx="12" cy="12" r="8.7"/><path d="M9 9l6 6M15 9l-6 6"/>',

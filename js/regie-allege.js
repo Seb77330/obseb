@@ -173,10 +173,6 @@
     secIntro.querySelectorAll('[data-io]').forEach(b => b.onclick = () => montrer(b.dataset.io));
     const ouvrirIntro = sc => { if (!simple()) return; ouvrirOnglet('introoutro'); montrer(sc); };
     window.ouvrirChoixHabillage = sc => ouvrirIntro(sc === 'fin' || (typeof etat === 'object' && etat.scene === 'fin') ? 'fin' : 'intro');
-    document.getElementById('scenes')?.addEventListener('click', e => {
-      const b = e.target.closest('[data-scene]'); if (!b) return;
-      if (b.dataset.scene === 'intro' || b.dataset.scene === 'fin') ouvrirIntro(b.dataset.scene);
-    });
     montrer(typeof etat === 'object' && etat.scene === 'fin' ? 'fin' : 'intro');
   }
 

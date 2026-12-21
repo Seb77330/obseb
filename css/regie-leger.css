@@ -778,3 +778,7 @@ body.regie-simple #scenes > .sc-plus { width: 40px !important; min-width: 40px; 
 body.regie-simple #scenes > .sc-plus b { font-size: 0 !important; }
 body.regie-simple #scenes > .sc-plus b::before { content: "+"; font-size: 20px; font-weight: 500; }
 body.regie-simple #scenes > .sc-plus .sc-vue { display: none !important; }
+/* le petit crayon des scènes : visible, lisible, même sur la scène choisie */
+body.regie-simple #scenes .sc-mod { place-items: center; background: rgba(255,255,255,.12) !important; color: inherit !important; border-radius: 50%; font-size: 12px; line-height: 1; border: 0 !important; box-shadow: none !important; }
+body.regie-simple #scenes button.actif .sc-mod { background: rgba(0,0,0,.18) !important; color: #14161B !important; }
+body.regie-simple #scenes .sc-mod:hover { background: rgba(255,255,255,.28) !important; }

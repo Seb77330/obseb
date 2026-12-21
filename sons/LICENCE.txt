@@ -1,0 +1,2 @@
+Effets sonores : SFXMint (https://sfxmint.com), licence CC0 1.0 (domaine public, usage commercial libre, sans attribution).
+Source : jeu de données Hugging Face flreey/sfxmint-cc0-sound-effects. Sons générés par IA (Stable Audio), puis coupés et mis au même volume pour MESA.

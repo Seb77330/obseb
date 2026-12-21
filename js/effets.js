@@ -1,16 +1,30 @@
 /* MESA : effets sonores.
-   Ils sont fabriqués par le navigateur au moment du clic : aucun fichier à charger, aucun droit d'auteur.
+   De vrais sons enregistrés (dossier sons/, licence CC0) ; s'ils ne se chargent pas, le navigateur les fabrique.
    Chaque recette reçoit (ctx, sortie, t) : elle branche ses sons sur « sortie » à partir de l'instant t. */
 'use strict';
 
 const EFFETS = [
   ['applaudissements', 'Applaudissements'],
-  ['tambour', 'Roulement'],
+  ['hourra', 'Hourra'],
+  ['rires', 'Rires'],
+  ['ooh', 'Ooh'],
   ['tada', 'Ta-da'],
   ['ding', 'Bonne réponse'],
   ['buzzer', 'Mauvaise réponse'],
   ['whoosh', 'Whoosh'],
 ];
+/* De vrais sons enregistrés (sons/, licence CC0) ; les recettes plus bas ne servent que s'ils ne se chargent pas */
+const FICHIERS_EFFETS = {
+  applaudissements: 'applaudissements', hourra: 'hourra', rires: 'rires', ooh: 'ooh',
+  tada: 'tada', ding: 'bonne-reponse', buzzer: 'mauvaise-reponse', whoosh: 'whoosh',
+};
+const tamponsEffets = {};
+function chargerEffet(ctx, nom) {
+  const f = FICHIERS_EFFETS[nom]; if (!f) return Promise.resolve(null);
+  if (!tamponsEffets[nom]) tamponsEffets[nom] = fetch('sons/' + f + '.mp3').then(r => r.ok ? r.arrayBuffer() : Promise.reject())
+    .then(a => ctx.decodeAudioData(a)).catch(() => { delete tamponsEffets[nom]; return null; });
+  return tamponsEffets[nom];
+}
 
 const bruits = new WeakMap();
 function bruitBlanc(ctx) {
@@ -138,7 +152,7 @@ let ctxEffets = null;
 /* Joue un effet tout de suite. volume : de 0 à 1. Rend false si le navigateur n'a pas pu. */
 function jouerEffet(nom, volume = 0.7) {
   const recette = RECETTES[nom];
-  if (!recette) return false;
+  if (!recette && !FICHIERS_EFFETS[nom]) return false;
   try {
     ctxEffets = ctxEffets || new (window.AudioContext || window.webkitAudioContext)();
     if (ctxEffets.state === 'suspended') ctxEffets.resume().catch(() => {});
@@ -146,8 +160,13 @@ function jouerEffet(nom, volume = 0.7) {
     sortie.gain.value = Math.max(0, Math.min(1, volume));
     limiteur.threshold.value = -8; limiteur.knee.value = 6; limiteur.ratio.value = 12; limiteur.attack.value = 0.003; limiteur.release.value = 0.15;
     sortie.connect(limiteur).connect(ctxEffets.destination);
-    recette(ctxEffets, sortie, ctxEffets.currentTime + 0.04);
-    setTimeout(() => { try { sortie.disconnect(); limiteur.disconnect(); } catch (e) { /* déjà débranché */ } }, 6500);
+    const debrancher = ms => setTimeout(() => { try { sortie.disconnect(); limiteur.disconnect(); } catch (e) { /* déjà débranché */ } }, ms);
+    chargerEffet(ctxEffets, nom).then(tampon => {
+      if (tampon) {
+        const src = ctxEffets.createBufferSource(); src.buffer = tampon; src.connect(sortie); src.start();
+        debrancher(tampon.duration * 1000 + 500);
+      } else if (recette) { recette(ctxEffets, sortie, ctxEffets.currentTime + 0.04); debrancher(6500); }
+    });
     return true;
   } catch (e) { return false; }
 }
