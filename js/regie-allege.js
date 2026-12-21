@@ -199,6 +199,20 @@
     if (!ouverte) return;
     if (!fenetre.contains(croix)) fenetre.prepend(titre, croix);
     ajouterVolume();
+    // ton avatar et tes autres caméras : rangés ici, plus dans les coulisses
+    if (!fenetre.querySelector('.rm-plus')) {
+      const plus = document.createElement('div'); plus.className = 'rm-plus';
+      const avatar = document.querySelector('.pli-avatar');
+      if (avatar) plus.append(avatar);
+      const ajouter = document.getElementById('cam-ajouter'), ajout = document.getElementById('cam-ajout');
+      if (ajouter && ajout) {
+        const pli = document.createElement('details'); pli.className = 'pli-cameras';
+        pli.innerHTML = '<summary>📷 Mes autres caméras</summary>';
+        pli.append(ajouter, ajout);
+        plus.append(pli);
+      }
+      fenetre.append(plus);
+    }
   };
   new MutationObserver(majFenetre).observe(fenetre, { attributes: true, attributeFilter: ['hidden'], childList: true });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !fenetre.hidden && simple()) fermerReglages(); });
@@ -216,6 +230,23 @@
   };
   new MutationObserver(ajouterRoue).observe(zoneMoi, { childList: true, subtree: true });
   ajouterRoue();
+
+  /* Inviter : le lien (déjà copié), et deux façons de l'envoyer. Le code à scanner reste à un clic. */
+  const pop = document.getElementById('invite-pop');
+  if (pop && !pop.querySelector('.inv-envoyer')) {
+    const tete = pop.querySelector('.inv-tete'), ligne = pop.querySelector('.inv-ligne');
+    if (tete) tete.innerHTML = '<b>Ton lien d\'invitation est copié</b><span>Colle-le à tes invités, où tu veux.</span>';
+    if (tete && ligne) tete.after(ligne);
+    const envoyer = document.createElement('div'); envoyer.className = 'inv-envoyer';
+    envoyer.innerHTML = '<span>Ou envoie-le par</span>';
+    const wa = document.getElementById('inv-whatsapp'), mail = document.getElementById('inv-mail');
+    if (wa) envoyer.append(wa);
+    if (mail) envoyer.append(mail);
+    const qrBtn = document.createElement('button'); qrBtn.type = 'button'; qrBtn.className = 'inv-qr-btn'; qrBtn.textContent = 'Code à scanner';
+    qrBtn.onclick = e => { e.stopPropagation(); pop.classList.toggle('qr-ouvert'); };
+    if (!document.getElementById('inv-qr-bloc')?.hidden) envoyer.append(qrBtn);
+    (ligne || tete).after(envoyer);
+  }
 
   /* Au passage Essentiel ⇄ Tout : l'onglet ouvert reste cohérent */
   let etaitSimple = simple();
