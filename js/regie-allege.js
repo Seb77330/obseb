@@ -7,7 +7,7 @@
 (() => {
   // [id, nom, ce que c'est, famille] ; l'ordre est celui de la grille
   const OUTILS = [
-    ['@visuel', 'Infos et look du live', 'Nom, date, thème, couleurs, logo, finitions', 'Ton live'],
+    ['@visuel', 'Infos et look du live', 'Nom, date, thème, couleurs, logo', 'Ton live'],
     ['introoutro', 'Intro et outro', 'Le visuel du début et de la fin', 'Ton live'],
     ['comptes', 'Diffusion', 'YouTube, Twitch, OBS', 'Ton live'],
     ['quiz', 'Quiz', 'Une question au public', 'Avec ton public'],
@@ -114,18 +114,21 @@
     watch: SVG('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/>'),
     introoutro: IC_INTRO
   };
+  /* Une liste par famille : chaque famille a sa couleur, chaque outil une ligne (icône, nom, phrase, ›) */
+  const TEINTES = { 'Ton live': 'ambre', 'Avec ton public': 'violet', 'Pendant le live': 'vert', 'Le texte à l’écran': 'bleu', "Le texte à l'écran": 'bleu' };
+  const CHEVRON = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
   let famille = '', rangee = null;
   OUTILS.forEach(([id, nom, court, fam]) => {
     if (fam !== famille) {
       famille = fam;
-      const h = document.createElement('h4'); h.className = 'outils-famille'; h.textContent = fam; grille.appendChild(h);
-      rangee = document.createElement('div'); rangee.className = 'outils-rangee'; grille.appendChild(rangee);
+      const g = document.createElement('div'); g.className = 'outils-groupe teinte-' + (TEINTES[fam] || 'ambre');
+      g.innerHTML = `<span class="outils-famille">${fam}</span><div class="outils-rangee"></div>`;
+      grille.appendChild(g); rangee = g.querySelector('.outils-rangee');
     }
     const vrai = id === '@visuel' ? document.getElementById('btn-visuel') : id === 'chatecran' ? nav.querySelector('button[data-tab="chat"]') : nav.querySelector(`button[data-tab="${id}"]`);
     const b = document.createElement('button'); b.type = 'button'; b.dataset.vers = id; b.title = court;
     const ic = ICONES[id] || (vrai && vrai.querySelector('svg') ? vrai.querySelector('svg').outerHTML : '');
-    if (id === '@visuel') b.className = 'outil-large';
-    b.innerHTML = `${ic}<b>${nom}</b><small>${court}</small>`;
+    b.innerHTML = `<span class="pastille">${ic}</span><span class="txt"><b>${nom}</b><small>${court}</small></span>${CHEVRON}`;
     rangee.appendChild(b);
   });
   const dernier = [...document.querySelectorAll('#col-droite .onglet')].pop();
@@ -162,6 +165,15 @@
     fins.onclick = () => { const o = titres.classList.toggle('fins-ouverts'); fins.setAttribute('aria-expanded', String(o)); fins.querySelector('.signe').textContent = o ? '\u2212' : '+'; };
     const ancre = titres.querySelector('.grille2');
     if (ancre) ancre.after(fins); else titres.append(fins);
+    /* Il ne restait que le texte défilant derrière : on l'affiche franchement, sans « Réglages fins » */
+    const def = titres.querySelector('#pli-defilant');
+    if (def) {
+      fins.remove();
+      def.classList.remove('fin'); def.classList.add('ecran-defilant'); def.open = true;
+      def.querySelector('summary').addEventListener('click', e => e.preventDefault());
+      const bdb = titres.querySelector('.bdb');
+      (bdb || ancre || titres.lastElementChild).after(def);
+    }
   }
 
   /* Un bouton « Réglages fins » : tout ce qui le suit dans l'onglet reste replié tant qu'on ne l'ouvre pas */
