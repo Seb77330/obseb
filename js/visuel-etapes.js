@@ -8,6 +8,8 @@
   const Q = new URLSearchParams(location.search);
   if (Q.get('panneau') !== '1' || !document.body.classList.contains('page-visuel') || window.parent === window) return;
   document.body.classList.add('vp-etapes');
+  /* « Quand » (tout de suite ou programmé) se règle dans Diffusion, avec YouTube ; plus ici */
+  { const st = document.createElement('style'); st.textContent = 'body.vp-etapes .quand, body.vp-etapes #f-limite, body.vp-etapes label[for="f-limite"] { display: none !important; }'; document.head.appendChild(st); }
 
   const parler = m => window.parent.postMessage(m, location.origin);
 
@@ -27,18 +29,18 @@
       { pli: 'Police des titres', els: [blocDe('#polices')] },
       { pli: 'Logo et image de fond', els: [blocDe('.depots')] },
       { els: ['#opt-obs'] }] };
-  const FINITIONS = { id: 'finitions', ids: ['musiques', 'textes'], nom: 'Finitions', titre: 'Musiques et textes', aide: 'Facultatif. Tout est déjà prêt : change seulement ce que tu veux.',
-    parts: [{ sous: 'Musiques de l\'intro et de l\'outro', els: [blocDe('.sons')] }, { sous: 'Textes', els: [], textes: true }] };
+  const FINITIONS = { id: 'finitions', ids: ['musiques', 'textes'], nom: 'Textes', titre: 'Les textes à l\'écran', aide: 'Facultatif : tout est déjà prêt.',
+    parts: [{ els: [], textes: true }] };
   const QUAND = { id: 'titre', ids: ['titre', 'quand'], nom: 'Quand', titre: 'Quand a lieu le live ?', aide: 'Facultatif : programmer prévient tes invités.', parts: [{ els: ['.quand', '#f-limite'] }] };
   /* un live déjà créé : ses infos d'abord (nom, toi, date, textes), puis le look, puis les musiques */
-  const INFOS = { id: 'infos', ids: ['infos', 'titre', 'quand', 'textes'], nom: 'Infos', titre: 'Ton live', aide: 'Son nom, le tien, et quand il a lieu.',
-    parts: [{ els: [], textes: true }, { sous: 'Quand ?', els: ['.quand', '#f-limite'] }] };
+  const INFOS = { id: 'infos', ids: ['infos', 'titre', 'quand', 'textes'], nom: 'Infos', titre: 'Ce qui s\'affiche à l\'écran', aide: 'Le titre de l\'intro et du bandeau, et ton nom.',
+    parts: [{ els: [], textes: true }] };
   const MUSIQUES = { id: 'finitions', ids: ['musiques', 'finitions'], nom: 'Musiques', titre: 'Musiques de l\'intro et de l\'outro', aide: 'Facultatif : tout est déjà prêt.',
     parts: [{ els: [blocDe('.sons')] }] };
   // un live tout neuf : son nom et sa date d'abord (le reste peut attendre), et on peut terminer à tout moment
-  const DEPART = { id: 'depart', ids: ['depart', 'titre', 'quand'], nom: 'Nom et date', titre: 'Comment s\'appelle ton live ?', aide: 'Ton public le voit dans l\'intro et en bas de l\'écran. Tu pourras le changer quand tu veux.',
-    parts: [{ nomLive: true, els: [] }, { sous: 'Quand ?', els: ['.quand', '#f-limite'] }] };
-  const ETAPES = nouveau ? [DEPART, LOOK, FINITIONS] : [INFOS, LOOK, MUSIQUES];
+  const DEPART = { id: 'depart', ids: ['depart', 'titre', 'quand'], nom: 'Titre', titre: 'Comment s\'appelle ton live ?', aide: 'Ton public le voit dans l\'intro et en bas de l\'écran. Tu pourras le changer quand tu veux.',
+    parts: [{ nomLive: true, els: [] }] };
+  const ETAPES = nouveau ? [DEPART, LOOK, FINITIONS] : [INFOS, LOOK];
   const iTheme = ETAPES.indexOf(LOOK);
 
   const corps = $('.creation-choix .choix-corps');
@@ -83,8 +85,7 @@
     setTimeout(() => champ.focus(), 300);
     /* ton nom (à l'écran : « avec … ») et ton compte (à la fin), retenus pour tes prochains lives */
     pane.insertAdjacentHTML('beforeend', `<h3 class="vp-sous">Et toi ?</h3>
-      <div class="vp-qui"><label class="vp-champ"><span>Ton prénom ou pseudo</span><input type="text" class="vp-hote" maxlength="28" placeholder="Ex. Alex"></label>
-      <label class="vp-champ"><span>Ton compte (facultatif)</span><input type="text" class="vp-handle" maxlength="40" placeholder="Ex. @ta_chaine"></label></div>`);
+      <div class="vp-qui"><label class="vp-champ"><span>Ton prénom ou pseudo</span><input type="text" class="vp-hote" maxlength="28" placeholder="Ex. Alex"></label></div>`);
     const relier = (sel, cible) => {
       const a = pane.querySelector(sel), b = $(cible); if (!a || !b) return;
       a.value = b.value;
@@ -100,7 +101,6 @@
     <div class="vp-groupe">
       <div class="vp-place" data-place="titre"></div>
       <div class="vp-place" data-place="hote"></div>
-      <div class="vp-place" data-place="handle"></div>
     </div>
     <details class="vp-groupe vp-plus"><summary>Plus de textes</summary>
       <h3>Intro</h3>
@@ -129,9 +129,8 @@
     const l = document.createElement('label'); l.className = 'vp-champ'; l.innerHTML = `<span>${esc(label)}</span>`;
     l.appendChild(el); cible.replaceWith(l);
   };
-  placer('titre', '#f-titre', 'Titre du live');
+  placer('titre', '#f-titre', 'Titre à l\'écran');
   placer('hote', '#f-hote', 'Ton nom');
-  placer('handle', '#f-handle', 'Ton compte');
   paneTextes.querySelectorAll('input[data-texte]').forEach(inp => {
     const k = inp.dataset.texte;
     inp.value = (brouillon.textes && brouillon.textes[k]) || '';
