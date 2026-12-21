@@ -7,7 +7,7 @@
 (() => {
   // [id, nom, ce que c'est, famille] ; l'ordre est celui de la grille
   const OUTILS = [
-    ['@visuel', 'Infos et look du live', 'Nom, date, thème, couleurs, logo', 'Ton live'],
+    ['@visuel', 'Infos et visuel du live', 'Titre à l\'écran, thème, couleurs, logo', 'Ton live'],
     ['introoutro', 'Intro et outro', 'Le visuel du début et de la fin', 'Ton live'],
     ['comptes', 'Diffusion', 'YouTube, Twitch, OBS', 'Ton live'],
     ['quiz', 'Quiz', 'Une question au public', 'Avec ton public'],
