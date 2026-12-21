@@ -120,6 +120,28 @@
     if (typeof avantInfos === 'function') window.majInfosScene = function () { const r = avantInfos.apply(this, arguments); majChoix(); return r; };
     window.ouvrirChoixHabillage = () => { majChoix(); zone.scrollIntoView({ block: 'nearest' }); };
     majChoix();
+    // 3 visuels d'abord (les gratuits, et celui choisi s'il est plus loin), puis « Afficher plus »
+    let toutVoir = false;
+    const limiter = liste => {
+      const cartes = [...liste.querySelectorAll('.hb-carte')];
+      const gratuits = cartes.filter(c => !c.classList.contains('verrou'));
+      const premiers = new Set((gratuits.length >= 3 ? gratuits : cartes).slice(0, 3));
+      const actif = cartes.find(c => c.classList.contains('actif')); if (actif) premiers.add(actif);
+      cartes.forEach(c => c.classList.toggle('hb-cache', !toutVoir && !premiers.has(c)));
+      let plus = liste.querySelector('.hb-plus');
+      const caches = cartes.length - premiers.size;
+      if (caches <= 0) { if (plus) plus.remove(); return; }
+      if (!plus) {
+        plus = document.createElement('button'); plus.type = 'button'; plus.className = 'hb-plus';
+        plus.onclick = e => { e.stopPropagation(); toutVoir = !toutVoir; zone.querySelectorAll('.hb-choix').forEach(limiter); };
+      }
+      plus.textContent = toutVoir ? 'Afficher moins' : `Afficher plus (${caches})`;
+      if (liste.lastElementChild !== plus) liste.append(plus);
+    };
+    zone.querySelectorAll('.hb-choix').forEach(liste => {
+      limiter(liste);
+      new MutationObserver(() => limiter(liste)).observe(liste, { childList: true });
+    });
   }
 
   /* « Baisser les autres » n'existe plus : toujours coupé */

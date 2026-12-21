@@ -667,3 +667,13 @@ body.regie-simple #invite-pop .inv-tete { display: grid; gap: 2px; }
 body.regie-simple #invite-pop .inv-tete span { color: var(--ui-muted); font-size: 12.5px; }
 body.regie-simple #invite-pop .inv-envoyer > span { flex: 0 0 100%; }
 body.regie-simple #invite-pop .inv-envoyer .inv-lien-btn, body.regie-simple #invite-pop .inv-qr-btn { flex: 0 0 auto; width: auto !important; min-height: 28px; margin: 0; }
+/* intros et outros : 3 d'abord, puis « Afficher plus » */
+body.regie-simple #choix-scene .hb-carte.hb-cache { display: none !important; }
+body.regie-simple #choix-scene .hb-plus { flex: 0 0 auto; align-self: center; height: 34px; padding: 0 14px; border: 1px solid var(--ui-line2, #3A404C); border-radius: 999px; background: none; color: var(--ui-text); font-size: 12.5px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+body.regie-simple #choix-scene .hb-plus:hover { border-color: var(--ui-accent); color: var(--ui-accent); }
+/* l'écran ne bouge plus d'une scène à l'autre : la zone sous les scènes a toujours la même hauteur */
+@media (min-width: 1001px) {
+  body.regie-simple:not(.visuel-ouvert):not(.visuel-creation) #scene-tiroir { flex: 0 0 172px; height: 172px; min-height: 172px; max-height: 172px; overflow-y: auto; overflow-x: hidden; align-content: flex-start; align-items: flex-start; box-sizing: border-box; }
+  body.regie-simple:not(.visuel-ouvert):not(.visuel-creation) #scene-tiroir .scene-infos { row-gap: 6px; }
+  body.regie-simple #choix-scene .hb-choix > .hb-carte { flex-basis: 118px; }
+}
