@@ -70,6 +70,44 @@
     if (ancre) ancre.after(fins); else titres.append(fins);
   }
 
+  /* « Baisser les autres » n'existe plus : toujours coupé */
+  const att = document.getElementById('attenuer');
+  if (att) { att.checked = false; if (typeof etat === 'object' && etat.attenuer) { etat.attenuer = false; if (typeof envoyer === 'function') envoyer(); } const l = att.closest('label'); if (l) l.remove(); }
+
+  /* « Qui parle » : rangé dans les Réglages fins des Titres */
+  const sur = document.getElementById('surbrillance');
+  const finsBtn = titres && titres.querySelector('.btn-fins');
+  if (sur && finsBtn) {
+    const l = sur.closest('label');
+    if (l) {
+      l.className = 'ligne-case'; l.removeAttribute('style');
+      l.innerHTML = ''; l.append(sur, document.createTextNode(' '));
+      const t = document.createElement('span'); t.innerHTML = '<b>Un cadre autour de qui parle</b>'; l.append(t);
+      finsBtn.after(l);
+    }
+  }
+
+  /* Plein écran : une petite icône en bas à droite de l'image, comme sur un lecteur vidéo */
+  const plein = document.getElementById('cam-plein');
+  const cadre = document.querySelector('#moniteur .cadre169');
+  if (plein && cadre) {
+    const l = plein.closest('label'); if (l) { l.hidden = true; l.style.display = 'none'; }
+    const ic = document.createElement('button'); ic.type = 'button'; ic.className = 'btn-plein';
+    const dessiner = () => {
+      const on = plein.checked;
+      ic.setAttribute('aria-pressed', String(on));
+      ic.setAttribute('aria-label', on ? 'Caméras dans un cadre' : 'Caméras en plein écran');
+      ic.title = on ? 'Remettre les caméras dans un cadre' : 'Caméras en plein écran, bord à bord';
+      ic.innerHTML = on
+        ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>'
+        : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
+    };
+    ic.onclick = () => { plein.click(); dessiner(); };
+    plein.addEventListener('change', dessiner);
+    setInterval(() => { if ((ic.getAttribute('aria-pressed') === 'true') !== plein.checked) dessiner(); }, 1000);
+    dessiner(); cadre.append(ic);
+  }
+
   /* Au passage Essentiel ⇄ Tout : l'onglet ouvert reste cohérent */
   let etaitSimple = simple();
   new MutationObserver(() => {

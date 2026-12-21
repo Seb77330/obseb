@@ -507,8 +507,6 @@ body.regie-simple [data-onglet="habillage"]:not(.fins-ouverts) .btn-fins ~ * { d
 body:not(.regie-simple) #col-droite .onglets button.que-allege { display: none !important; }
 /* Une seule régie : ce qui n'était que dans « Tout » reste à portée */
 body.regie-simple #scenes [data-modescene="reaction"], body.regie-simple #scenes [data-modescene="jeu"] { display: revert !important; }
-body.regie-simple label.coche:has(#cam-plein), body.regie-simple label.coche:has(#surbrillance),
-body.regie-simple label.coche:has(#attenuer) { display: revert !important; }
 body.regie-simple .relais-ligne { display: revert; }
 
 /* ----- 21/12 : une seule régie, plus simple encore (d'après la maquette) ----- */
@@ -553,3 +551,10 @@ body.regie-simple #scenes { display: flex !important; }
 }
 body.regie-simple .outils-haut { display: none !important; }
 @media (min-width: 1100px) { body.regie-simple #col-sources .carte-moi #cam-reglage p, body.regie-simple #cam-attente p { display: none; } }
+/* 21/12 : la barre « Démarre ta caméra » et ses icônes disparaissent ; plein écran en icône sur l'image */
+body.regie-simple #demarrage { display: none !important; }
+#moniteur .cadre169 { position: relative; }
+.btn-plein { position: absolute; right: 10px; bottom: 10px; z-index: 3; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border: 0; border-radius: 8px; background: rgba(10, 12, 16, .7); color: #fff; cursor: pointer; opacity: .8; }
+.btn-plein:hover, .btn-plein:focus-visible { opacity: 1; background: rgba(10, 12, 16, .9); }
+.btn-plein svg { width: 20px; height: 20px; }
+.btn-plein[aria-pressed="true"] { color: var(--ui-accent); }
