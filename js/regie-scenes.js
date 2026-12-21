@@ -26,8 +26,6 @@ if (etat.scene === 'partage') etat.scene = 'live';   // l'ancienne scène « Par
 const planActif = () => etat.plans.find(p => p.id === etat.plan) || etat.plans[0];
 if (!etat.plans.some(p => p.id === etat.plan)) etat.plan = etat.plans[0].id;
 // « Vedette » n'est plus proposé (19/11) : ceux qui l'avaient passent en Interview
-for (const p of etat.plans) if (p.layout === 'vedette') p.layout = 'interview';
-if (etat.layout === 'vedette') etat.layout = 'interview';
 if (!CADRAGES.includes(etat.layout)) etat.layout = planActif().layout;
 
 /* Qui la scène montre, parmi les personnes à l'antenne (null : tout le monde) */
@@ -271,9 +269,11 @@ function descriptionPlan(p) {
 
 /* ----- Cadrages ----- */
 const LISTE_CADRAGES = [
-  ['grille', 'Grille', 'Tout le monde à la même taille', 'G', 3], ['solo', 'Solo', 'Une seule personne, en plein cadre', 'S', 1],
+  ['solo', 'Solo', 'Une seule personne, en plein cadre', 'S', 1],
+  ['duel', 'Duel', 'Deux personnes face à face, séparées par une diagonale', 'D', 2],
+  ['grille', 'Grille', 'Tout le monde à la même taille', 'G', 3],
   ['interview', 'Interview', 'Une personne en grand, les autres à côté', 'I', 3],
-  ['duel', 'Duel', 'Deux personnes face à face, séparées par une diagonale', 'D', 2]
+  ['vedette', 'À la une', 'Une personne en grand, les autres en bande dessous', 'U', 4]
 ];
 $('#cadrages').innerHTML = LISTE_CADRAGES.map(([l, nom, aide, t, n]) => `<button data-layout="${l}" title="${aide} (touche ${t})"><span class="sc-vue">${vignetteCadrage(l, n, false)}</span><b>${nom}</b></button>`).join('');
 $$('#cadrages button').forEach(b => b.onclick = () => changerLayout(b.dataset.layout));
