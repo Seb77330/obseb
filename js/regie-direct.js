@@ -54,6 +54,7 @@ function arreterDirect() {
   compterTemps(true);
   etat.direct = null;
   etat.termine = Date.now();   // les invités voient « Le live est terminé »
+  if (etat.chap) { etat.chap.i = -1; etat.chap.debut = 0; }   // les parties du live s'arrêtent avec lui
   if (typeof diffusionArreter === 'function') diffusionArreter();
   if (typeof obsArreter === 'function') obsArreter();
   if (typeof youtubeApresDirect === 'function') youtubeApresDirect();
