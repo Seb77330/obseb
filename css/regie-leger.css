@@ -947,3 +947,8 @@ body.statut-en-haut .statut-haut .badge-direct { white-space: nowrap; }
 @media (min-width: 1001px) {
   body.statut-en-haut:not(.visuel-ouvert):not(.visuel-creation) #col-programme > .colonne-tete { display: none; }
 }
+/* 21/12 : la rangée des cartes, 15 % plus petite, pour laisser de l'air sous les scènes */
+@media (min-width: 1001px) {
+  body.regie-simple:not(.visuel-ouvert):not(.visuel-creation) #col-sources > .colonne-corps { zoom: .85; }
+  body.regie-simple:not(.visuel-ouvert):not(.visuel-creation) #scene-tiroir { margin-bottom: 10px; }
+}
