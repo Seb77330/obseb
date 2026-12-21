@@ -246,7 +246,7 @@ function remplirCorps(i) {
     const ok = el.classList.contains('partage-ok');
     corps.insertAdjacentHTML('beforeend', ok
       ? '<p class="src-partage-ok"><span class="voyant ok"></span>Ton écran est partagé</p>'
-      : iframesEcran.has(i) ? '<p class="aide src-partage-attente" title="Pour le son d\'une vidéo : partage l\'onglet et coche « Partager l\'audio ».">Choisis quoi partager dans la fenêtre du navigateur. Rien ne s\'ouvre ? Clique sur le bouton dans le cadre.</p>' : '');
+      : iframesEcran.has(i) ? '<p class="aide src-partage-attente" title="Pour le son d\'une vidéo : partage l\'onglet et coche « Partager l\'audio ».">Pas de fenêtre de choix ? Clique sur le bouton jaune.</p>' : '');
     corps.appendChild(b);
   } else if (src.ui === 'console') {
     remplirConsole(i);

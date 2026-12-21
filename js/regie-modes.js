@@ -19,7 +19,7 @@ const LISTE_MODES = [
   ['reaction', 'Réaction', 'Bande-annonce en plein écran, ta caméra dans un coin (ou en dessous en vertical)'],
   ['jeu', 'Jeu', 'Ta console ou ton jeu en plein écran, ta facecam encadrée dans un coin']
 ];
-const NOMS_COINS = { hg: 'en haut à gauche', hd: 'en haut à droite', bg: 'en bas à gauche', bd: 'en bas à droite' };
+const NOMS_COINS = { hg: 'en haut à gauche', hm: 'en haut au milieu', hd: 'en haut à droite', mg: 'au milieu à gauche', md: 'au milieu à droite', bg: 'en bas à gauche', bm: 'en bas au milieu', bd: 'en bas à droite' };
 
 $('#modes').innerHTML = LISTE_MODES.map(([m, nom, aide]) => `<button type="button" data-mode="${m}" title="${aide}">${IC_MODE[m]}<b>${nom}</b></button>`).join('');
 $$('#modes [data-mode]').forEach(b => b.onclick = () => changerMode(b.dataset.mode));
@@ -39,7 +39,7 @@ function changerMode(m) {
 
 /* ----- Les réglages du mode : le coin, la taille, et en vertical le côté de la bande-annonce ----- */
 function coinSvg(c) {
-  const x = c[1] === 'd' ? 23 : 3, y = c[0] === 'b' ? 13 : 3;
+  const x = c[1] === 'd' ? 23 : c[1] === 'm' ? 13 : 3, y = c[0] === 'b' ? 13 : c[0] === 'm' ? 8 : 3;
   return `<svg viewBox="0 0 40 24" aria-hidden="true"><rect class="f" x="1" y="1" width="38" height="22" rx="2.5"/><rect class="q" x="${x}" y="${y}" width="14" height="8" rx="1.5"/></svg>`;
 }
 function coteSvg(c) {
@@ -85,7 +85,8 @@ function dessinerReglagesMode() {
   box.innerHTML = `
     ${video}
     <span class="md-sep" aria-hidden="true"></span>
-    <div class="md-groupe md-coins" role="group" aria-label="Coin de ce qui est en petit" title="${quoi} en petit : choisis le coin">${['hg', 'hd', 'bg', 'bd'].map(c => `<button type="button" data-coin="${c}" class="${r.coin === c ? 'actif' : ''}" title="${quoi} ${NOMS_COINS[c]}">${coinSvg(c)}</button>`).join('')}</div>
+    <div class="md-groupe md-coins"><button type="button" class="md-coin-btn actif" aria-haspopup="true" title="${quoi} ${NOMS_COINS[r.coin] || ''} : clique pour changer de place">${coinSvg(r.coin)}</button></div>
+    <div class="md-coin-pop" hidden role="group" aria-label="Place de ce qui est en petit">${['hg', 'hm', 'hd', 'mg', '', 'md', 'bg', 'bm', 'bd'].map(c => c ? `<button type="button" data-coin="${c}" class="${r.coin === c ? 'actif' : ''}" title="${quoi} ${NOMS_COINS[c]}">${coinSvg(c)}</button>` : '<span></span>').join('')}</div>
     <div class="md-groupe md-tailles" role="group" aria-label="Taille de ce qui est en petit">${[['p', 'S', 'petite'], ['m', 'M', 'moyenne'], ['g', 'L', 'grande']].map(([t, n, l]) => `<button type="button" data-taille="${t}" class="${r.taille === t ? 'actif' : ''}" title="${quoi} : taille ${l}">${n}</button>`).join('')}</div>
     <div class="md-groupe md-cotes" role="group" aria-label="En vertical (TikTok, Reels, Shorts)">${[['haut', `En vertical : ${nomVideo.toLowerCase()} en haut, ta caméra en bas, sous la zone du profil TikTok`], ['bas', `En vertical : ta caméra en haut, ${nomVideo.toLowerCase()} en bas, au-dessus des commentaires`], ['coin', `En vertical : ${quoi.toLowerCase()} en petit dans le coin choisi`]].map(([c, t]) => `<button type="button" data-cote="${c}" class="${r.vchoix && (c === 'coin' ? r.vdispo === 'coin' : r.vdispo !== 'coin' && r.cote === c) ? 'actif' : ''}" title="${t}">${coteSvg(c)}</button>`).join('')}</div>
     <button type="button" class="md-inverser${inv ? ' actif' : ''}" aria-pressed="${inv}" title="${inv ? 'Ta caméra est en grand, ' + nomVideo.toLowerCase() + ' en petit' : nomVideo + ' est en grand, ta caméra en petit'}. Clique pour échanger (en vertical empilé : la vidéo et ta caméra échangent le haut et le bas)">${petitSvg(r.petit === 'partage' ? 'partage' : 'camera')}<span>Inverser</span></button>`;
@@ -93,6 +94,18 @@ function dessinerReglagesMode() {
   box.insertAdjacentHTML('beforeend', `<button type="button" class="md-plus-btn" aria-expanded="${!!dessinerReglagesMode.tout}" title="${dessinerReglagesMode.tout ? 'Moins de réglages' : 'Le coin, la taille, le vertical'}">${dessinerReglagesMode.tout ? '×' : '⋯'}</button>`);
   box.querySelector('.md-plus-btn').onclick = () => { dessinerReglagesMode.tout = !dessinerReglagesMode.tout; dessinerReglagesMode(); };
   box.querySelector('.md-inverser').onclick = inverserReaction;
+  { // la place se choisit dans une petite grille qui s'ouvre au-dessus du bouton (8 places : coins et milieux des bords)
+    const pop = box.querySelector('.md-coin-pop'), bt = box.querySelector('.md-coin-btn');
+    bt.onclick = e => {
+      e.stopPropagation();
+      if (!pop.hidden) { pop.hidden = true; return; }
+      pop.hidden = false;
+      const q = bt.getBoundingClientRect();
+      pop.style.left = Math.round(q.left + q.width / 2 - pop.offsetWidth / 2) + 'px';
+      pop.style.top = Math.round(q.top - pop.offsetHeight - 8) + 'px';
+      setTimeout(() => document.addEventListener('click', function ferme(ev) { if (!pop.contains(ev.target)) { pop.hidden = true; document.removeEventListener('click', ferme); } }), 0);
+    };
+  }
   box.querySelectorAll('[data-coin]').forEach(b => b.onclick = () => { etat.reaction.coin = b.dataset.coin; envoyer(); dessinerReglagesMode(); });
   box.querySelectorAll('[data-taille]').forEach(b => b.onclick = () => { etat.reaction.taille = b.dataset.taille; envoyer(); dessinerReglagesMode(); });
   box.querySelectorAll('[data-cote]').forEach(b => b.onclick = () => {

@@ -1094,3 +1094,5 @@ body.regie-simple #qz-form:not([open]) > summary:hover { border-color: var(--ui-
 .diff-live .yt-ligne { flex-wrap: nowrap; gap: 6px; }
 .diff-live .yt-ligne .petit { padding: 5px 9px; white-space: nowrap; }
 .diff-live .yt-ligne > span { margin-right: 2px; }
+/* 21/12 : le cadre du partage d'écran ne montre plus qu'un bouton jaune, sans fond blanc ni défilement */
+.ecran-cadre iframe { width: 100%; height: 64px; border: 0; background: transparent; color-scheme: dark; display: block; }

@@ -163,3 +163,14 @@ body.visuel-ouvert #cam-appel { display: none !important; }
   body.visuel-creation main { grid-template-columns: 0 minmax(0, 1fr) clamp(380px, 31vw, 470px); }
   body.visuel-creation #col-sources { visibility: hidden; overflow: hidden; padding: 0; border: 0; }
 }
+/* 21/12 : 8 places pour ce qui est en petit (les 4 coins + le milieu de chaque bord) : un bouton montre la place choisie,
+   un clic ouvre une petite grille 3 × 3 au-dessus (la case du centre reste vide) */
+.md-coin-pop { position: fixed; z-index: 60; display: grid; grid-template-columns: repeat(3, auto); gap: 6px; padding: 10px;
+  background: var(--ui-panel, #15171c); border: 1px solid var(--ui-line, #2a2e36); border-radius: 12px; box-shadow: 0 12px 32px rgba(0,0,0,.45); }
+.md-coin-pop[hidden] { display: none; }
+.md-coin-pop button { padding: 5px 6px; border-radius: 8px; }
+.md-coin-pop svg { width: 32px; height: 19px; display: block; }
+.md-coin-pop .f { fill: none; stroke: currentColor; stroke-width: 1.5; opacity: .7; }
+.md-coin-pop .q { fill: currentColor; opacity: .55; }
+.md-coin-pop button.actif { border-color: var(--ui-accent); background: transparent !important; color: inherit !important; }
+.md-coin-pop button.actif .q { fill: var(--ui-accent); opacity: 1; }
