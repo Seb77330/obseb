@@ -422,3 +422,35 @@ body.en-direct #liste .participant.antenne, body.en-direct #cams .participant.an
 #qz-liste .elt .txt b { display: block; white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.3; }
 #qz-liste .elt .qz-temps { width: auto; flex: 0 0 auto; padding: 4px 8px; }
 #qz-liste .elt img { flex: 0 0 auto; }
+
+#moniteur { position: relative; }
+#alerte-voix { position: absolute; left: 50%; top: 14px; transform: translateX(-50%); z-index: 20; max-width: 86%;
+  padding: 12px 18px; border: 0; border-radius: 12px; background: #d32f2f; color: #fff; font: 600 15px/1.35 inherit;
+  box-shadow: 0 6px 24px rgba(0,0,0,.45); cursor: pointer; text-align: center; }
+#alerte-voix[hidden] { display: none; }
+
+.verifs { margin: 4px 0 12px; }
+.verifs-titre { margin: 0 0 8px; font-weight: 700; }
+.verifs ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.verifs li { display: grid; gap: 2px; padding: 8px 10px; border-radius: 8px; background: rgba(255,255,255,.05); font-size: 13.5px; line-height: 1.35; }
+.verifs li b { font-weight: 700; }
+.verifs li.ok b { color: #66bb6a; }
+.verifs li.ko { background: rgba(239,83,80,.14); }
+.verifs li.ko b { color: #ff8a80; }
+.verifs li.info { background: rgba(255,214,0,.10); }
+.verifs li.info b { color: #ffd54f; }
+
+/* ----- Régie « Essentiel » (après le live du 20/12) : seulement ce qui sert pendant un direct.
+   Rien n'est enlevé : « Tout » remet chaque outil. ----- */
+body.regie-simple #col-droite .onglets button[data-tab="sources"],
+body.regie-simple #col-droite .onglets button[data-tab="watch"],
+body.regie-simple #col-droite .onglets button[data-tab="qr"],
+body.regie-simple #col-droite .onglets button[data-tab="musique"] { display: none !important; }
+body.regie-simple #scenes [data-modescene="reaction"], body.regie-simple #scenes [data-modescene="jeu"],
+body.regie-simple #scenes [data-scene="watch"] { display: none !important; }
+body.regie-simple #btn-bandeau, body.regie-simple #btn-apercu-format { display: none !important; }
+body.regie-simple label.coche:has(#cam-plein), body.regie-simple label.coche:has(#surbrillance),
+body.regie-simple label.coche:has(#attenuer) { display: none !important; }
+
+.relais-ligne { display: flex; gap: 8px; align-items: flex-start; margin: 0 0 12px; padding: 10px 12px; border-radius: 10px; background: rgba(255,255,255,.04); font-size: 13px; line-height: 1.4; }
+body.regie-simple .relais-ligne { display: none; }

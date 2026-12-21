@@ -76,6 +76,13 @@ function basculerPlateforme(id) {
 function ligne(p, droite) {
   return `<div class="ligne-pf"><i style="background:${p.couleur};color:${p.texte || '#fff'}">${p.court}</i><b>${esc(p.nom)}</b>${droite}</div>`;
 }
+/* La vérification avant le direct, en lignes simples : vert = prêt, rouge = à régler, orange = à savoir */
+function dessinVerifs(v) {
+  if (!v.length) return '';
+  const rates = v.filter(x => !x.ok && x.important).length;
+  return `<div class="verifs"><p class="verifs-titre">${rates ? rates + (rates > 1 ? ' choses à régler' : ' chose à régler') + ' avant de partir' : 'Tout est prêt'}</p><ul>${v.map(x =>
+    `<li class="${x.ok ? 'ok' : x.important ? 'ko' : 'info'}"><b>${x.ok ? '\u2713' : x.important ? '\u2715' : '!'} ${esc(x.nom)}</b><span>${esc(x.aide || '')}</span></li>`).join('')}</ul></div>`;
+}
 /* La porte : sept chevrons autour d'un anneau, qui s'enclenchent un par un quand on s'apprête à démarrer */
 function dessinPorte() {
   const R = 50, c = 62;
@@ -119,8 +126,10 @@ function dessinerPop() {
   if (!d) {
     const obs = typeof modeObs === 'function' && modeObs();
     const pretes = obs ? [] : plateformesPretes();
+    const verifs = typeof verifsAvantDirect === 'function' ? verifsAvantDirect() : [];
+    const bloquants = verifs.filter(x => !x.ok && x.important);
     pop.innerHTML = `<h4>Démarrer le direct ?</h4>
-      ${dessinPorte()}
+      ${dessinVerifs(verifs)}
       <p class="aide" style="margin:0 0 8px">Les spectateurs te verront dès que tu cliques. Rien ne part avant.</p>
       ${obs ? '' : pretes.length ? pretes.map(({ p, c }) => ligne(p, `<small>${nomFormat(c.format)}</small><input type="checkbox" data-pf="${p.id}" checked>`)).join('')
         : '<p class="aide" style="margin:0">Aucune plateforme configurée dans l\'onglet Diffusion.</p>'}
@@ -138,7 +147,7 @@ function dessinerPop() {
       majBoutonGo($('#pop-go'));
       pop.querySelectorAll('[data-pf]').forEach(c => c.onchange = () => majEnvoiDirect());
     }
-    animerPorte();
+    if (bloquants.length) { const g = $('#pop-go'); if (g) g.textContent = 'Démarrer quand même'; }
   } else {
     const liste = d.plateformes.map(id => PLATEFORMES_LIVE.find(p => p.id === id)).filter(Boolean);
     pop.innerHTML = `<h4>En direct depuis ${hms(Date.now() - d.debut)}</h4>
