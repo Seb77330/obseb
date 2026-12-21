@@ -117,13 +117,13 @@ function creerTuile(id, nom, { ecran = false, demo = false } = {}) {
     const opts = PREVIEW
       // ton propre écran ne quitte pas ton PC : dans ta régie, il s'affiche net (définition d'origine, 8 Mb/s) ;
       // l'écran d'un invité reste léger pour sa connexion
-      ? { bitrate: ecran ? (/_ecran\d$/.test(id) && Q.get('preview') === 'regie' ? 8000 : 1500) : debitApercu, noaudio: true, ...(ecran && /_ecran\d$/.test(id) && Q.get('preview') === 'regie' ? { scale: 100, codec: 'vp9,h264' } : {}) }
+      ? { bitrate: ecran ? (/_ecran\d$/.test(id) && Q.get('preview') === 'regie' ? 8000 : 1500) : debitApercu, noaudio: true, ...(ecran && /_ecran\d$/.test(id) && Q.get('preview') === 'regie' ? { scale: 100, codec: 'h264,vp9' } : {}) }
       // Sortie OBS : ta caméra passe par ton propre PC, donc on peut monter très haut sans coût internet
       // un invité, lui, envoie une copie à chaque fenêtre qui le regarde : 4 Mb/s (1080p net) au lieu de 8, pour que sa connexion tienne
       // scale=100 : la sortie OBS reçoit la définition d'origine (1080p), sans la réduction automatique à la taille de la tuile
       // caméras en H.264 : encodé par la carte graphique de la personne (presque rien pour le processeur), donc pas de ralentissement
       // ni d'image qui se pixelise quand l'ordinateur peine ; repli VP9 si l'appareil ne sait pas. Écrans partagés : VP9, plus net sur du texte
-      : { bitrate: ecran ? 10000 : (estHote ? 20000 : 4000), audiobitrate: 128, codec: ecran ? 'vp9,h264' : 'h264,vp9', scale: 100 };
+      : { bitrate: ecran ? 10000 : (estHote ? 20000 : 4000), audiobitrate: 128, codec: 'h264,vp9', scale: 100 };   // écrans aussi en H.264 (21/12) : encodé par la carte graphique, plus de saccades à 60 i/s
     iframe.src = urlVoir(session, id, opts);
     iframe.addEventListener('load', () => {
       if (!PREVIEW) ordre(iframe, { getLoudness: true });
