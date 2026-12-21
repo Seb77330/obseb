@@ -135,14 +135,21 @@
     const garder = el => { if (el) { apres.after(el); apres = el; } };
     garder($q('#yt-ecrire', chat));
     const ligne = $q('#chat-masquer', chat); garder(ligne && ligne.closest('.ligne-boutons'));
+    // « Le chat à l'écran » : le style des messages montrés dans le live, tout le chat à l'écran, un message de test
     let a = boutonFins(chat, apres);
+    a.querySelector('span').textContent = 'Le chat à l\u2019écran';
     const ranger = el => { if (el) { a.after(el); a = el; } };
-    chat.querySelectorAll('.chat-src').forEach(ranger);
-    ranger($q('#chat-cle-bloc', chat)); ranger($q('#pli-webinaire', chat));
     const styles = $q('#chat-styles', chat);
     if (styles) { ranger(styles.previousElementSibling && styles.previousElementSibling.tagName === 'H3' ? styles.previousElementSibling : null); ranger(styles); ranger(styles.nextElementSibling && styles.nextElementSibling.classList.contains('voir-styles') ? styles.nextElementSibling : null); }
     const fil = $q('#chat-fil', chat); ranger(fil && fil.closest('label'));
     const test = $q('#chat-test', chat); if (test) ranger(test);
+    // brancher un chat à la main (Twitch, ou YouTube sans connexion) : tout en bas, replié ; avec YouTube connecté, rien à faire
+    const manuel = document.createElement('details'); manuel.className = 'chat-manuel';
+    manuel.innerHTML = '<summary>Brancher un autre chat (Twitch…)</summary>';
+    chat.querySelectorAll('.chat-src').forEach(x => manuel.append(x));
+    const cle = $q('#chat-cle-bloc', chat); if (cle) manuel.append(cle);
+    const web = $q('#pli-webinaire', chat); if (web) manuel.append(web);
+    ranger(manuel);
   }
 
   /* Diffusion : ton live YouTube et où il part ; le reste derrière « Réglages fins » */
