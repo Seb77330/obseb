@@ -20,7 +20,7 @@
   const blocDe = sel => { const el = $(sel); return el ? el.closest('.bloc') || el : null; };
   /* Trois étapes seulement. Le thème d'abord ; couleurs, police et logo sont des plis juste dessous
      (l'aperçu de la régie change à chaque clic). « ids » : les anciens noms d'étapes que la régie peut demander. */
-  const nouveau = !!brouillon.choixVisuel;
+  const nouveau = !!brouillon.choixVisuel && Q.get('edition') !== '1';   // depuis la régie (Outils, titre) : on règle le live, ce n'est plus « Ton nouveau live »
   const LOOK = { id: 'look', ids: ['theme', 'couleurs', 'police', 'logo'], nom: 'Le look', titre: 'Le look de ton live', aide: 'Choisis un thème : l\'aperçu change tout de suite. Ajuste ensuite si tu veux.',
     parts: [{ els: ['#mes-styles', '#materiel-3d', '#cats-themes', '#galerie'] },
       { pli: 'Couleurs', els: [blocDe('.nuancier')] },
@@ -30,16 +30,21 @@
   const FINITIONS = { id: 'finitions', ids: ['musiques', 'textes'], nom: 'Finitions', titre: 'Musiques et textes', aide: 'Facultatif. Tout est déjà prêt : change seulement ce que tu veux.',
     parts: [{ sous: 'Musiques de l\'intro et de l\'outro', els: [blocDe('.sons')] }, { sous: 'Textes', els: [], textes: true }] };
   const QUAND = { id: 'titre', ids: ['titre', 'quand'], nom: 'Quand', titre: 'Quand a lieu le live ?', aide: 'Facultatif : programmer prévient tes invités.', parts: [{ els: ['.quand', '#f-limite'] }] };
+  /* un live déjà créé : ses infos d'abord (nom, toi, date, textes), puis le look, puis les musiques */
+  const INFOS = { id: 'infos', ids: ['infos', 'titre', 'quand', 'textes'], nom: 'Infos', titre: 'Ton live', aide: 'Son nom, le tien, et quand il a lieu.',
+    parts: [{ els: [], textes: true }, { sous: 'Quand ?', els: ['.quand', '#f-limite'] }] };
+  const MUSIQUES = { id: 'finitions', ids: ['musiques', 'finitions'], nom: 'Musiques', titre: 'Musiques de l\'intro et de l\'outro', aide: 'Facultatif : tout est déjà prêt.',
+    parts: [{ els: [blocDe('.sons')] }] };
   // un live tout neuf : son nom et sa date d'abord (le reste peut attendre), et on peut terminer à tout moment
   const DEPART = { id: 'depart', ids: ['depart', 'titre', 'quand'], nom: 'Nom et date', titre: 'Comment s\'appelle ton live ?', aide: 'Ton public le voit dans l\'intro et en bas de l\'écran. Tu pourras le changer quand tu veux.',
     parts: [{ nomLive: true, els: [] }, { sous: 'Quand ?', els: ['.quand', '#f-limite'] }] };
-  const ETAPES = nouveau ? [DEPART, LOOK, FINITIONS] : [LOOK, FINITIONS, QUAND];
+  const ETAPES = nouveau ? [DEPART, LOOK, FINITIONS] : [INFOS, LOOK, MUSIQUES];
   const iTheme = ETAPES.indexOf(LOOK);
 
   const corps = $('.creation-choix .choix-corps');
   const tete = document.createElement('div');
   tete.className = 'vp-tete';
-  tete.innerHTML = `<h1>${nouveau ? 'Ton nouveau live' : 'Visuel du live'}</h1><button type="button" class="vp-fermer" title="Fermer sans rien changer" aria-label="Fermer sans rien changer">✕</button>`;
+  tete.innerHTML = `<h1>${nouveau ? 'Ton nouveau live' : 'Infos et look du live'}</h1><button type="button" class="vp-fermer" title="Fermer sans rien changer" aria-label="Fermer sans rien changer">✕</button>`;
   const nav = document.createElement('ol');
   nav.className = 'vp-nav';
   nav.setAttribute('aria-label', 'Les étapes du visuel');
