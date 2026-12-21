@@ -12,12 +12,60 @@
     ['musique', 'Musique', 'Fond sonore, intro, outro'],
     ['sources', 'Partage d\u2019écran', 'Ton écran ou celui d\u2019un invité'],
     ['qr', 'QR code', 'Un lien à scanner'],
+    ['introoutro', 'Intro et outro', 'Le visuel du début et de la fin'],
     ['@visuel', 'Style du live', 'Thème, couleurs, logo']
   ];
   const estOutil = nom => OUTILS.some(o => o[0] === nom);
   const simple = () => document.body.classList.contains('regie-simple');
   const nav = document.querySelector('#col-droite .onglets');
   if (!nav || typeof ouvrirOnglet !== 'function') return;
+  const IC_INTRO = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9.5v5l4-2.5z"/></svg>';
+  const IC_PARAM = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>';
+  // les panneaux « Intro et outro » (un outil) et « Paramètres » (un onglet)
+  const nouvelleSection = (nom, html) => {
+    const x = document.createElement('section'); x.className = 'onglet'; x.dataset.onglet = nom; x.hidden = true; x.innerHTML = html;
+    [...document.querySelectorAll('#col-droite .onglet')].pop().after(x); return x;
+  };
+  const secIntro = nouvelleSection('introoutro', '<div class="io-onglets"><button type="button" data-io="intro">Intro</button><button type="button" data-io="fin">Outro</button></div><div class="io-liste"></div>');
+  // onglet Paramètres, et « Titres » s'appelle maintenant « Écran » (il n'y a pas que des titres)
+  const btnParam = document.createElement('button'); btnParam.dataset.tab = 'parametres'; btnParam.className = 'que-allege-param';
+  btnParam.innerHTML = IC_PARAM + '<span>Paramètres</span>';
+  // pas un onglet : un bouton en haut, qui ouvre la fenêtre Paramètres
+  btnParam.removeAttribute('data-tab'); btnParam.type = 'button'; btnParam.className = 'btn-param avec-ic'; btnParam.title = 'Paramètres : caméra, micro, avatar, affichage';
+  (document.getElementById('zone-invite') || nav).before(btnParam);
+  btnParam.onclick = () => ouvrirParam('cam');
+  const nomTitres = nav.querySelector('button[data-tab="habillage"] span'); if (nomTitres) nomTitres.textContent = 'Écran';
+  // Paramètres : une vraie fenêtre par-dessus la régie, un menu à gauche et la page à droite
+  const secParam = document.createElement('div'); secParam.className = 'param-fenetre'; secParam.hidden = true;
+  secParam.innerHTML = `<div class="param-boite" role="dialog" aria-modal="true" aria-labelledby="param-h">
+    <header class="param-tete"><h2 id="param-h">Paramètres</h2><button type="button" class="param-fermer" aria-label="Fermer" title="Fermer (Échap)">✕</button></header>
+    <div class="param-corps">
+      <nav class="param-menu">
+        <button type="button" data-p="cam">Caméra et micro</button>
+        <button type="button" data-p="avatar">Mon avatar</button>
+        <button type="button" data-p="cameras">Autres caméras</button>
+        <button type="button" data-p="affichage">Affichage</button>
+      </nav>
+      <div class="param-pages">
+        <section data-p="cam"><h3>Ta caméra et ton micro</h3><div class="param-cam"><p class="param-resume"></p><button type="button" class="primaire param-changer">Changer ma caméra ou mon micro</button></div><div class="param-reglage"></div></section>
+        <section data-p="avatar" hidden><h3>Ton avatar</h3><p class="param-aide">Il s\u2019affiche dans le live quand ta caméra est coupée.</p></section>
+        <section data-p="cameras" hidden><h3>Tes autres caméras</h3><p class="param-aide">Une 2<sup>e</sup>, 3<sup>e</sup> ou 4<sup>e</sup> caméra branchée à ce PC, ou un téléphone ailleurs.</p></section>
+        <section data-p="affichage" hidden><h3>Affichage</h3><div class="param-plus"></div></section>
+      </div>
+    </div>
+  </div>`;
+  document.body.append(secParam);
+  const pageParam = nomP => {
+    secParam.querySelectorAll('.param-menu [data-p]').forEach(b => b.classList.toggle('actif', b.dataset.p === nomP));
+    secParam.querySelectorAll('.param-pages > section').forEach(x => { x.hidden = x.dataset.p !== nomP; });
+  };
+  secParam.querySelectorAll('.param-menu [data-p]').forEach(b => b.onclick = () => pageParam(b.dataset.p));
+  let fermerParamAvant = null;
+  const ouvrirParam = (nomP = 'cam') => { pageParam(nomP); secParam.hidden = false; secParam.querySelector('.param-fermer').focus(); };
+  const fermerParam = () => { if (secParam.hidden) return; if (fermerParamAvant) fermerParamAvant(); secParam.hidden = true; };
+  secParam.querySelector('.param-fermer').onclick = fermerParam;
+  secParam.addEventListener('mousedown', e => { if (e.target === secParam) fermerParam(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !secParam.hidden) fermerParam(); });
 
   /* L'onglet Outils et sa grille */
   const btn = document.createElement('button');
@@ -31,7 +79,7 @@
   OUTILS.forEach(([id, nom, court]) => {
     const vrai = id === '@visuel' ? document.getElementById('btn-visuel') : nav.querySelector(`button[data-tab="${id}"]`);
     const b = document.createElement('button'); b.type = 'button'; b.dataset.vers = id;
-    b.innerHTML = (vrai && vrai.querySelector('svg') ? vrai.querySelector('svg').outerHTML : '') + `<b>${nom}</b><small>${court}</small>`;
+    b.innerHTML = (id === 'introoutro' ? IC_INTRO : vrai && vrai.querySelector('svg') ? vrai.querySelector('svg').outerHTML : '') + `<b>${nom}</b><small>${court}</small>`;
     grille.appendChild(b);
   });
   const dernier = [...document.querySelectorAll('#col-droite .onglet')].pop();
@@ -105,43 +153,22 @@
     const relais = $q('.relais-ligne', diff); if (relais) f.after(relais);
   }
 
-  /* Intro et Outro : un clic sur la scène, et le choix des visuels s'ouvre juste en dessous */
-  const tiroir = $q('#scene-tiroir'), hbI = $q('#hb-intro'), hbF = $q('#hb-fin');
-  if (tiroir && hbI && hbF) {
-    const zone = document.createElement('div'); zone.id = 'choix-scene'; zone.setAttribute('role', 'group'); zone.setAttribute('aria-label', 'Choisir le visuel');
-    zone.append(hbI, hbF); tiroir.append(zone);
-    const majChoix = () => {
-      const sc = typeof etat === 'object' ? etat.scene : '';
-      const on = sc === 'intro' || sc === 'fin';
-      zone.hidden = !on;
-      if (on && typeof montrerOngletHb === 'function') montrerOngletHb(sc);
+  /* Intro et outro : le choix des visuels vit dans Outils › « Intro et outro ». Un clic sur Intro ou Outro l'ouvre. */
+  const hbI = $q('#hb-intro'), hbF = $q('#hb-fin');
+  if (hbI && hbF) {
+    secIntro.querySelector('.io-liste').append(hbI, hbF);
+    const montrer = sc => {
+      if (typeof montrerOngletHb === 'function') montrerOngletHb(sc);
+      secIntro.querySelectorAll('[data-io]').forEach(b => b.classList.toggle('actif', b.dataset.io === sc));
     };
-    const avantInfos = window.majInfosScene;
-    if (typeof avantInfos === 'function') window.majInfosScene = function () { const r = avantInfos.apply(this, arguments); majChoix(); return r; };
-    window.ouvrirChoixHabillage = () => { majChoix(); zone.scrollIntoView({ block: 'nearest' }); };
-    majChoix();
-    // 3 visuels d'abord (les gratuits, et celui choisi s'il est plus loin), puis « Afficher plus »
-    let toutVoir = false;
-    const limiter = liste => {
-      const cartes = [...liste.querySelectorAll('.hb-carte')];
-      const gratuits = cartes.filter(c => !c.classList.contains('verrou'));
-      const premiers = new Set((gratuits.length >= 3 ? gratuits : cartes).slice(0, 3));
-      const actif = cartes.find(c => c.classList.contains('actif')); if (actif) premiers.add(actif);
-      cartes.forEach(c => c.classList.toggle('hb-cache', !toutVoir && !premiers.has(c)));
-      let plus = liste.querySelector('.hb-plus');
-      const caches = cartes.length - premiers.size;
-      if (caches <= 0) { if (plus) plus.remove(); return; }
-      if (!plus) {
-        plus = document.createElement('button'); plus.type = 'button'; plus.className = 'hb-plus';
-        plus.onclick = e => { e.stopPropagation(); toutVoir = !toutVoir; zone.querySelectorAll('.hb-choix').forEach(limiter); };
-      }
-      plus.textContent = toutVoir ? 'Afficher moins' : `Afficher plus (${caches})`;
-      if (liste.lastElementChild !== plus) liste.append(plus);
-    };
-    zone.querySelectorAll('.hb-choix').forEach(liste => {
-      limiter(liste);
-      new MutationObserver(() => limiter(liste)).observe(liste, { childList: true });
+    secIntro.querySelectorAll('[data-io]').forEach(b => b.onclick = () => montrer(b.dataset.io));
+    const ouvrirIntro = sc => { if (!simple()) return; ouvrirOnglet('introoutro'); montrer(sc); };
+    window.ouvrirChoixHabillage = sc => ouvrirIntro(sc === 'fin' || (typeof etat === 'object' && etat.scene === 'fin') ? 'fin' : 'intro');
+    document.getElementById('scenes')?.addEventListener('click', e => {
+      const b = e.target.closest('[data-scene]'); if (!b) return;
+      if (b.dataset.scene === 'intro' || b.dataset.scene === 'fin') ouvrirIntro(b.dataset.scene);
     });
+    montrer(typeof etat === 'object' && etat.scene === 'fin' ? 'fin' : 'intro');
   }
 
   /* « Baisser les autres » n'existe plus : toujours coupé */
@@ -157,28 +184,40 @@
       l.className = 'ligne-case'; l.removeAttribute('style');
       l.innerHTML = ''; l.append(sur, document.createTextNode(' '));
       const t = document.createElement('span'); t.innerHTML = '<b>Un cadre autour de qui parle</b>'; l.append(t);
-      finsBtn.after(l);
+      secParam.querySelector('.param-plus').append(l);   // « Affichage » dans Paramètres
     }
   }
 
-  /* Plein écran : une petite icône en bas à droite de l'image, comme sur un lecteur vidéo */
+  /* Plein écran : une petite icône en bas à droite de l'aperçu, comme sur YouTube : l'aperçu prend tout l'écran (Échap pour sortir).
+     « Caméras bord à bord » (l'ancien « plein écran » des caméras dans le live) passe dans les Réglages fins de l'onglet Écran. */
   const plein = document.getElementById('cam-plein');
   const cadre = document.querySelector('#moniteur .cadre169');
-  if (plein && cadre) {
-    const l = plein.closest('label'); if (l) { l.hidden = true; l.style.display = 'none'; }
+  if (plein) {
+    const l = plein.closest('label');
+    const fins = titres && titres.querySelector('.btn-fins');
+    if (l && fins) {
+      l.className = 'ligne-case'; l.removeAttribute('style'); l.hidden = false; l.style.display = '';
+      l.innerHTML = ''; l.append(plein, document.createTextNode(' '));
+      const t = document.createElement('span'); t.innerHTML = '<b>Caméras bord à bord</b>'; l.append(t);
+      secParam.querySelector('.param-plus').append(l);   // « Affichage » dans Paramètres
+    }
+  }
+  if (cadre) {
     const ic = document.createElement('button'); ic.type = 'button'; ic.className = 'btn-plein';
+    const ENTRER = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
+    const SORTIR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>';
     const dessiner = () => {
-      const on = plein.checked;
-      ic.setAttribute('aria-pressed', String(on));
-      ic.setAttribute('aria-label', on ? 'Caméras dans un cadre' : 'Caméras en plein écran');
-      ic.title = on ? 'Remettre les caméras dans un cadre' : 'Caméras en plein écran, bord à bord';
-      ic.innerHTML = on
-        ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>'
-        : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
+      const on = document.fullscreenElement === cadre;
+      ic.innerHTML = on ? SORTIR : ENTRER;
+      ic.setAttribute('aria-label', on ? 'Quitter le plein écran' : 'Plein écran');
+      ic.title = on ? 'Quitter le plein écran (Échap)' : 'Plein écran';
     };
-    ic.onclick = () => { plein.click(); dessiner(); };
-    plein.addEventListener('change', dessiner);
-    setInterval(() => { if ((ic.getAttribute('aria-pressed') === 'true') !== plein.checked) dessiner(); }, 1000);
+    ic.onclick = e => {
+      e.stopPropagation();
+      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+      else if (cadre.requestFullscreen) cadre.requestFullscreen().catch(() => {});
+    };
+    document.addEventListener('fullscreenchange', dessiner);
     dessiner(); cadre.append(ic);
   }
 
@@ -197,11 +236,6 @@
     if (typeof reglageCam !== 'undefined') reglageCam.arreter();
     if (avant) demarrerCamera(avant); else fenetre.hidden = true;
   };
-  const fond = document.createElement('div'); fond.className = 'reglages-fond'; fond.hidden = true; fond.onclick = fermerReglages;
-  document.body.append(fond);
-  const croix = document.createElement('button'); croix.type = 'button'; croix.className = 'reglages-fermer'; croix.textContent = '✕';
-  croix.setAttribute('aria-label', 'Fermer sans rien changer'); croix.title = 'Fermer sans rien changer'; croix.onclick = fermerReglages;
-  const titre = document.createElement('h3'); titre.className = 'reglages-titre'; titre.textContent = 'Tes réglages';
   // volume de ta voix dans le live : le même réglage que sur ta carte
   const ajouterVolume = () => {
     const rm = fenetre.querySelector('.rm'); if (!rm || rm.querySelector('.rm-volume')) return;
@@ -215,30 +249,35 @@
     lire();
     const apres = rm.querySelector('.rm-vu'); (apres || rm.firstChild).after(bloc);
   };
-  const majFenetre = () => {
-    const ouverte = !fenetre.hidden && simple();
-    fond.hidden = !ouverte;
-    if (!ouverte) return;
-    if (!fenetre.contains(croix)) fenetre.prepend(titre, croix);
-    ajouterVolume();
-    // ton avatar et tes autres caméras : rangés ici, plus dans les coulisses
-    if (!fenetre.querySelector('.rm-plus')) {
-      const plus = document.createElement('div'); plus.className = 'rm-plus';
-      const avatar = document.querySelector('.pli-avatar');
-      if (avatar) plus.append(avatar);
-      const ajouter = document.getElementById('cam-ajouter'), ajout = document.getElementById('cam-ajout');
-      if (ajouter && ajout) {
-        const pli = document.createElement('details'); pli.className = 'pli-cameras';
-        pli.innerHTML = '<summary>📷 Mes autres caméras</summary>';
-        pli.append(ajouter, ajout);
-        plus.append(pli);
-      }
-      fenetre.append(plus);
+  // Paramètres : ta caméra et ton micro (résumé, puis le réglage complet au besoin), ton avatar, tes autres caméras, « qui parle »
+  secParam.querySelector('.param-reglage').append(fenetre);
+  const annuler = document.createElement('button'); annuler.type = 'button'; annuler.className = 'reglages-annuler'; annuler.textContent = 'Annuler';
+  annuler.onclick = fermerReglages;
+  const grilleAvatar = document.getElementById('avatar-hote');
+  if (grilleAvatar) secParam.querySelector('section[data-p="avatar"]').append(grilleAvatar);
+  document.querySelector('.pli-avatar')?.remove();
+  const ajouterCam = document.getElementById('cam-ajouter'), ajout = document.getElementById('cam-ajout');
+  if (ajouterCam && ajout) secParam.querySelector('section[data-p="cameras"]').append(ajouterCam, ajout);
+  // fermer la fenêtre pendant un réglage : ta caméra repart comme avant
+  fermerParamAvant = () => { if (!fenetre.hidden && typeof appareilsRetenus === 'function' && appareilsRetenus(CLE_CAM)) fermerReglages(); };
+  const resume = secParam.querySelector('.param-resume'), carteCam = secParam.querySelector('.param-cam');
+  const majParam = () => {
+    const enMarche = !document.getElementById('cam-direct').hidden;
+    carteCam.hidden = !fenetre.hidden;
+    resume.textContent = enMarche ? (document.getElementById('cam-appareils').textContent || 'Ta caméra est allumée.') : 'Micro seul : ta caméra n\u2019est pas allumée.';
+    secParam.querySelector('.param-changer').textContent = enMarche ? 'Changer ma caméra ou mon micro' : 'Allumer ma caméra';
+    if (!fenetre.hidden) {
+      ajouterVolume();
+      const avant = typeof appareilsRetenus === 'function' && appareilsRetenus(CLE_CAM);
+      if (avant && !fenetre.contains(annuler)) fenetre.append(annuler);
+      annuler.hidden = !avant;
     }
   };
-  new MutationObserver(majFenetre).observe(fenetre, { attributes: true, attributeFilter: ['hidden'], childList: true });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !fenetre.hidden && simple()) fermerReglages(); });
-  majFenetre();
+  secParam.querySelector('.param-changer').onclick = ouvrirReglages;
+  new MutationObserver(majParam).observe(fenetre, { attributes: true, attributeFilter: ['hidden'], childList: true });
+  new MutationObserver(majParam).observe(document.getElementById('cam-direct'), { attributes: true, attributeFilter: ['hidden'] });
+  new MutationObserver(majParam).observe(document.getElementById('cam-appareils'), { childList: true, characterData: true, subtree: true });
+  majParam();
   const zoneMoi = document.getElementById('hote-controles');
   const ajouterRoue = () => {
     const nom = zoneMoi.querySelector('.participant .nom');
@@ -247,7 +286,7 @@
     if (!actions || actions.querySelector('.reglages-btn')) return;
     const b = document.createElement('button'); b.type = 'button'; b.className = 'petit ic-btn reglages-btn';
     b.title = 'Tes réglages : caméra, micro, qualité, volume'; b.setAttribute('aria-label', 'Tes réglages'); b.innerHTML = IC_REGLAGES;
-    b.onclick = ouvrirReglages;
+    b.onclick = () => ouvrirParam('cam');
     actions.append(b);
   };
   new MutationObserver(ajouterRoue).observe(zoneMoi, { childList: true, subtree: true });
@@ -266,6 +305,8 @@
     if (!document.getElementById('inv-qr-bloc')?.hidden) envoyer.append(qrBtn);
     (ligne || tete).after(envoyer);
   }
+
+  document.body.classList.add('regie-prete');   // la régie est rangée : on peut montrer les onglets
 
   /* Au passage Essentiel ⇄ Tout : l'onglet ouvert reste cohérent */
   let etaitSimple = simple();
