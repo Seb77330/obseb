@@ -1111,3 +1111,10 @@ body.regie-simple #qz-form:not([open]) > summary:hover { border-color: var(--ui-
 .sc-plus-pop button.la i { color: var(--ui-muted, #9aa3b2); }
 /* la scène se crée depuis « + » : le choix Caméras / Vidéo ne revient plus dans sa fenêtre */
 body.regie-simple #se-type { display: none !important; }
+/* 21/12 : pastille OBS à côté de la roue */
+#obs-pastille { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px; margin-left: 6px; border-radius: 999px;
+  border: 1px solid rgba(255,255,255,.14); background: transparent; color: #c9ced8; font: 600 12px/1 inherit; cursor: pointer; }
+#obs-pastille i { width: 8px; height: 8px; border-radius: 50%; background: #5c6370; }
+#obs-pastille[data-e="ok"] i { background: #2ecc71; }
+#obs-pastille[data-e="mdp"] i { background: #f5a524; }
+#obs-pastille:hover { border-color: rgba(255,255,255,.3); }

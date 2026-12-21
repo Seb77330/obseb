@@ -294,6 +294,24 @@
     try { await requete('StopStream'); } catch (e) { toast('OBS : ' + e.message); }
   };
   window.obsBranche = () => pret;
+  /* Pastille « OBS » dans la barre du haut, à côté de la roue : vert = branché, orange = il manque le mot de passe,
+     gris = pas branché. Un clic ouvre Paramètres › OBS. Taille fixe : rien ne bouge. */
+  setInterval(() => {
+    const roue = document.querySelector('.btn-param');
+    if (!roue) return;
+    let b = document.getElementById('obs-pastille');
+    if (!b) {
+      b = document.createElement('button');
+      b.id = 'obs-pastille'; b.type = 'button'; b.setAttribute('data-obs-pop', 'go');
+      b.innerHTML = '<i></i>OBS';
+      roue.after(b);
+    }
+    const e = pret ? 'ok' : phase === 'mdp' || mauvaisMdp ? 'mdp' : 'non';
+    if (b.dataset.e !== e) {
+      b.dataset.e = e;
+      b.title = e === 'ok' ? 'OBS est branché' : e === 'mdp' ? 'OBS attend son mot de passe : clique ici' : 'OBS n\'est pas branché : clique ici';
+    }
+  }, 1000);
   window.obsRequete = (type, data) => requete(type, data);
   window.obsNomSource = () => source;
   // renvoie une promesse : « Démarrer le direct » attend que la clé soit dans OBS avant de lancer le streaming
@@ -373,7 +391,7 @@
   });
   bloc.addEventListener('change', e => {
     const k = e.target.dataset.obs;
-    if (k === 'mdp') { reglage.mdp = e.target.value.trim(); sauver(); connecter(); }
+    if (k === 'mdp') { reglage.mdp = e.target.value.trim(); sauver(); mauvaisMdp = false; connecter(); }
     if (k === 'port') { reglage.port = +e.target.value || 4455; sauver(); }
     if (k === 'pilote') { reglage.pilote = e.target.checked; sauver(); }
   });
@@ -386,13 +404,15 @@
   dessiner();
   // déjà connecté une fois sur cet ordinateur : on se reconnecte tout seul, sans bruit (OBS fermé = rien ne se passe)
   // (Edge répond « prompt » sans jamais rien demander : on tente quand même, sauf refus net)
-  if (reglage.vu) permissionLocale().then(st => { if (st !== 'denied') connecterWs().then(mettreLien).then(() => verifier()).catch(() => poser('deconnecte')); });
+  // essai discret : déjà branché une fois, ou le navigateur l'autorise déjà (aucune fenêtre de permission sans clic)
+  const peutEssayer = st => st === 'granted' || (reglage.vu && st !== 'denied');
+  permissionLocale().then(st => { if (peutEssayer(st)) connecterWs().then(mettreLien).then(() => verifier()).catch(e => poser(e && e.mdp ? 'mdp' : 'deconnecte', e && e.mdp ? e.message : '')); });
   // OBS ouvert APRÈS la régie : on réessaie sans bruit toutes les 10 s, et le lien du live en cours est remis dans OBS
   let essai = false, mauvaisMdp = false;
   setInterval(() => {
-    if (!reglage.vu || !['deconnecte', 'perdu'].includes(phase) || essai || mauvaisMdp) return;
+    if (!['deconnecte', 'perdu'].includes(phase) || essai || mauvaisMdp) return;
     essai = true;
-    permissionLocale().then(st => st === 'denied' ? null : connecterWs().then(mettreLien).then(() => verifier()))
-      .catch(e => { if (e && e.mdp) mauvaisMdp = true; if (phase !== 'perdu') poser('deconnecte'); }).finally(() => { essai = false; });
+    permissionLocale().then(st => !peutEssayer(st) ? null : connecterWs().then(mettreLien).then(() => verifier()))
+      .catch(e => { if (e && e.mdp) { mauvaisMdp = true; poser('mdp', e.message); } else if (phase !== 'perdu') poser('deconnecte'); }).finally(() => { essai = false; });
   }, 10000);
 })();
