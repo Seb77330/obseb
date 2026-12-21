@@ -300,15 +300,16 @@ function musiqueAuto(force) {
   const attente = ctx === 'intro' && introAvecDirect() && !(etat.direct && Date.now() - etat.direct.debut >= 900);
   const cle = ctx + (attente ? ':attente' : '');
   if (cle === contexteMusique) return;
-  const avant = String(contexteMusique || '').split(':')[0];
+  const avant = String(contexteMusique || '').split(':')[0], avantAttente = /:attente$/.test(contexteMusique || '');
   const premier = contexteMusique === null && !force;
   contexteMusique = cle;
-  const ids = attente ? [] : idsScene(ctx);
+  // avant le direct, l'intro joue quand même sa musique (rien ne part encore) ; au départ du direct, elle reprend du début
+  const ids = idsScene(ctx);
   // à l'ouverture de la régie on ne touche à rien, sauf pour l'intro « dès l'intro » d'un live pas encore démarré
   if (premier && !(ctx === 'intro' && ids.length && !etat.musique.lecture && !etat.direct)) return;
   const m = etat.musique;
   if (ids.length) {
-    const deja = m.lecture && m.auto && Array.isArray(m.suite) && m.suite.join() === ids.join();
+    const deja = m.lecture && m.auto && Array.isArray(m.suite) && m.suite.join() === ids.join() && !(avantAttente && !attente);
     if (!deja) etat.musique = { idx: Math.max(0, etat.playlist.findIndex(x => x.id === ids[0])), lecture: true, n: (m.n || 0) + 1, t0: Date.now(), pos0: 0, suite: ids, auto: true };
   } else if (m.auto || (m.lecture && avant && avant !== ctx && idsScene(avant).includes(idEnCours()))) {
     // la scène quittée avait ce morceau (même lancé à la main) : il s'arrête avec elle
