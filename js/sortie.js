@@ -92,6 +92,7 @@ function creerTuile(id, nom, { ecran = false, demo = false } = {}) {
   if (tuiles.has(id)) return tuiles.get(id);
   const el = document.createElement('div');
   el.className = 'tuile horsantenne' + (demo ? ' demo' : '');
+  el.dataset.id = id;
   el.innerHTML = `<div class="attente">${demo ? (ecran ? '' : '') : 'Connexion…'}</div><div class="nom"></div>`;
   if (demo && !ecran) { el.classList.add('silhouette'); el.querySelector('.attente').style.backgroundImage = Q.get('vivant') ? personnage(tuiles.size) : silhouette(tuiles.size); }
   // invité de test : fausse caméra dessinée et animée, toujours marquée « TEST » (même dans le vrai live)
@@ -1396,3 +1397,49 @@ if (!PREVIEW && !DEMO) setInterval(() => {
   }
   if (change) appliquerVolumes();
 }, 150);
+
+/* ----- Ton écran capturé par OBS (21/12) : qualité native, sans passer par le navigateur -----
+   La tuile garde sa place dans la mise en page, mais dans OBS elle devient un « trou » : le fond du live est découpé
+   à cet endroit et la capture d'OBS, posée juste sous la page, apparaît à travers. Les caméras posées par-dessus
+   (mode jeu) restent visibles. Dans les aperçus, la tuile dit simplement « Capturé par OBS ». */
+const estCaptureObs = id => sourcesActives().some(x => x.ref === id && x.obs);
+function opaciteVisible(el) {
+  let o = 1;
+  for (let e = el; e && e.id !== 'stage'; e = e.parentElement) o *= parseFloat(getComputedStyle(e).opacity || '1');
+  return o > 0.5;
+}
+function rectScene(el) {
+  const s = $('#stage').getBoundingClientRect(), r = el.getBoundingClientRect(), k = s.width / LARG || 1;
+  return { x: (r.left - s.left) / k, y: (r.top - s.top) / k, w: r.width / k, h: r.height / k };
+}
+let masqueAvant = '';
+function majTrouObs() {
+  const trous = [];
+  for (const t of tuiles.values()) {
+    const obs = t.ecran && estCaptureObs(t.id);
+    t.el.classList.toggle('capture-obs', obs);
+    if (obs && !PREVIEW && opaciteVisible(t.el)) trous.push(rectScene(t.el));
+  }
+  document.body.classList.toggle('trou-obs', trous.length > 0);
+  let m = '';
+  if (trous.length) {
+    // les caméras visibles par-dessus le trou sont remises (mode jeu : ta caméra sur le jeu)
+    const cams = [...document.querySelectorAll('#tuiles > .tuile')].filter(opaciteVisible).map(rectScene);
+    const couches = [...cams.map(r => [r, 'add']), ...trous.map(r => [r, 'exclude']), [{ x: 0, y: 0, w: LARG, h: HAUT }, 'add']];
+    const px = v => Math.round(v) + 'px';
+    m = JSON.stringify(couches);
+    if (m !== masqueAvant) {
+      const st = $('#stage').style;
+      st.maskImage = couches.map(() => 'linear-gradient(#000,#000)').join(',');
+      st.maskRepeat = 'no-repeat';
+      st.maskPosition = couches.map(([r]) => px(r.x) + ' ' + px(r.y)).join(',');
+      st.maskSize = couches.map(([r]) => px(r.w) + ' ' + px(r.h)).join(',');
+      st.maskComposite = couches.map(([, c]) => c).join(',');
+    }
+  } else if (masqueAvant) {
+    const st = $('#stage').style;
+    st.maskImage = st.maskRepeat = st.maskPosition = st.maskSize = st.maskComposite = '';
+  }
+  masqueAvant = m;
+}
+setInterval(majTrouObs, 120);

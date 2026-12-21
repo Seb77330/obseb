@@ -294,6 +294,8 @@
     try { await requete('StopStream'); } catch (e) { toast('OBS : ' + e.message); }
   };
   window.obsBranche = () => pret;
+  window.obsRequete = (type, data) => requete(type, data);
+  window.obsNomSource = () => source;
   // renvoie une promesse : « Démarrer le direct » attend que la clé soit dans OBS avant de lancer le streaming
   window.obsMettreCle = () => pret ? mettreCle().then(r => { if (r === 'envoyee') toast('Clé YouTube mise dans OBS'); verifier(); return r; }).catch(e => { toast('OBS : ' + e.message); }) : Promise.resolve();
   window.modeObs = () => pret && reglage.pilote;
