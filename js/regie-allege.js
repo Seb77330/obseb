@@ -5,18 +5,19 @@
    Une seule régie : rien n'est enlevé, tout est rangé un ou deux clics plus loin. */
 'use strict';
 (() => {
+  // [id, nom, ce que c'est, famille] ; l'ordre est celui de la grille
   const OUTILS = [
-    ['quiz', 'Quiz', 'Une question au public'],
-    ['comptes', 'Diffusion', 'YouTube, Twitch, OBS'],
-    ['watch', 'Watch', 'Regarder une vidéo ensemble'],
-    ['musique', 'Musique', 'Fond sonore, intro, outro'],
-    ['sources', 'Partage d\u2019écran', 'Ton écran ou celui d\u2019un invité'],
-    ['qr', 'QR code', 'Un lien à scanner'],
-    ['introoutro', 'Intro et outro', 'Le visuel du début et de la fin'],
-    ['parties', 'Parties du live', 'Un minuteur par partie'],
-    ['soustitres', 'Sous-titres', 'Ce qui est dit, écrit à l\u2019écran'],
-    ['chatecran', 'Chat à l\u2019écran', 'Style, modération, Twitch'],
-    ['@visuel', 'Infos et look du live', 'Nom, date, thème, couleurs, logo, finitions']
+    ['@visuel', 'Infos et look', 'Nom, date, thème, couleurs, logo', 'Ton live'],
+    ['introoutro', 'Intro et outro', 'Le visuel du début et de la fin', 'Ton live'],
+    ['comptes', 'Diffusion', 'YouTube, Twitch, OBS', 'Ton live'],
+    ['quiz', 'Quiz', 'Une question au public', 'Avec ton public'],
+    ['watch', 'Watch party', 'Regarder une vidéo ensemble', 'Avec ton public'],
+    ['qr', 'QR code', 'Un lien à scanner', 'Avec ton public'],
+    ['musique', 'Musique', 'Fond sonore, intro, outro', 'Pendant le live'],
+    ['parties', 'Parties', 'Un minuteur par partie', 'Pendant le live'],
+    ['sources', 'Partage d\u2019écran', 'Ton écran ou celui d\u2019un invité', 'Pendant le live'],
+    ['chatecran', 'Chat à l\u2019écran', 'Style, modération, Twitch', 'Le texte à l\u2019écran'],
+    ['soustitres', 'Sous-titres', 'Ce qui est dit, écrit à l\u2019écran', 'Le texte à l\u2019écran']
   ];
   const estOutil = nom => OUTILS.some(o => o[0] === nom);
   const simple = () => document.body.classList.contains('regie-simple');
@@ -106,15 +107,25 @@
   sec.className = 'onglet'; sec.dataset.onglet = 'outils'; sec.hidden = true;
   sec.innerHTML = '<div class="outils-grille"></div>';
   const grille = sec.querySelector('.outils-grille');
-  OUTILS.forEach(([id, nom, court]) => {
-    const vrai = id === '@visuel' ? document.getElementById('btn-visuel') : nav.querySelector(`button[data-tab="${id}"]`);
-    const b = document.createElement('button'); b.type = 'button'; b.dataset.vers = id;
-    if (id === '@visuel') b.className = 'outil-large';
-    if (id === 'chatecran') { const c = nav.querySelector('button[data-tab="chat"] svg'); if (c) b.innerHTML = c.outerHTML; }
-    if (id === 'soustitres') b.innerHTML = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 15h4M13 15h4M7 11h10"/></svg>';
-    if (id === 'parties') b.innerHTML = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2.5h5"/></svg>';
-    b.innerHTML = (id === 'introoutro' ? IC_INTRO : (id === 'chatecran' || id === 'parties' || id === 'soustitres') ? b.innerHTML : vrai && vrai.querySelector('svg') ? vrai.querySelector('svg').outerHTML : '') + `<b>${nom}</b><small>${court}</small>`;
-    grille.appendChild(b);
+  const SVG = d => `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const ICONES = {
+    soustitres: SVG('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 15h4M13 15h4M7 11h10"/>'),
+    parties: SVG('<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2.5h5"/>'),
+    watch: SVG('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/>'),
+    introoutro: IC_INTRO
+  };
+  let famille = '', rangee = null;
+  OUTILS.forEach(([id, nom, court, fam]) => {
+    if (fam !== famille) {
+      famille = fam;
+      const h = document.createElement('h4'); h.className = 'outils-famille'; h.textContent = fam; grille.appendChild(h);
+      rangee = document.createElement('div'); rangee.className = 'outils-rangee'; grille.appendChild(rangee);
+    }
+    const vrai = id === '@visuel' ? document.getElementById('btn-visuel') : id === 'chatecran' ? nav.querySelector('button[data-tab="chat"]') : nav.querySelector(`button[data-tab="${id}"]`);
+    const b = document.createElement('button'); b.type = 'button'; b.dataset.vers = id; b.title = court;
+    const ic = ICONES[id] || (vrai && vrai.querySelector('svg') ? vrai.querySelector('svg').outerHTML : '');
+    b.innerHTML = `<span class="outil-ic">${ic}</span><b>${nom}</b>`;
+    rangee.appendChild(b);
   });
   const dernier = [...document.querySelectorAll('#col-droite .onglet')].pop();
   dernier.after(sec);

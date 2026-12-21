@@ -856,3 +856,20 @@ body.regie-simple #zone-liens-obs { display: none !important; }
 .param-plus .ecran-cam { display: flex !important; align-items: center; gap: 10px; margin-bottom: 6px; }
 .param-pli-fixe > summary::after, .param-pli-fixe > summary::before, .onglet details.outil-pli > summary::after { display: none !important; }
 .param-parole .param-pli-fixe > summary { display: none; }
+/* 21/12 : Outils en 4 familles, tuiles carrées : une icône, un nom (le détail au survol) */
+.outils-grille { display: block !important; }
+.outils-famille { margin: 18px 2px 8px; font-size: 10.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--ui-muted); }
+.outils-famille:first-child { margin-top: 4px; }
+.outils-rangee { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.outils-rangee button {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+  min-height: 92px; padding: 12px 6px; border-radius: 14px; text-align: center;
+  background: var(--ui-bg); border: 1px solid var(--ui-line); color: inherit; cursor: pointer;
+  transition: border-color .15s, background .15s, transform .15s;
+}
+.outils-rangee button:hover, .outils-rangee button:focus-visible { border-color: var(--ui-accent); background: color-mix(in srgb, var(--ui-accent) 6%, var(--ui-bg)); }
+.outils-rangee button:active { transform: scale(.97); }
+.outils-rangee .outil-ic { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: color-mix(in srgb, var(--ui-accent) 14%, transparent); color: var(--ui-accent); }
+.outils-rangee .outil-ic .ic { width: 21px; height: 21px; margin: 0; }
+.outils-rangee button b { font-size: 12.5px; font-weight: 600; line-height: 1.2; }
+@media (prefers-reduced-motion: reduce) { .outils-rangee button { transition: none; } .outils-rangee button:active { transform: none; } }
