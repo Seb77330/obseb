@@ -1038,3 +1038,44 @@ body.regie-simple #qz-form:not([open]) > summary:hover { border-color: var(--ui-
 .outils-rangee button.outil-large small, .outils-grille button.outil-large small { color: #5c574c !important; }
 .outils-rangee button.outil-large .ic, .outils-grille button.outil-large .ic { color: #17150f !important; }
 .outils-rangee button.outil-large .ic-rond, .outils-grille button.outil-large .ic-rond, .outils-rangee button.outil-large > span:first-child { background: rgba(23,21,15,.08) !important; color: #17150f !important; }
+/* 21/12 : Diffusion en ronds (js/regie-diffusion-ronds.js) */
+.diff-ronds { display: flex; flex-wrap: wrap; gap: 14px 10px; justify-content: flex-start; margin: 4px 0 18px; }
+.diff-rond { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 58px; padding: 0; border: 0; background: none; color: var(--ui-text, #fff); cursor: pointer; }
+.diff-rond small { font-size: 11.5px; color: var(--ui-muted, #9aa3b2); white-space: nowrap; }
+.rond { position: relative; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(255,255,255,.12); }
+.rond.petit { width: 26px; height: 26px; flex: none; }
+.diff-rond.off .rond { filter: grayscale(1); opacity: .45; }
+.diff-rond.off:hover .rond { filter: none; opacity: 1; }
+.diff-rond:not(.off) small { color: var(--ui-text, #fff); font-weight: 600; }
+.diff-rond .pastille { position: absolute; right: -1px; bottom: -1px; width: 13px; height: 13px; border-radius: 50%; border: 2px solid var(--ui-bg, #111); display: none; }
+.diff-rond.ok .pastille { display: block; background: #22c55e; }
+.diff-rond.ko .pastille { display: block; background: #f59e0b; }
+.diff-rond.plus .rond { background: none; box-shadow: inset 0 0 0 1.5px var(--ui-line, #333); color: var(--ui-muted, #9aa3b2); }
+.diff-rond:focus-visible .rond { outline: 2px solid var(--ui-accent); outline-offset: 2px; }
+.diff-lives { display: flex; flex-direction: column; gap: 10px; }
+.diff-live { border: 1px solid var(--ui-line, #2a2a2a); border-radius: 12px; padding: 12px; }
+.diff-live-tete { display: flex; align-items: center; gap: 10px; }
+.diff-live-tete b { flex: 1; min-width: 0; font-size: 14px; }
+.diff-statut { font-size: 12px; padding: 2px 8px; border-radius: 99px; }
+.diff-statut.ok { color: #22c55e; background: rgba(34,197,94,.12); }
+.diff-statut.ko { color: #f59e0b; background: rgba(245,158,11,.12); }
+.diff-live-aide { margin: 8px 0 0; font-size: 12.5px; color: var(--ui-muted, #9aa3b2); }
+.diff-live #yt-place { margin-top: 10px; }
+.diff-live .yt-carte { border: 0 !important; padding: 0 !important; margin: 0 !important; background: none !important; }
+.diff-vide { color: var(--ui-muted, #9aa3b2); font-size: 13px; }
+.diff-boite { width: min(520px, 100%); max-height: calc(100vh - 48px); overflow-y: auto; background: var(--ui-panel, #16171b); border: 1px solid var(--ui-line, #2a2a2a); border-radius: 16px; box-shadow: 0 20px 60px rgba(0,0,0,.5); }
+.diff-boite-tete { display: flex; align-items: center; gap: 12px; padding: 16px 18px; border-bottom: 1px solid var(--ui-line, #2a2a2a); }
+.diff-boite-tete .rond { width: 36px; height: 36px; }
+.diff-boite-tete h2 { flex: 1; margin: 0; font-size: 18px; }
+.diff-fermer { width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--ui-line, #2a2a2a); background: none; color: var(--ui-muted, #9aa3b2); cursor: pointer; }
+.diff-boite-corps { padding: 16px 18px 20px; display: flex; flex-direction: column; gap: 12px; }
+.diff-boite-corps .diff-ronds { margin: 0; }
+.diff-connexion p { margin: 6px 0 0; font-size: 13px; }
+.diff-connecter { width: 100%; }
+.diff-boite-corps .compte.dans-fenetre { border: 0 !important; padding: 0 !important; margin: 0 !important; background: none !important; }
+.diff-boite-corps .compte.dans-fenetre .compte-tete { padding: 0 0 8px !important; cursor: default; }
+.diff-boite-corps .compte.dans-fenetre .compte-tete i { display: none; }
+.diff-boite-corps .compte.dans-fenetre .compte-tete b::before { content: "Diffuser sur "; font-weight: 400; }
+.diff-boite-corps .compte.dans-fenetre .compte-corps { display: flex !important; flex-direction: column; gap: 8px; }
+.diff-live .yt-carte > .yt-tete:has(> i:first-child), .diff-live .yt-carte > .yt-tete:has(> i:first-child) + p { display: none; }
+.diff-boite-corps .compte.dans-fenetre .compte-corps { padding: 0 !important; }
