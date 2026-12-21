@@ -307,6 +307,7 @@ function ouvrirEditionScene(id, ancre, nouveau) {
   const r = (ancre || $('#scenes')).getBoundingClientRect();
   box.style.left = Math.max(8, Math.min(innerWidth - box.offsetWidth - 8, r.left)) + 'px';
   box.style.bottom = Math.max(8, innerHeight - r.top + 8) + 'px';
+  box.style.maxHeight = Math.max(240, r.top - 16) + 'px';   // jamais coupée en haut : elle défile plutôt
   $('#se-nom').value = p.nom;
   $('#se-suppr').hidden = etat.plans.length < 2;
   $('#se-lien').value = '';
@@ -318,7 +319,7 @@ function majEditionScene() {
   const p = planEdite; if (!p) return;
   const media = estPlanMedia(p);
   $$('#se-type button').forEach(b => b.classList.toggle('actif', b.dataset.t === (media ? 'media' : 'cams')));
-  for (const id of ['se-qui-titre', 'se-qui', 'se-aide']) $('#' + id).hidden = media;
+  for (const id of ['se-qui-titre', 'se-qui']) $('#' + id).hidden = media;
   $('#se-media').hidden = !media;
   if (media) {
     $('#se-gens').hidden = true;
