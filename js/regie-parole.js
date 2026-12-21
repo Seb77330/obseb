@@ -104,7 +104,7 @@
   const bloc = document.createElement('details');
   bloc.className = 'pli'; bloc.id = 'pli-parole';
   bloc.innerHTML = `<summary>Qui parle</summary>
-    <label class="ligne-case" title="En Solo, Interview ou Médaillon : la personne qui parle passe en grand (au moins 4 s entre deux changements)."><input type="checkbox" id="parole-auto"> <span><b>Le plan suit qui parle</b></span></label>
+    <label class="ligne-case" title="En Solo ou Interview : la personne qui parle passe en grand (au moins 4 s entre deux changements)."><input type="checkbox" id="parole-auto"> <span><b>Le plan suit qui parle</b></span></label>
     <label class="ligne-case" title="Rires, applaudissements, débat qui s'emballe : repérés au son, pendant le direct. Il faut que le live parte de la fenêtre de diffusion de MESA (comme pour « Marquer »)."><input type="checkbox" id="parole-clips"> <span><b>Clips automatiques des moments forts</b></span></label>
     <div class="parole-repartition" id="parole-repartition"></div>
     <div class="ligne-boutons"><button class="petit" id="parole-csv" title="Chaque prise de parole avec son heure, pour le montage">Télécharger « qui parle quand »</button>

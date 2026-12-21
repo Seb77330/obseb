@@ -273,7 +273,7 @@ function descriptionPlan(p) {
 const LISTE_CADRAGES = [
   ['grille', 'Grille', 'Tout le monde à la même taille', 'G', 3], ['solo', 'Solo', 'Une seule personne, en plein cadre', 'S', 1],
   ['interview', 'Interview', 'Une personne en grand, les autres à côté', 'I', 3],
-  ['incrust', 'Médaillon', 'Une personne en plein cadre, les autres en médaillons posés dessus', 'M', 3], ['duel', 'Duel', 'Deux personnes face à face, séparées par une diagonale', 'D', 2]
+  ['duel', 'Duel', 'Deux personnes face à face, séparées par une diagonale', 'D', 2]
 ];
 $('#cadrages').innerHTML = LISTE_CADRAGES.map(([l, nom, aide, t, n]) => `<button data-layout="${l}" title="${aide} (touche ${t})"><span class="sc-vue">${vignetteCadrage(l, n, false)}</span><b>${nom}</b></button>`).join('');
 $$('#cadrages button').forEach(b => b.onclick = () => changerLayout(b.dataset.layout));
