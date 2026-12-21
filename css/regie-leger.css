@@ -932,7 +932,7 @@ body.regie-simple .ecran-defilant > summary::after { content: none !important; }
 body.regie-simple .ecran-defilant .ligne-boutons { gap: 8px; }
 body.regie-simple .ecran-defilant input { flex: 1; min-width: 0; }
 /* Paramètres : une roue crantée seule, tout à droite */
-body.regie-simple .btn-param { order: 99; margin-left: 6px; padding: 7px; border-radius: 10px; }
+body.regie-simple .btn-param { order: 0; margin-left: 0; padding: 7px; border-radius: 10px; }
 body.regie-simple .btn-param span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 body.regie-simple .btn-param .ic { width: 20px; height: 20px; }
 /* 21/12 : l'écran d'abord — moins de vide autour de l'aperçu */
@@ -1029,3 +1029,5 @@ body.regie-simple #qz-form:not([open]) > summary:hover { border-color: var(--ui-
 #qz-liste .qz-poser { background: transparent; color: var(--ui-accent); border: 1px solid color-mix(in srgb, var(--ui-accent) 55%, transparent); height: 32px; padding: 0 12px; }
 #qz-liste .qz-poser:hover { background: var(--ui-accent); color: #111; }
 #qz-liste .qz-ligne .qz-temps { width: 84px; min-width: 84px; padding: 0 24px 0 10px; text-overflow: clip; }
+/* 21/12 : « Ce que ton public voit » = une seule liste, tout aligné au même endroit, même icône, même graisse */
+.ecran-elements button[data-el] { padding-left: 6px !important; margin-top: 0 !important; font-weight: 500 !important; }
