@@ -782,3 +782,8 @@ body.regie-simple #scenes > .sc-plus .sc-vue { display: none !important; }
 body.regie-simple #scenes .sc-mod { place-items: center; background: rgba(255,255,255,.12) !important; color: inherit !important; border-radius: 50%; font-size: 12px; line-height: 1; border: 0 !important; box-shadow: none !important; }
 body.regie-simple #scenes button.actif .sc-mod { background: rgba(0,0,0,.18) !important; color: #14161B !important; }
 body.regie-simple #scenes .sc-mod:hover { background: rgba(255,255,255,.28) !important; }
+/* Parties du live : les réglages rares repliés */
+.chap-ligne[hidden] { display: none !important; }
+.chap-plus { margin: 6px 0 8px; }
+.chap-plus > summary { cursor: pointer; font-size: 13px; color: var(--ui-dim, #9aa3b2); padding: 4px 0; }
+.chap-plus[open] > summary { margin-bottom: 6px; }
