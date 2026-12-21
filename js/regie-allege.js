@@ -215,8 +215,9 @@
   const diff = $q('.onglet[data-onglet="comptes"]');
   const cl = diff && $q('#comptes-liste', diff);
   if (cl) {
-    const f = boutonFins(diff, cl);
-    const relais = $q('.relais-ligne', diff); if (relais) f.after(relais);
+    /* plus de « Réglages fins » : la vérification de connexion est un pli qui dit ce qu'il fait, le relais y est rangé */
+    const verif = $q('.pli-checkup', diff), relais = $q('.relais-ligne', diff);
+    if (verif && relais) verif.append(relais);
   }
 
   /* Intro et outro : le choix des visuels vit dans Outils › « Intro et outro ». Un clic sur Intro ou Outro l'ouvre. */

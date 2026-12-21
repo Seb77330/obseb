@@ -69,22 +69,23 @@ function afficherQuiz() {
   const liste = banque.filter(q => !filtreCat || (q.cat || 'Général') === filtreCat);
   box.innerHTML = liste.length ? '' : '<div class="vide">Aucune question pour l\'instant.</div>';
   if (!banque.length) $('#qz-form').open = true;
+  else if (!afficherQuiz.replie) { afficherQuiz.replie = true; $('#qz-form').open = false; }   // au départ, des questions : le formulaire reste replié derrière « + Nouvelle question »
   // pas encore de question : on ne montre que « Nouvelle question » (la partie et la liste arrivent avec la 1re question)
   document.querySelector('[data-onglet="quiz"]')?.classList.toggle('qz-vide', !banque.length);
   liste.forEach((q, i) => {
     const enCours = qz.active && qz.active.qid === q.id;
     const el = document.createElement('div');
     el.className = 'elt' + (enCours ? ' on' : '');
-    el.innerHTML = `${q.imgId || q.imgUrl ? '<img alt="">' : ''}<div class="txt"><b></b><small></small></div>
-      <select class="petit qz-temps" title="Temps pour répondre">${[10, 15, 20, 30, 45, 60].map(d => `<option value="${d}"${d === q.duree ? ' selected' : ''}>${d === 60 ? '1 min' : d + ' s'}</option>`).join('')}</select>
-      <button class="petit${enCours ? ' primaire' : ''}" title="${enCours ? 'Enlever cette question de l\'écran' : 'Poser cette question maintenant'}">${enCours ? '✕ Enlever de l\'écran' : 'Poser'}</button>
-      <button class="petit" title="Supprimer la question">🗑</button>`;
-    el.querySelector('b').textContent = `${i + 1}. ${q.q}`;
-    el.querySelector('small').textContent = `${q.cat || 'Général'} · ${q.duree === 60 ? '1 min' : q.duree + ' s'}`;
+    el.className += ' qz-carte';
+    el.innerHTML = `<span class="qz-num">${i + 1}</span>${q.imgId || q.imgUrl ? '<img alt="">' : ''}<div class="txt"><b></b>
+        <span class="qz-ligne"><span class="qz-bonne"></span>
+        <select class="qz-temps" title="Temps pour répondre" aria-label="Temps pour répondre">${[10, 15, 20, 30, 45, 60].map(d => `<option value="${d}"${d === q.duree ? ' selected' : ''}>${d === 60 ? '1 min' : d + ' s'}</option>`).join('')}</select></span></div>
+      <button class="qz-poser${enCours ? ' en-cours' : ''}" title="${enCours ? 'Enlever cette question de l\'écran' : 'Poser cette question maintenant'}">${enCours ? 'Enlever' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>Poser'}</button>
+      <button class="qz-suppr" title="Supprimer la question" aria-label="Supprimer la question"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>`;
+    el.querySelector('b').textContent = q.q;
     // la bonne réponse, visible de toi seul (la régie n'est pas à l'écran)
-    const rep = document.createElement('span'); rep.className = 'qz-bonne';
-    rep.textContent = `✓ ${'ABCD'[q.bonne]} : ${(q.choix || [])[q.bonne] || ''}`;
-    el.querySelector('.txt').appendChild(rep);
+    el.querySelector('.qz-bonne').textContent = `✓ ${'ABCD'[q.bonne]} · ${(q.choix || [])[q.bonne] || ''}`;
+    el.title = q.cat || 'Général';
     const img = el.querySelector('img');
     if (img) {
       if (q.imgUrl) img.src = q.imgUrl;
@@ -138,7 +139,7 @@ function majStatutQuiz() {
   $('#qz-p-plus').hidden = !enJeu;
   $('#qz-p-titre').textContent = !enJeu ? 'Partie de quiz' : a && num ? `Question ${num} sur ${l.length}` : 'Partie en cours';
   if (!enJeu) {
-    st.innerHTML = 'Lance la partie\u202f: le code QR s\u2019affiche à l\u2019écran, ton public le scanne et joue depuis son téléphone. Tu poses la 1<sup>re</sup> question quand tout le monde est prêt.';
+    st.innerHTML = 'Un code QR s\u2019affiche à l\u2019écran\u202f: ton public joue depuis son téléphone.';
     btn.textContent = 'Lancer la partie'; btn.disabled = !banque.length;
     if (!banque.length) st.textContent = 'Ajoute d\u2019abord une question (plus bas), puis lance la partie.';
   } else if (!a) {

@@ -990,3 +990,42 @@ body.regie-simple #invite-pop.inv-dans-bas.qr-ouvert .inv-qr { border-radius: 8p
 .bdb-carte .bdb-scenes { padding: 8px 10px; border-top: 1px solid var(--ui-line); gap: 5px; }
 .bdb-carte .bdb-scenes button { padding: 3px 10px; }
 .bdb-plus { width: 100%; text-align: center; border-radius: 12px; }
+/* 21/12 : Diffusion — les plateformes en petites tuiles, celle qui est allumée s'ouvre en grand */
+body.regie-simple #comptes-liste { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+body.regie-simple #comptes-liste > .compte { margin: 0; border-radius: 12px; }
+body.regie-simple #comptes-liste > .compte:not(.on) .compte-tete { padding: 9px 10px; gap: 8px; }
+body.regie-simple #comptes-liste > .compte:not(.on) .compte-tete b { font-size: 13.5px; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body.regie-simple #comptes-liste > .compte:not(.on) .compte-tete i { width: 26px; height: 26px; font-size: 10px; }
+body.regie-simple #comptes-liste > .compte.on, body.regie-simple #comptes-liste > .comptes-plus { grid-column: 1 / -1; }
+body.regie-simple #comptes-liste > .comptes-plus[open] { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+body.regie-simple #comptes-liste > .comptes-plus[open] > summary { grid-column: 1 / -1; }
+body.regie-simple #comptes-liste > .comptes-plus > .compte.on { grid-column: 1 / -1; }
+body.regie-simple [data-onglet="comptes"] .pli-checkup { margin-top: 14px; }
+body.regie-simple [data-onglet="comptes"] > div.aide { margin-top: 18px !important; gap: 4px !important; font-size: 12px; }
+body.regie-simple [data-onglet="comptes"] > div.aide > button.rouge { background: none; border: 0; padding: 0; min-height: 0; color: var(--ui-muted); text-decoration: underline; font-size: 12px; font-weight: 500; }
+body.regie-simple [data-onglet="comptes"] > div.aide > button.rouge:hover { color: var(--ui-red, #ef4444); }
+/* 21/12 : Quiz — une carte par question : numéro, question, bonne réponse et temps, gros bouton « Poser » */
+#qz-liste { max-height: none; display: flex; flex-direction: column; gap: 8px; }
+#qz-liste .elt.qz-carte { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; grid-template-areas: "num txt poser"; align-items: center; gap: 10px; padding: 10px 10px 10px 12px; border-radius: 12px; border: 1px solid var(--ui-line); background: var(--ui-bg); position: relative; }
+#qz-liste .elt.qz-carte.on { border-color: var(--ui-accent); background: color-mix(in srgb, var(--ui-accent) 7%, var(--ui-bg)); }
+#qz-liste .qz-num { grid-area: num; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 800; background: color-mix(in srgb, var(--ui-accent) 16%, transparent); color: var(--ui-accent); align-self: start; }
+#qz-liste .elt.qz-carte img { display: none; }
+#qz-liste .elt.qz-carte .txt { grid-area: txt; flex: none; padding-right: 14px; }
+#qz-liste .elt.qz-carte .txt b { font-size: 13.5px; font-weight: 600; line-height: 1.35; }
+#qz-liste .qz-ligne { display: flex; align-items: center; gap: 8px; margin-top: 5px; min-width: 0; }
+#qz-liste .qz-ligne .qz-bonne { margin: 0; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#qz-liste .qz-ligne .qz-temps { flex: none; width: auto; min-height: 0; height: 24px; padding: 0 22px 0 8px; font-size: 11.5px; border-radius: 999px; background-color: transparent; }
+#qz-liste .qz-poser { grid-area: poser; display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 14px; border-radius: 999px; border: 0; background: var(--ui-accent); color: #111; font-weight: 700; font-size: 13px; cursor: pointer; }
+#qz-liste .qz-poser svg { width: 14px; height: 14px; }
+#qz-liste .qz-poser.en-cours { background: transparent; color: var(--ui-text); border: 1px solid var(--ui-line); }
+#qz-liste .qz-suppr { position: absolute; top: 4px; right: 4px; width: 22px; height: 22px; min-height: 0; padding: 0; display: grid; place-items: center; border: 0; background: none; color: var(--ui-muted); opacity: .55; }
+#qz-liste .qz-suppr svg { width: 12px; height: 12px; }
+#qz-liste .qz-suppr:hover { opacity: 1; color: var(--ui-red, #ef4444); }
+#qz-liste .elt.qz-carte .qz-poser { margin-right: 14px; }
+/* « + Nouvelle question » : un bouton large tant que le formulaire est replié */
+body.regie-simple #qz-form:not([open]) > summary { display: flex; justify-content: center; padding: 10px; border: 1px dashed var(--ui-line); border-radius: 12px; color: var(--ui-muted); list-style: none; cursor: pointer; }
+body.regie-simple #qz-form:not([open]) > summary::-webkit-details-marker { display: none; }
+body.regie-simple #qz-form:not([open]) > summary:hover { border-color: var(--ui-accent); color: var(--ui-accent); }
+#qz-liste .qz-poser { background: transparent; color: var(--ui-accent); border: 1px solid color-mix(in srgb, var(--ui-accent) 55%, transparent); height: 32px; padding: 0 12px; }
+#qz-liste .qz-poser:hover { background: var(--ui-accent); color: #111; }
+#qz-liste .qz-ligne .qz-temps { width: 84px; min-width: 84px; padding: 0 24px 0 10px; text-overflow: clip; }
