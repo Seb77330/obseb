@@ -931,3 +931,7 @@ body.regie-simple .ecran-defilant > summary::-webkit-details-marker { display: n
 body.regie-simple .ecran-defilant > summary::after { content: none !important; }
 body.regie-simple .ecran-defilant .ligne-boutons { gap: 8px; }
 body.regie-simple .ecran-defilant input { flex: 1; min-width: 0; }
+/* Paramètres : une roue crantée seule, tout à droite */
+body.regie-simple .btn-param { order: 99; margin-left: 6px; padding: 7px; border-radius: 10px; }
+body.regie-simple .btn-param span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+body.regie-simple .btn-param .ic { width: 20px; height: 20px; }
