@@ -644,7 +644,7 @@
   }
 </style>
 <link rel="stylesheet" href="css/modes.css?v=dd2ee5f7">
-<link rel="stylesheet" href="css/regie-leger.css?v=d9217f69">
+<link rel="stylesheet" href="css/regie-leger.css?v=d23f5f40">
 <link rel="stylesheet" href="css/regie-entreprise.css?v=bba12519">
 <link rel="stylesheet" href="css/faux.css?v=e2d3aac6">
 <link rel="manifest" href="manifest.webmanifest">
@@ -1228,14 +1228,13 @@
 </div>
 
 <div class="scene-edit" id="scene-edit" hidden>
-  <label class="champ" for="se-nom" style="margin-top:0">Nom de la scène</label>
+  <div class="segment se-cartes" id="se-type" role="group" aria-label="Ce que la scène montre"><button data-t="cams"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6.5" width="13" height="11" rx="2.5"/><path d="M15.5 10.5l6-3.5v10l-6-3.5"/></svg>Les caméras</button><button data-t="media"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><path d="M10 9l5 3-5 3z"/></svg>Une vidéo ou une image</button></div>
+  <label class="champ" for="se-nom">Nom</label>
   <input type="text" id="se-nom" maxlength="18">
-  <label class="champ" id="se-qui-titre">À l'image</label>
-  <div class="segment" id="se-qui" role="group" aria-labelledby="se-qui-titre"><button data-q="tous">Tous</button><button data-q="1">1</button><button data-q="2">2</button><button data-q="3">3</button><button data-q="4">4</button><button data-q="choix">Choisir</button></div>
+  <label class="champ" id="se-qui-titre">Qui est à l'image ?</label>
+  <div class="segment" id="se-qui" role="group" aria-labelledby="se-qui-titre"><button data-q="tous">Tout le monde</button><button data-q="1">1</button><button data-q="2">2</button><button data-q="3">3</button><button data-q="4">4</button><button data-q="choix">Je choisis</button></div>
   <div class="se-gens" id="se-gens" hidden></div>
-  <p class="aide" id="se-aide"></p>
-  <label class="champ" id="se-type-titre">Ce que la scène montre</label>
-  <div class="segment" id="se-type" role="group" aria-labelledby="se-type-titre"><button data-t="cams">Les caméras</button><button data-t="media">Une vidéo ou une image</button></div>
+  <p class="aide" id="se-aide" hidden></p>
   <div id="se-media" hidden>
     <button type="button" class="primaire petit" id="se-fichier-btn" style="width:100%;margin-bottom:6px">📁 Choisir sur mon ordinateur</button>
     <input type="file" id="se-fichier" accept="video/mp4,video/webm,video/quicktime,image/*" hidden>
@@ -1244,10 +1243,10 @@
     <p class="aide" id="se-media-aide"></p>
     <label class="champ" for="se-ensuite" id="se-ensuite-titre">À la fin de la vidéo</label>
     <select id="se-ensuite"></select>
-    <label class="se-son"><input type="checkbox" id="se-micros"> Micros ouverts pendant cette vidéo (sinon, toi et tes invités êtes coupés)</label>
-    <label class="se-son"><input type="checkbox" id="se-son-regie"> Entendre les vidéos dans ma régie (avec un casque)</label>
+    <label class="se-son"><input type="checkbox" id="se-micros"> Garder les micros ouverts pendant la vidéo</label>
+    <label class="se-son"><input type="checkbox" id="se-son-regie"> Entendre la vidéo dans ma régie</label>
   </div>
-  <div class="ligne-boutons"><button class="petit" id="se-suppr">Supprimer la scène</button><button class="primaire petit" id="se-ok" style="margin-left:auto">OK</button></div>
+  <div class="se-pied"><button type="button" class="se-suppr" id="se-suppr">Supprimer</button><button class="primaire" id="se-ok">Valider</button></div>
 </div>
 <div id="vue-invite" hidden>
   <div class="vi-tete"><b>Vue invité</b><button id="vi-fenetre" title="Ouvrir dans une fenêtre à part (pratique sur un deuxième écran)">Fenêtre à part</button><button id="vi-fermer" title="Fermer la vue invité">✕</button></div>
@@ -1265,7 +1264,7 @@
 <script src="js/fonds3d.js?v=6b6e4f36"></script>
 <script src="js/habillages.js?v=3a0d5d1d"></script>
 <script src="js/regie-habillages.js?v=f2abe440"></script>
-<script src="js/regie-scenes.js?v=135177aa"></script>
+<script src="js/regie-scenes.js?v=fda85a46"></script>
 <script src="js/regie-sources.js?v=436b3da2"></script>
 <script src="js/regie-modes.js?v=07c2160b"></script>
 <script src="js/regie-musique.js?v=ff2f0d9c"></script>

@@ -792,3 +792,28 @@ body.regie-simple #scenes .sc-mod { display: inline-grid !important; visibility:
 body.regie-simple #scenes button:hover .sc-mod, body.regie-simple #scenes button:focus-within .sc-mod,
 body.regie-simple #scenes button.actif .sc-mod, body.regie-simple #scenes .sc-mod[data-hb] { visibility: visible; }
 body.regie-simple #scenes > button { transition: none !important; }
+/* 21/12 : la fenêtre d'une scène, claire : d'abord ce qu'elle montre, puis son nom et qui est à l'image */
+#scene-edit { width: 340px; padding: 16px; border-radius: 16px; }
+#scene-edit .champ { margin: 14px 0 6px; font-size: 12.5px; }
+#scene-edit #se-aide { display: none !important; }
+#scene-edit .se-cartes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; background: none; border: 0; padding: 0; }
+#scene-edit .se-cartes button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 86px; padding: 10px 8px;
+  border: 1px solid var(--ui-line2, #3A404C); border-radius: 12px; background: rgba(255,255,255,.03); font-size: 13px; line-height: 1.25; text-align: center; white-space: normal; }
+#scene-edit .se-cartes button svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+#scene-edit .se-cartes button.actif { border-color: var(--ui-accent); background: color-mix(in srgb, var(--ui-accent) 14%, transparent); color: var(--ui-text, #fff); }
+#scene-edit .se-cartes button.actif svg { stroke: var(--ui-accent); }
+#scene-edit #se-qui { display: flex; flex-wrap: wrap; gap: 6px; background: none; border: 0; padding: 0; }
+#scene-edit #se-qui button { flex: 0 0 auto; min-width: 38px; height: 34px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--ui-line2, #3A404C); background: none; font-size: 13px; }
+#scene-edit #se-qui button.actif { background: var(--ui-accent); border-color: var(--ui-accent); color: #14161B; }
+#scene-edit .se-pied { display: flex; align-items: center; justify-content: space-between; margin-top: 16px; }
+#scene-edit .se-pied #se-ok { min-width: 110px; }
+#scene-edit .se-suppr { background: none; border: 0; padding: 6px 0; color: var(--ui-dim, #9aa3b2); font-size: 13px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+#scene-edit .se-suppr:hover { color: var(--ui-red, #ff5c6c); }
+#scene-edit .se-suppr[hidden] { display: none; }
+#scene-edit { max-height: calc(100vh - 16px); overflow-y: auto; }
+#scene-edit #se-media-aide { display: none; }
+#scene-edit #se-media { margin-top: 14px; }
+#scene-edit #se-fichier-btn { height: 40px; }
+#scene-edit #se-lien { margin-top: 2px; }
+#scene-edit .se-son { display: flex !important; align-items: flex-start; gap: 10px; margin: 10px 0 0; font-size: 13px; line-height: 1.35; text-align: left; }
+#scene-edit .se-son input { flex: 0 0 auto; width: 16px; height: 16px; margin: 1px 0 0; }
