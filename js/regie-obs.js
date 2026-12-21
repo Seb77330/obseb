@@ -377,4 +377,12 @@
   // déjà connecté une fois sur cet ordinateur : on se reconnecte tout seul, sans bruit (OBS fermé = rien ne se passe)
   // (Edge répond « prompt » sans jamais rien demander : on tente quand même, sauf refus net)
   if (reglage.vu) permissionLocale().then(st => { if (st !== 'denied') connecterWs().then(mettreLien).then(() => verifier()).catch(() => poser('deconnecte')); });
+  // OBS ouvert APRÈS la régie : on réessaie sans bruit toutes les 10 s, et le lien du live en cours est remis dans OBS
+  let essai = false, mauvaisMdp = false;
+  setInterval(() => {
+    if (!reglage.vu || !['deconnecte', 'perdu'].includes(phase) || essai || mauvaisMdp) return;
+    essai = true;
+    permissionLocale().then(st => st === 'denied' ? null : connecterWs().then(mettreLien).then(() => verifier()))
+      .catch(e => { if (e && e.mdp) mauvaisMdp = true; if (phase !== 'perdu') poser('deconnecte'); }).finally(() => { essai = false; });
+  }, 10000);
 })();
