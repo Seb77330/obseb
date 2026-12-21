@@ -115,7 +115,9 @@ function creerTuile(id, nom, { ecran = false, demo = false } = {}) {
     // dans ta régie, ta propre image reste nette (elle ne quitte pas ton PC) ; ailleurs les aperçus restent légers
     const debitApercu = estHote ? (Q.get('preview') === 'regie' ? 5000 : 1500) : (Q.get('preview') === 'regie' ? 900 : (nb > 6 ? 150 : 300));
     const opts = PREVIEW
-      ? { bitrate: ecran ? 1500 : debitApercu, noaudio: true }
+      // ton propre écran ne quitte pas ton PC : dans ta régie, il s'affiche net (définition d'origine, 8 Mb/s) ;
+      // l'écran d'un invité reste léger pour sa connexion
+      ? { bitrate: ecran ? (/_ecran\d$/.test(id) && Q.get('preview') === 'regie' ? 8000 : 1500) : debitApercu, noaudio: true, ...(ecran && /_ecran\d$/.test(id) && Q.get('preview') === 'regie' ? { scale: 100, codec: 'vp9,h264' } : {}) }
       // Sortie OBS : ta caméra passe par ton propre PC, donc on peut monter très haut sans coût internet
       // un invité, lui, envoie une copie à chaque fenêtre qui le regarde : 4 Mb/s (1080p net) au lieu de 8, pour que sa connexion tienne
       // scale=100 : la sortie OBS reçoit la définition d'origine (1080p), sans la réduction automatique à la taille de la tuile
