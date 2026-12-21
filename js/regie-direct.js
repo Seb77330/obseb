@@ -131,9 +131,8 @@ function dessinerPop() {
     const bloquants = verifs.filter(x => !x.ok && x.important);
     pop.innerHTML = `<h4>Démarrer le direct ?</h4>
       ${dessinVerifs(verifs)}
-      <p class="aide" style="margin:0 0 8px">Les spectateurs te verront dès que tu cliques. Rien ne part avant.</p>
       ${obs ? '' : pretes.length ? pretes.map(({ p, c }) => ligne(p, `<small>${nomFormat(c.format)}</small><input type="checkbox" data-pf="${p.id}" checked>`)).join('')
-        : '<p class="aide" style="margin:0">Aucune plateforme configurée dans l\'onglet Diffusion.</p>'}
+        : '<p class="aide" style="margin:0">Aucune plateforme choisie. <a href="#" id="pop-diff">Choisir où part ton live</a></p>'}
       ${typeof ligneObs === 'function' ? ligneObs() : ''}
       ${typeof blocEnvoi === 'function' ? blocEnvoi(pretes.map(x => x.p.id)) : ''}
       ${typeof ligneYoutube === 'function' ? ligneYoutube() : ''}
@@ -142,6 +141,7 @@ function dessinerPop() {
         <button class="rouge" id="pop-go">Démarrer le direct</button>
         <button id="pop-annuler">Annuler</button>
       </div>`;
+    { const l = $('#pop-diff'); if (l) l.onclick = e => { e.preventDefault(); pop.hidden = true; ouvrirOnglet('comptes'); }; }
     $('#pop-go').onclick = () => lancerDirect([...pop.querySelectorAll('[data-pf]:checked')].map(x => x.dataset.pf));
     if (typeof brancherBlocEnvoi === 'function') {
       brancherBlocEnvoi(pop, () => { pop.hidden = false; dessinerPop(); });

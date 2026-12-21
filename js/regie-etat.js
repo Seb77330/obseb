@@ -193,7 +193,7 @@ function verifsAvantDirect() {
   else if (sourds.length) v.push({ nom: 'Invités', ok: false, important: true, aide: 'Aucun son reçu de\u00a0: ' + sourds.map(nomDe).join(', ') + '. Demande-lui de parler\u00a0; sinon, sur sa page, «\u00a0Changer\u00a0» puis le micro de son casque.' });
   else v.push({ nom: 'Invités', ok: true, aide: invites.length + ' à l\u2019antenne, tous entendus.' });
   const so = elsVoyant.sortie.dataset.niveau;
-  v.push({ nom: 'OBS', ok: so === 'ok', important: so !== 'ok', aide: so === 'ok' ? 'OBS reçoit l\u2019image.' : 'OBS ne reçoit pas encore l\u2019image\u00a0: ouvre OBS et vérifie la source MESA (bouton OBS en haut).' });
+  v.push({ nom: 'OBS', ok: so === 'ok', important: so !== 'ok', aide: so === 'ok' ? 'OBS reçoit l\u2019image.' : 'OBS ne reçoit pas encore l\u2019image\u00a0: ouvre OBS et vérifie la source MESA (roue crantée › OBS).' });
   const di = elsVoyant.diffusion.dataset.niveau;
   if (di && di !== 'off') v.push({ nom: 'Diffusion', ok: di === 'ok', important: di === 'ko', aide: elsVoyant.diffusion.title || '' });
   const lim = +session.limite || 0;
