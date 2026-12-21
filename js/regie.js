@@ -143,7 +143,7 @@ const majAppelCam = () => { $('#cam-appel').hidden = $('#cam-reglage').hidden; }
 new MutationObserver(majAppelCam).observe($('#cam-reglage'), { attributes: true, attributeFilter: ['hidden'] });
 $('#cam-appel').onclick = () => { const go = $('#cam-reglage .rm-go'); if (go) go.click(); };
 const retenus = appareilsRetenus(CLE_CAM);
-if (retenus && retenus.h) demarrerCamera(retenus);   // sans mesure de la caméra (choix retenu avant le 17/11), on repasse une fois par le réglage : il sert à afficher ce qu'elle filme vraiment
+if (retenus) demarrerCamera(retenus);   // 21/12 : au rechargement, la caméra repart toute seule avec les appareils retenus (plus de réglage à chaque fois)   // sans mesure de la caméra (choix retenu avant le 17/11), on repasse une fois par le réglage : il sert à afficher ce qu'elle filme vraiment
 else {
   $('#cam-reglage').hidden = false;
   ecouterSalle();
