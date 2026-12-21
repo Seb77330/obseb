@@ -392,6 +392,10 @@
     (ligne || tete).after(envoyer);
   }
 
+  /* La fenêtre Inviter s'ouvre dans le vide de la rangée du bas, à droite, sans rien recouvrir */
+  const bas = document.getElementById('col-sources');
+  if (pop && bas && matchMedia('(min-width: 1001px)').matches) { bas.append(pop); pop.classList.add('inv-dans-bas'); }
+
   document.body.classList.add('regie-prete');   // la régie est rangée : on peut montrer les onglets
 
   /* Au passage Essentiel ⇄ Tout : l'onglet ouvert reste cohérent */
