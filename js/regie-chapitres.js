@@ -25,12 +25,22 @@
       l.innerHTML = `<span class="chap-n">${i + 1}</span><input type="text" maxlength="60" placeholder="Titre de la partie"><input type="number" min="1" max="240" step="1" title="Minutes"><span class="aide">min</span><button type="button" class="petit" title="Commencer cette partie">▶</button>`;
       const [titre, min] = l.querySelectorAll('input');
       titre.value = s.t; min.value = s.m;
-      titre.oninput = () => { s.t = titre.value; resume(); envoyerBientot(); };
+      titre.oninput = () => { s.t = titre.value; montrerLignes(); resume(); envoyerBientot(); };
       min.oninput = () => { s.m = Math.max(1, Math.min(240, Math.round(+min.value || 0))) || 1; resume(); envoyerBientot(); };
       l.querySelector('button').onclick = () => commencer(i);
       lignes.appendChild(l);
     });
+    montrerLignes();
     resume();
+  }
+  // seulement les parties écrites, plus une ligne vide pour en ajouter une
+  function montrerLignes() {
+    let vide = false;
+    [...lignes.children].forEach((l, i) => {
+      const plein = !!c.slots[i].t.trim();
+      l.hidden = !plein && vide;
+      if (!plein) { vide = true; l.querySelector('input').placeholder = '+ Nouvelle partie'; }
+    });
   }
   function resume() {
     const r = remplies(), total = r.reduce((a, x) => a + (+x.s.m || 0), 0);
@@ -58,7 +68,7 @@
   if (!Array.isArray(c.connus)) c.connus = [];
   function dessinerScenes() {
     const box = $('#chap-scenes'); if (!box) return;
-    const liste = (etat.plans || []).map(p => ({ id: p.id, nom: p.nom || 'Scène', media: p.media !== undefined })).concat([{ id: 'watch', nom: 'Regarder ensemble', media: true }]);
+    const liste = (etat.plans || []).map(p => ({ id: p.id, nom: p.nom || 'Scène', media: p.media !== undefined })).concat([{ id: 'watch', nom: 'Watch party (film)', media: true }]);
     for (const x of liste) if (!c.connus.includes(x.id)) { c.connus.push(x.id); if (x.media && !c.cacher.includes(x.id)) c.cacher.push(x.id); }
     const sig = liste.map(x => x.id + x.nom).join('|') + '#' + c.cacher.join(',');
     if (box.dataset.sig === sig) return; box.dataset.sig = sig;
