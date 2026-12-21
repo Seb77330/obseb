@@ -364,16 +364,19 @@
       return;
     }
     const pret = !!(l.horizontal || l.vertical);
+    const jour = b => new Date(b.snippet.scheduledStartTime || Date.now()).toLocaleString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+    const lien = l.horizontal || l.vertical;
     zone.innerHTML = `<div class="yt-tete">${chaine.image ? `<img src="${esc(chaine.image)}" alt="">` : '<i>▶</i>'}<b>${esc(chaine.nom)}</b>
-        <span class="yt-etat ${jetonValide() ? 'ok' : ''}">${jetonValide() ? 'connecté' : 'à reconnecter'}</span>
-        <button class="petit yt-deco" data-yt-deco title="Déconnecter cette chaîne de MESA">Déconnecter</button></div>
-      ${jetonValide() ? '' : '<button class="petit" data-yt-connecter>Reconnecter YouTube (1 clic)</button>'}
-      ${!pret && programmes.length ? `<div class="yt-progs"><span>Tes lives déjà programmés sur YouTube</span>${programmes.map(b => `<button class="petit" data-yt-adopter="${esc(b.id)}">Utiliser « ${esc(b.snippet.title)} »<small>${esc(new Date(b.snippet.scheduledStartTime || Date.now()).toLocaleString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }))}</small></button>`).join('')}<em>ou règle un nouveau live ci-dessous</em></div>` : ''}
-      ${l.adopte ? '<p class="yt-liens">Live repris depuis YouTube Studio : son lien, sa clé et son format vertical restent les mêmes.</p>' : ''}
-      <label class="yt-champ">Titre du live<input type="text" maxlength="100" data-yt="titre" value="${esc(r.titre)}"></label>
+        ${jetonValide() ? '' : '<button class="petit" data-yt-connecter>Reconnecter</button>'}</div>
+      ${pret ? `<div class="yt-choisi"><span>Ton live : <b>${esc(r.titre)}</b></span>
+          <a href="https://youtu.be/${esc(lien)}" target="_blank" rel="noopener">Voir ↗</a>
+          <button type="button" class="lien" data-yt-copier="${esc(lien)}">Copier le lien</button>
+          <button type="button" class="lien" data-yt-changer>Changer</button></div>`
+        : programmes.length ? `<div class="yt-progs"><span>Quel live ?</span>${programmes.map(b => `<button class="petit" data-yt-adopter="${esc(b.id)}">« ${esc(b.snippet.title)} »<small>${esc(jour(b))}</small></button>`).join('')}<em>Ou un nouveau live, réglé ci-dessous.</em></div>` : ''}
+      <label class="yt-champ">Titre sur YouTube<input type="text" maxlength="100" data-yt="titre" value="${esc(r.titre)}"></label>
       <div class="yt-ligne"><span>Visibilité</span>
         ${[['public', 'Public'], ['unlisted', 'Non répertorié'], ['private', 'Privé']].map(([v, n]) => `<button class="petit ${r.visibilite === v ? 'actif' : ''}" data-yt-visi="${v}">${n}</button>`).join('')}</div>
-      <details class="yt-plus" ${plusOuvert ? 'open' : ''}><summary>Plus de réglages <span class="aide">(description, format, miniature)</span></summary>
+      <details class="yt-plus" ${plusOuvert ? 'open' : ''}><summary>Plus de réglages</summary>
       <label class="yt-champ">Description<textarea rows="3" maxlength="5000" data-yt="description" placeholder="Facultatif">${esc(r.description)}</textarea></label>
       <div class="yt-ligne"><span>Format</span>
         ${['horizontal', 'vertical', 'deux'].map(f => `<button class="petit ${c.format === f ? 'actif' : ''}" data-yt-format="${f}">${{ horizontal: 'Horizontal', vertical: 'Vertical', deux: 'Les deux' }[f]}</button>`).join('')}</div>
@@ -381,10 +384,9 @@
         <label class="yt-mini" data-f="h"><span>Ta miniature</span><img hidden alt=""><em>Ajouter</em><input type="file" accept="image/*" hidden></label>
         ${c.format !== 'horizontal' ? '<label class="yt-mini v" data-f="v"><span>Miniature du vertical</span><img hidden alt=""><em>Facultatif</em><input type="file" accept="image/*" hidden></label>' : ''}
       </div>
+      <button type="button" class="lien yt-deco" data-yt-deco>Déconnecter ma chaîne YouTube</button>
       </details>
-      <button class="${pret ? '' : 'rouge'}" data-yt-preparer ${jetonValide() ? '' : 'disabled'}>${pret ? 'Mettre à jour sur YouTube' : 'Préparer le live sur YouTube'}</button>
-      ${pret ? `<p class="yt-liens">Prêt : ${['horizontal', 'vertical'].filter(f => l[f]).map(f => `<a href="https://youtu.be/${esc(l[f])}" target="_blank" rel="noopener">live ${f} ↗</a> <button class="petit" data-yt-copier="${esc(l[f])}">Copier le lien</button>`).join(' · ')}</p>` : ''}
-      <p class="aide">${pret ? 'Le live démarre tout seul quand tu cliques sur « Démarrer le direct », et s\'arrête quand tu l\'arrêtes.' : 'Facultatif : « Démarrer le direct » le crée aussi tout seul. Le préparer avant te donne le lien à partager.'}</p>`;
+      <button class="${pret ? 'petit' : 'rouge'}" data-yt-preparer ${jetonValide() ? '' : 'disabled'}>${pret ? 'Envoyer les changements à YouTube' : 'Préparer le live sur YouTube'}</button>`;
     zone.querySelectorAll('.yt-mini').forEach(async el => {
       const b = await miniature(el.dataset.f);
       if (b) { const img = el.querySelector('img'); img.src = URL.createObjectURL(b); img.hidden = false; el.querySelector('em').textContent = 'Changer'; }
@@ -401,12 +403,19 @@
   }
   // un seul écouteur : la carte et le menu du direct se redessinent souvent
   document.addEventListener('click', e => {
-    const b = e.target.closest('[data-yt-connecter],[data-yt-deco],[data-yt-preparer],[data-yt-format],[data-yt-visi],[data-yt-copier],[data-yt-adopter]');
+    const b = e.target.closest('[data-yt-changer],[data-yt-connecter],[data-yt-deco],[data-yt-preparer],[data-yt-format],[data-yt-visi],[data-yt-copier],[data-yt-adopter]');
     if (!b) return;
     if (b.matches('[data-yt-connecter]')) {
       const p = connecter();   // la fenêtre Google s'ouvre ici, dans le clic
       return action(b, async () => { await p; if (!programmes.length) await chargerProgrammes(); if (lives().aAdopter) await adopterDemande(); if (typeof dessinerPop === 'function' && !$('#direct-pop').hidden) dessinerPop(); });
     }
+    if (b.matches('[data-yt-changer]')) return action(b, async () => {
+      // annuler le live choisi : MESA l'oublie (rien n'est supprimé sur YouTube), puis on rechoisit
+      const l = lives(); delete l.horizontal; delete l.vertical; delete l.adopte; ecrireJson(localStorage, cleLive(), l);
+      const c = compte(pfYoutube); Object.assign(c, { cle: '', cle2: '', cleH: '', cleV: '', fluxH: '', fluxV: '' }); sauverComptes();
+      await chargerProgrammes().catch(() => {});
+      toast('Choisis ton live : rien n\'a été supprimé sur YouTube');
+    });
     if (b.matches('[data-yt-deco]')) return confirmer('Déconnecter YouTube de MESA ? Tu pourras le reconnecter en un clic.', { oui: 'Déconnecter', non: 'Annuler' }).then(ok => ok && deconnecter());
     if (b.matches('[data-yt-preparer]')) return action(b, async () => { const liens = await preparer(); toast('Live prêt sur YouTube'); const l = liens.horizontal || liens.vertical; if (l) copier(l, 'Lien du live copié'); });
     if (b.matches('[data-yt-adopter]')) return action(b, () => adopter(b.dataset.ytAdopter));

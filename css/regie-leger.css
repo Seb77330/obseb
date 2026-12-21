@@ -1085,3 +1085,12 @@ body.regie-simple #qz-form:not([open]) > summary:hover { border-color: var(--ui-
 .diff-multi summary { cursor: pointer; font-weight: 600; }
 .diff-multi ol { margin: 10px 0 6px; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
 .diff-multi p { margin: 0; color: var(--ui-muted, #9aa3b2); font-size: 12.5px; }
+/* 21/12 : carte « Mon live YouTube » simplifiée */
+.yt-choisi { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; padding: 10px 12px; border-radius: 10px; background: color-mix(in srgb, #22c55e 10%, transparent); font-size: 13px; }
+.yt-choisi > span { flex: 1 1 100%; }
+.yt-choisi a, .yt-choisi .lien, .yt-carte .lien { padding: 0; border: 0; background: none; color: var(--ui-accent); font: inherit; font-size: 13px; text-decoration: underline; cursor: pointer; }
+.yt-carte .yt-deco.lien { color: var(--ui-muted, #9aa3b2); margin-top: 8px; }
+.yt-carte .yt-tete b { flex: 1; }
+.diff-live .yt-ligne { flex-wrap: nowrap; gap: 6px; }
+.diff-live .yt-ligne .petit { padding: 5px 9px; white-space: nowrap; }
+.diff-live .yt-ligne > span { margin-right: 2px; }
