@@ -94,3 +94,6 @@ details.vp-style { margin-top: 18px; }
 @media (max-width: 520px) { .vp-suiv-nom { display: none; } body.vp-etapes .pied-form button { white-space: nowrap; } }
 .vp-qui { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 @media (max-width: 640px) { .vp-qui { grid-template-columns: 1fr; } }
+/* 21/12 : le titre et le nom ailleurs, ce groupe vide disparaît */
+.vp-groupe:has(> .vp-place):not(:has(.vp-place > *)) { display: none; }
+.vp-plus > h3 { margin-top: 14px; }
