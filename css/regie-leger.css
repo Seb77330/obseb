@@ -940,3 +940,10 @@ body.regie-simple .btn-param .ic { width: 20px; height: 20px; }
   body.regie-simple:not(.visuel-ouvert):not(.visuel-creation) #scene-tiroir { flex-basis: 48px; height: 48px; min-height: 48px; max-height: 48px; }
   body.regie-simple:not(.visuel-ouvert):not(.visuel-creation) #col-programme > .colonne-tete { min-height: 0; padding-top: 4px; padding-bottom: 4px; }
 }
+/* « Hors direct · Solo » dans la barre du haut ; plus de ligne au-dessus de l'aperçu */
+body.statut-en-haut header .session { margin-right: 0; }
+body.statut-en-haut .statut-haut { display: flex; align-items: center; gap: 8px; margin: 0 auto 0 14px; min-width: 0; }
+body.statut-en-haut .statut-haut .badge-direct { white-space: nowrap; }
+@media (min-width: 1001px) {
+  body.statut-en-haut:not(.visuel-ouvert):not(.visuel-creation) #col-programme > .colonne-tete { display: none; }
+}

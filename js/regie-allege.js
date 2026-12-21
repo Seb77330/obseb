@@ -405,3 +405,15 @@
     else ouvrirOnglet(nom);
   }).observe(document.body, { attributes: true, attributeFilter: ['class'], attributeOldValue: false });
 })();
+
+/* 21/12 : « Hors direct · Solo » monte dans la barre du haut, à côté du titre : l'aperçu gagne la ligne */
+(() => {
+  if (!document.body.classList.contains('regie-simple')) return;
+  const session = document.querySelector('header .session');
+  const badge = document.getElementById('badge-scene'), puce = document.getElementById('minuteur-puce');
+  if (!session || !badge) return;
+  const zone = document.createElement('div'); zone.className = 'statut-haut';
+  zone.append(badge); if (puce) zone.append(puce);
+  session.after(zone);
+  document.body.classList.add('statut-en-haut');
+})();
