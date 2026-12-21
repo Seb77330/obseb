@@ -474,7 +474,7 @@ body.regie-simple .btn-fins { display: flex; width: 100%; justify-content: space
 body.regie-simple [data-onglet="habillage"]:not(.fins-ouverts) .fin { display: none !important; }
 
 /* Les coulisses sous l'aperçu, en rangée (grand écran) */
-@media (min-width: 1100px) {
+@media (min-width: 1001px) {
   body.regie-simple:not(.visuel-ouvert):not(.visuel-creation) main { grid-template-columns: minmax(0, 1fr) clamp(360px, 27vw, 420px); grid-template-rows: minmax(0, 1fr) auto; }
   body.regie-simple:not(.visuel-ouvert):not(.visuel-creation) #col-programme { grid-column: 1; grid-row: 1; min-height: 0; }
   body.regie-simple:not(.visuel-ouvert):not(.visuel-creation) #col-droite { grid-column: 2; grid-row: 1 / span 2; }
@@ -493,12 +493,12 @@ body.regie-simple [data-onglet="habillage"]:not(.fins-ouverts) .fin { display: n
   body.regie-simple #col-sources .participant .reglages { position: absolute; left: 8px; right: 8px; top: 8px; z-index: 2; padding: 4px 8px; border-radius: 8px; background: rgba(10, 12, 16, .86); opacity: 0; pointer-events: none; transition: opacity .15s; }
   body.regie-simple #col-sources .participant:hover .reglages, body.regie-simple #col-sources .participant:focus-within .reglages { opacity: 1; pointer-events: auto; }
 }
-@media (min-width: 1100px) and (prefers-reduced-motion: reduce) { body.regie-simple #col-sources .participant .reglages { transition: none; } }
+@media (min-width: 1001px) and (prefers-reduced-motion: reduce) { body.regie-simple #col-sources .participant .reglages { transition: none; } }
 
 /* L'en-tête : les boutons rares en icône seule */
 body.regie-simple #btn-visuel > span, body.regie-simple #btn-liens > span, body.regie-simple #btn-rec > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 body.regie-simple [data-onglet="habillage"]:not(.fins-ouverts) .btn-fins ~ * { display: none !important; }
-@media (min-width: 1100px) {
+@media (min-width: 1001px) {
   body.regie-simple:not(.visuel-ouvert):not(.visuel-creation) #col-sources #arrivees { display: none !important; }   /* chaque carte a déjà son bouton « Mettre à l'antenne » */
   body.regie-simple:not(.visuel-ouvert):not(.visuel-creation) #col-sources .participant, body.regie-simple:not(.visuel-ouvert):not(.visuel-creation) #col-sources .carte-moi { flex-basis: 250px; width: 250px; }
   body.regie-simple #col-sources .participant .camoff-btn { display: none; }
@@ -528,7 +528,7 @@ body.regie-simple .scene-tiroir .cadrages button { flex-direction: row; gap: 6px
 body.regie-simple .scene-tiroir .cadrages .sc-vue { width: 26px; height: 15px; }
 body.regie-simple .scene-tiroir .cadrages button.actif { border-color: var(--ui-accent); box-shadow: none; color: var(--ui-accent); }
 /* coulisses : des cartes deux fois plus petites, l'écran passe en premier */
-@media (min-width: 1100px) {
+@media (min-width: 1001px) {
   body.regie-simple:not(.visuel-ouvert):not(.visuel-creation) #col-sources .participant,
   body.regie-simple:not(.visuel-ouvert):not(.visuel-creation) #col-sources .carte-moi { flex: 0 0 170px !important; width: 170px !important; padding: 6px; }
   body.regie-simple #col-sources .participant .vignette { height: 70px !important; aspect-ratio: auto !important; min-height: 0; }
@@ -541,7 +541,7 @@ body.regie-simple .scene-tiroir .cadrages button.actif { border-color: var(--ui-
   body.regie-simple #col-sources .carte-moi #cam-reglage { font-size: 12px; }
 }
 body.regie-simple #scenes { display: flex !important; }
-@media (min-width: 1100px) {
+@media (min-width: 1001px) {
   body.regie-simple:not(.visuel-ouvert):not(.visuel-creation) #col-sources > .colonne-corps { align-items: flex-start; }
   body.regie-simple #col-sources .participant .actions { align-items: center; }
   body.regie-simple #col-sources .participant .actions button { height: 32px; flex: 0 0 auto; }
@@ -550,7 +550,7 @@ body.regie-simple #scenes { display: flex !important; }
   body.regie-simple #col-sources .carte-moi button { font-size: 12.5px; min-height: 36px; padding: 6px 8px; }
 }
 body.regie-simple .outils-haut { display: none !important; }
-@media (min-width: 1100px) { body.regie-simple #col-sources .carte-moi #cam-reglage p, body.regie-simple #cam-attente p { display: none; } }
+@media (min-width: 1001px) { body.regie-simple #col-sources .carte-moi #cam-reglage p, body.regie-simple #cam-attente p { display: none; } }
 /* 21/12 : la barre « Démarre ta caméra » et ses icônes disparaissent ; plein écran en icône sur l'image */
 body.regie-simple #demarrage { display: none !important; }
 #moniteur .cadre169 { position: relative; }
@@ -564,7 +564,7 @@ body.regie-simple #col-programme .rangee > .etiquette, body.regie-simple #rangee
 body.regie-simple #scenes { justify-content: center; }
 body.regie-simple .scene-tiroir .cadrages { justify-content: center; }
 /* réglage de ta caméra : une fenêtre au milieu de l'écran, plus un panneau tassé dans la colonne */
-@media (min-width: 1100px) {
+@media (min-width: 1001px) {
   body.regie-simple:not(.visuel-ouvert):not(.visuel-creation) #cam-reglage:not([hidden]) { position: fixed; z-index: 60; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(420px, 92vw); max-height: 88vh; overflow: auto; padding: 18px; border-radius: 16px; background: var(--ui-panel, #171A21); border: 1px solid var(--ui-line); box-shadow: 0 24px 80px rgba(0, 0, 0, .6); font-size: 14px; }
 }
 /* le crayon d'une scène : à côté de son nom, plus par-dessus */
@@ -572,12 +572,12 @@ body.regie-simple #scenes .sc-mod { position: static; display: none; width: 18px
 body.regie-simple #scenes button:hover .sc-mod, body.regie-simple #scenes button:focus-within .sc-mod, body.regie-simple #scenes button.actif .sc-mod { display: inline-grid; }
 /* 21/12 : tout au même niveau, sans annotations */
 body.regie-simple #scenes > button b { margin: 0 !important; padding: 0 !important; line-height: 1.2; }
-@media (min-width: 1100px) {
+@media (min-width: 1001px) {
   body.regie-simple #col-sources .carte-moi, body.regie-simple #col-sources .participant { margin: 0 !important; align-self: flex-start; }
   body.regie-simple #col-sources .carte-moi > :first-child { margin-top: 0 !important; }
 }
 body.regie-simple #cam-attente, body.regie-simple #col-sources .temoin, body.regie-simple #col-sources .parole-temps { display: none !important; }
-@media (min-width: 1100px) {
+@media (min-width: 1001px) {
   body.regie-simple:not(.visuel-ouvert):not(.visuel-creation) #col-sources > .colonne-corps { align-items: stretch; }
   body.regie-simple #col-sources .carte-moi, body.regie-simple #col-sources .participant { align-self: stretch; display: flex; flex-direction: column; gap: 6px; }
   body.regie-simple #col-sources .carte-moi > .participant { flex: 1 1 auto !important; width: auto !important; padding: 0; border: 0; }
@@ -623,12 +623,12 @@ body.regie-simple #cam-reglage { position: relative; }
 .rm-volume-ligne input { flex: 1; }
 .rm-volume-ligne span { min-width: 48px; text-align: right; font-variant-numeric: tabular-nums; }
 /* ta carte montre ta caméra, comme les invités ; plus de phrase « Caméra en marche » */
-@media (min-width: 1100px) {
+@media (min-width: 1001px) {
   body.regie-simple:not(.visuel-ouvert):not(.visuel-creation) #col-sources #ma-camera { position: static; width: 100%; height: 70px; aspect-ratio: auto; opacity: 1; pointer-events: none; border-radius: 10px; background: #000; }
   body.regie-simple #col-sources .carte-moi #etat-camera { display: none; }
 }
 /* ta carte : un seul cadre autour de ta caméra, ton nom et tes boutons */
-@media (min-width: 1100px) {
+@media (min-width: 1001px) {
   body.regie-simple:not(.visuel-ouvert):not(.visuel-creation) #col-sources .carte-moi { border: 1px solid var(--ui-line) !important; border-radius: 12px; background: var(--ui-panel2) !important; padding: 6px !important; }
   body.regie-simple:not(.visuel-ouvert):not(.visuel-creation) #col-sources .carte-moi:has(.participant.antenne) { border-color: var(--ui-accent) !important; background: color-mix(in srgb, var(--ui-accent) 10%, var(--ui-panel2)) !important; }
   body.en-direct.regie-simple #col-sources .carte-moi:has(.participant.antenne) { border-color: var(--ui-red) !important; }
@@ -637,9 +637,33 @@ body.regie-simple #cam-reglage { position: relative; }
   body.regie-simple #col-sources .carte-moi #ma-camera { box-shadow: none !important; }
 }
 /* personne en coulisses : une ligne discrète et un petit bouton « Inviter », plus de gros pavé */
-@media (min-width: 1100px) {
+@media (min-width: 1001px) {
   body.regie-simple:not(.visuel-ouvert):not(.visuel-creation) #col-sources #liste .vide { display: flex !important; flex-direction: column; align-items: flex-start; justify-content: center; gap: 6px; flex: 0 0 auto !important; width: auto !important; min-width: 0; padding: 0 12px !important; border: 0 !important; background: none !important; color: var(--ui-muted); font-size: 12px; }
   body.regie-simple #col-sources #liste .vide #vide-inviter { display: inline-flex; align-items: center; gap: 6px; height: 30px; min-height: 30px !important; padding: 0 12px !important; border-radius: 999px; border: 1px solid var(--ui-line2, #3A404C) !important; background: none !important; color: var(--ui-text) !important; font-size: 12.5px !important; font-weight: 600; }
   body.regie-simple #col-sources #liste .vide #vide-inviter:hover { border-color: var(--ui-accent) !important; color: var(--ui-accent) !important; }
   body.regie-simple #col-sources #liste .vide #vide-inviter svg { width: 14px; height: 14px; }
 }
+/* dans « Tes réglages », en bas : ton avatar et tes autres caméras */
+.rm-plus { display: grid; gap: 10px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--ui-line); }
+.rm-plus details > summary { cursor: pointer; font-weight: 600; font-size: 13.5px; }
+.rm-plus .pli-avatar, .rm-plus .pli-cameras { display: block !important; }
+.rm-plus #cam-ajouter { margin-top: 8px; }
+body.regie-simple:not(.visuel-ouvert):not(.visuel-creation) #col-sources #cam-reglage .rm-plus .pli-avatar { display: block !important; }
+body.regie-simple:not(.visuel-ouvert):not(.visuel-creation) #col-sources #cam-reglage .rm-plus #cam-ajout:not([hidden]) { display: grid !important; gap: 8px; margin-top: 8px; }
+/* Inviter, version simple : le lien, puis WhatsApp · E-mail · Code à scanner */
+body.regie-simple #invite-pop #inv-message, body.regie-simple #invite-pop #inv-partager, body.regie-simple #invite-pop #inv-essai { display: none !important; }
+body.regie-simple #invite-pop .inv-actions { display: none; }
+body.regie-simple #invite-pop .inv-corps { display: none; }
+body.regie-simple #invite-pop.qr-ouvert .inv-corps { display: flex; justify-content: center; }
+body.regie-simple #invite-pop.qr-ouvert .inv-qr { display: grid; }
+body.regie-simple #invite-pop .inv-ligne { margin: 10px 0 0; }
+.inv-envoyer { display: none; }
+body.regie-simple #invite-pop .inv-envoyer { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-top: 10px; font-size: 12.5px; color: var(--ui-muted); }
+body.regie-simple #invite-pop .inv-envoyer .inv-lien-btn, body.regie-simple #invite-pop .inv-qr-btn { display: inline-flex; align-items: center; height: 28px; padding: 0 10px; border: 1px solid var(--ui-line2, #3A404C); border-radius: 999px; background: none; color: var(--ui-text); font-size: 12.5px; font-weight: 600; text-decoration: none; cursor: pointer; }
+body.regie-simple #invite-pop .inv-envoyer .inv-lien-btn:hover, body.regie-simple #invite-pop .inv-qr-btn:hover { border-color: var(--ui-accent); color: var(--ui-accent); }
+/* coulisses vides : le bouton « Inviter » du haut suffit */
+body.regie-simple #vide-inviter { display: none !important; }
+body.regie-simple #invite-pop .inv-tete { display: grid; gap: 2px; }
+body.regie-simple #invite-pop .inv-tete span { color: var(--ui-muted); font-size: 12.5px; }
+body.regie-simple #invite-pop .inv-envoyer > span { flex: 0 0 100%; }
+body.regie-simple #invite-pop .inv-envoyer .inv-lien-btn, body.regie-simple #invite-pop .inv-qr-btn { flex: 0 0 auto; width: auto !important; min-height: 28px; margin: 0; }
