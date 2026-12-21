@@ -1031,3 +1031,10 @@ body.regie-simple #qz-form:not([open]) > summary:hover { border-color: var(--ui-
 #qz-liste .qz-ligne .qz-temps { width: 84px; min-width: 84px; padding: 0 24px 0 10px; text-overflow: clip; }
 /* 21/12 : « Ce que ton public voit » = une seule liste, tout aligné au même endroit, même icône, même graisse */
 .ecran-elements button[data-el] { padding-left: 6px !important; margin-top: 0 !important; font-weight: 500 !important; }
+/* 21/12 : « Infos et look du live » en blanc laiteux, la tuile la plus importante d'Outils */
+.outils-rangee button.outil-large, .outils-grille button.outil-large { background: #f3efe6 !important; border-color: #f3efe6 !important; color: #17150f !important; }
+.outils-rangee button.outil-large:hover, .outils-grille button.outil-large:hover { background: #fffaf0 !important; border-color: #fffaf0 !important; }
+.outils-rangee button.outil-large b, .outils-grille button.outil-large b { color: #17150f !important; }
+.outils-rangee button.outil-large small, .outils-grille button.outil-large small { color: #5c574c !important; }
+.outils-rangee button.outil-large .ic, .outils-grille button.outil-large .ic { color: #17150f !important; }
+.outils-rangee button.outil-large .ic-rond, .outils-grille button.outil-large .ic-rond, .outils-rangee button.outil-large > span:first-child { background: rgba(23,21,15,.08) !important; color: #17150f !important; }
