@@ -40,7 +40,7 @@
   // un live tout neuf : son nom et sa date d'abord (le reste peut attendre), et on peut terminer à tout moment
   const DEPART = { id: 'depart', ids: ['depart', 'titre', 'quand'], nom: 'Titre', titre: 'Comment s\'appelle ton live ?', aide: 'Ton public le voit dans l\'intro et en bas de l\'écran. Tu pourras le changer quand tu veux.',
     parts: [{ nomLive: true, els: [] }] };
-  const ETAPES = nouveau ? [DEPART, LOOK, FINITIONS] : [INFOS, LOOK];
+  const ETAPES = [INFOS, LOOK];   // nouveau live ou non : la même page à deux plis
   const iTheme = ETAPES.indexOf(LOOK);
 
   const corps = $('.creation-choix .choix-corps');
@@ -70,7 +70,7 @@
     panes.appendChild(p);
   });
   /* L'étape « Nom » d'un nouveau live : un grand champ et quelques idées */
-  if (nouveau) {
+  if (nouveau && places.nom) {
     const pane = places.nom;
     const defaut = brouillon.titre === 'Mon live';
     pane.insertAdjacentHTML('beforeend', `<input type="text" class="vp-nom-live" maxlength="70" placeholder="Ex. Spécial Marvel : on refait la phase 6" aria-label="Le nom de ton live">
@@ -198,11 +198,11 @@
   aller(demande >= 0 ? demande : 0);
 
   /* Un live déjà créé : une seule page, deux plis (Infos, Visuel) qu'on ouvre et referme d'un clic, sans étapes */
-  if (!nouveau) {
+  {
     document.body.classList.add('vp-plis');
-    tete.querySelector('h1').textContent = 'Infos et visuel du live';
+    tete.querySelector('h1').textContent = nouveau ? 'Ton nouveau live' : 'Infos et visuel du live';
     nav.hidden = true; prec.hidden = true; suiv.hidden = true;
-    creer.classList.add('primaire'); creer.classList.remove('vp-terminer'); creer.textContent = 'Appliquer au live';
+    creer.classList.add('primaire'); creer.classList.remove('vp-terminer'); creer.textContent = nouveau ? 'C\'est parti' : 'Appliquer au live';
     const NOMS = { infos: 'Infos', look: 'Visuel' };
     $$('.vp-pane').forEach((p, i) => {
       p.hidden = false; p.classList.add('vp-acc');
