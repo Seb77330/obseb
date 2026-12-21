@@ -972,3 +972,21 @@ body.regie-simple #invite-pop.inv-dans-bas.qr-ouvert .inv-qr, body.regie-simple 
 body.regie-simple #invite-pop.inv-dans-bas.qr-ouvert .inv-corps > :not(#inv-qr-bloc) { display: none; }
 body.regie-simple #invite-pop.inv-dans-bas.qr-ouvert #inv-qr-bloc { margin: 0; padding: 0; }
 body.regie-simple #invite-pop.inv-dans-bas.qr-ouvert .inv-qr { border-radius: 8px; overflow: hidden; }
+/* 21/12 : la carte d'un bandeau ressemble au bandeau lui-même */
+.bdb { gap: 10px; }
+.bdb-carte { gap: 0; padding: 0; overflow: hidden; border-radius: 12px; background: var(--ui-bg); }
+.bdb-apercu { display: flex; align-items: stretch; min-height: 58px; }
+.bdb-carte .bdb-num { flex: 0 0 46px; width: 46px; height: auto; border-radius: 0; font-size: 15px; font-weight: 800; background: color-mix(in srgb, var(--ui-accent) 18%, transparent); color: var(--ui-accent); }
+.bdb-carte.actif .bdb-num { background: var(--ui-accent); color: #111; }
+.bdb-textes { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; padding: 6px 4px 6px 12px; }
+.bdb-textes input { width: 100%; min-height: 0; padding: 2px 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; outline: none; color: var(--ui-text); }
+.bdb-textes .bdb-titre { font-size: 15px; font-weight: 700; }
+.bdb-textes .bdb-msg { font-size: 12.5px; color: var(--ui-muted); }
+.bdb-textes input::placeholder { color: var(--ui-muted); opacity: .7; font-weight: 500; }
+.bdb-outils { display: flex; align-items: center; gap: 2px; padding-right: 6px; }
+.bdb-outils .bdb-ic { width: 28px; height: 28px; flex: 0 0 28px; display: grid; place-items: center; border: 0; background: none; color: var(--ui-muted); opacity: .7; }
+.bdb-outils .bdb-ic svg { width: 15px; height: 15px; }
+.bdb-outils .bdb-ic:hover { opacity: 1; color: var(--ui-text); background: rgba(255,255,255,.06); }
+.bdb-carte .bdb-scenes { padding: 8px 10px; border-top: 1px solid var(--ui-line); gap: 5px; }
+.bdb-carte .bdb-scenes button { padding: 3px 10px; }
+.bdb-plus { width: 100%; text-align: center; border-radius: 12px; }

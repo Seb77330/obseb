@@ -39,14 +39,19 @@
     const sc = choix(), l = etat.bandeauxBas;
     bloc.innerHTML = l.map((b, i) => `
       <div class="bdb-carte${b.id === enCours ? ' actif' : ''}" data-id="${b.id}">
-        <div class="bdb-tete"><span class="bdb-num">${i + 1}</span>
-          <input type="text" class="bdb-titre" maxlength="80" placeholder="Titre du bandeau" value="${esc(b.titre)}">
-          ${i ? `<button type="button" class="bdb-ic" data-a="monter" title="Monter (passe avant)">↑</button>` : ''}
-          ${l.length > 1 ? `<button type="button" class="bdb-ic" data-a="oter" title="Supprimer ce bandeau">✕</button>` : ''}
+        <div class="bdb-apercu">
+          <span class="bdb-num" title="${b.id === enCours ? 'À l\'écran en ce moment' : 'Bandeau ' + (i + 1)}">${i + 1}</span>
+          <span class="bdb-textes">
+            <input type="text" class="bdb-titre" maxlength="80" placeholder="Titre du bandeau" value="${esc(b.titre)}" aria-label="Titre du bandeau ${i + 1}">
+            <input type="text" class="bdb-msg" maxlength="120" placeholder="Phrase en dessous (facultatif)" value="${esc(b.message)}" aria-label="Phrase sous le titre">
+          </span>
+          <span class="bdb-outils">
+            ${i ? `<button type="button" class="bdb-ic" data-a="monter" title="Passer avant" aria-label="Passer avant"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></button>` : ''}
+            ${l.length > 1 ? `<button type="button" class="bdb-ic" data-a="oter" title="Supprimer ce bandeau" aria-label="Supprimer ce bandeau"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>` : ''}
+          </span>
         </div>
-        <input type="text" class="bdb-msg" maxlength="120" placeholder="Message sous le titre (facultatif)" value="${esc(b.message)}">
         <div class="bdb-scenes" role="group" aria-label="Scènes où il s'affiche">
-          <button type="button" data-s="" aria-pressed="${!b.scenes.length}">Toutes</button>
+          <button type="button" data-s="" aria-pressed="${!b.scenes.length}">Toutes les scènes</button>
           ${sc.map(([k, nom]) => `<button type="button" data-s="${esc(k)}" aria-pressed="${b.scenes.includes(k)}">${esc(nom)}</button>`).join('')}
         </div>
       </div>`).join('') + (l.length < MAX ? `<button type="button" class="bdb-plus">+ Ajouter un bandeau</button>` : '');
