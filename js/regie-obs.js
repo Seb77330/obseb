@@ -99,6 +99,10 @@
     if (nom) {
       // déjà le bon lien : on n'y touche pas (changer le réglage recharge la page dans OBS, donc un saut à l'image)
       const s = await requete('GetInputSettings', { inputName: nom });
+      // au premier contact hors direct, on recharge aussi : une page déjà ouverte dans OBS peut garder un ancien live
+      const premier = !mettreLien.fait && !(typeof etat !== 'undefined' && etat.direct);
+      mettreLien.fait = true;
+      if (premier && ((s.inputSettings || {}).url || '') === L.sortie) await requete('PressInputPropertiesButton', { inputName: nom, propertyName: 'refreshnocache' }).catch(() => {});
       if (((s.inputSettings || {}).url || '') !== L.sortie) {
         await requete('SetInputSettings', { inputName: nom, inputSettings: { url: L.sortie }, overlay: true });
         // seul le « #… » change d'un live à l'autre : on force OBS à recharger la page, sinon l'ancien live reste à l'image
