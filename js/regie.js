@@ -97,7 +97,7 @@ function demarrerCamera(app) {
   // la meilleure image que la caméra sait donner (1080p avec une Cam Link, 720p avec une webcam) ; « motion » : le navigateur garde les 30 images/s et baisse un peu la définition si le PC peine (fluidité d'abord, demandé le 20/12)
   // son brut (proaudio) seulement avec « Aucun » ; flou d'arrière-plan calculé sur ton ordinateur
   maCamera.src = urlPublier(session, ID_HOTE, session.hote, { noaudio: true, vd: app.vd, ad: app.ad, autostart: true, proaudio: niveauAntibruit(app.antibruit, 'aucun') === 'aucun', maxframerate: 30, contenthint: 'motion',
-    flou: app.flou || false, cadrage: !!app.cadrage, antibruit: niveauAntibruit(app.antibruit, 'aucun'), gain: gainVoulu(etat.vol[ID_HOTE]) });
+    flou: app.flou || false, cadrage: !!app.cadrage, antibruit: niveauAntibruit(app.antibruit, 'aucun'), gain: gainVoulu(etat.vol[ID_HOTE]), quality: [1, 2].includes(app.qualite) ? app.qualite : 0 });
   gainHoteApplique = gainVoulu(etat.vol[ID_HOTE]);
 }
 /* Ton curseur au-dessus de 100 % : ton micro est amplifié à la source (la fenêtre de ta caméra repart, environ une seconde) */

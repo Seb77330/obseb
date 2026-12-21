@@ -592,3 +592,47 @@ body.regie-simple .scene-infos { display: flex; flex-wrap: wrap; align-items: ce
 body.regie-simple .scene-infos label.si-tit { position: static; margin: 0; }
 body.regie-simple .scene-infos select { width: auto !important; min-width: 0; max-width: 240px; flex: 0 0 auto; }
 body.regie-simple .scene-infos .si-sep { display: none; }
+/* le choix des intros et des outros, sous les scènes, en une rangée qui défile */
+#choix-scene { flex: 1 1 100%; width: 100%; }
+#choix-scene[hidden] { display: none; }
+body.regie-simple #choix-scene .hb-choix { display: flex !important; gap: 8px; overflow-x: auto; padding: 4px 2px 8px; justify-content: safe center; }
+body.regie-simple #choix-scene .hb-choix[hidden] { display: none !important; }
+body.regie-simple #choix-scene .hb-choix > * { flex: 0 0 132px; }
+body.regie-simple #choix-scene .hb-sep { display: none; }
+body.regie-simple .scene-infos [data-si="intro"], body.regie-simple .scene-infos [data-si="fin"] { display: none; }
+/* dans les Titres, plus de menu intro / outro : il est sous les scènes */
+body.regie-simple [data-onglet="habillage"] .hb-tete, body.regie-simple [data-onglet="habillage"] .hb-apercu, body.regie-simple #pli-hb-style { display: none !important; }
+body.regie-simple #scenes > button { display: inline-flex !important; flex-wrap: nowrap; white-space: nowrap; }
+/* 21/12 : ta carte comme celles des invités (micro, caméra, seul à l'écran, ⚙) ; tes réglages dans une fenêtre par-dessus */
+body.regie-simple #col-sources .carte-moi .participant .camoff-btn,
+body.regie-simple #col-sources .carte-moi .participant .focus-btn { display: inline-grid; }
+body.regie-simple #col-sources .carte-moi .participant .actions { flex-wrap: wrap; }
+body.regie-simple #col-sources .carte-moi .participant .actions .antenne-btn { flex: 1 1 100%; }
+body.regie-simple #col-sources .carte-moi .participant .actions .ic-btn { width: 32px; height: 32px; min-height: 32px; padding: 0; place-items: center; }
+body.regie-simple #col-sources .carte-moi .participant .actions .ic-btn svg { width: 16px; height: 16px; }
+body.regie-simple #cam-direct .cam-ligne { display: none !important; }
+.reglages-btn { display: none; }
+body.regie-simple .reglages-btn { display: inline-grid; }
+.reglages-fond { position: fixed; inset: 0; z-index: 59; background: rgba(0, 0, 0, .55); }
+.reglages-fond[hidden], body:not(.regie-simple) .reglages-fond { display: none; }
+.reglages-titre, .reglages-fermer { display: none; }
+body.regie-simple #cam-reglage .reglages-titre { display: block; margin: 0 40px 12px 0; font-size: 17px; }
+body.regie-simple #cam-reglage .reglages-fermer { display: grid; place-items: center; position: absolute; top: 12px; right: 12px; width: 32px; height: 32px; min-height: 32px; padding: 0; border-radius: 50%; font-size: 14px; }
+body.regie-simple #cam-reglage { position: relative; }
+.rm-volume-ligne { display: flex; align-items: center; gap: 10px; }
+.rm-volume-ligne input { flex: 1; }
+.rm-volume-ligne span { min-width: 48px; text-align: right; font-variant-numeric: tabular-nums; }
+/* ta carte montre ta caméra, comme les invités ; plus de phrase « Caméra en marche » */
+@media (min-width: 1100px) {
+  body.regie-simple:not(.visuel-ouvert):not(.visuel-creation) #col-sources #ma-camera { position: static; width: 100%; height: 70px; aspect-ratio: auto; opacity: 1; pointer-events: none; border-radius: 10px; background: #000; }
+  body.regie-simple #col-sources .carte-moi #etat-camera { display: none; }
+}
+/* ta carte : un seul cadre autour de ta caméra, ton nom et tes boutons */
+@media (min-width: 1100px) {
+  body.regie-simple:not(.visuel-ouvert):not(.visuel-creation) #col-sources .carte-moi { border: 1px solid var(--ui-line) !important; border-radius: 12px; background: var(--ui-panel2) !important; padding: 6px !important; }
+  body.regie-simple:not(.visuel-ouvert):not(.visuel-creation) #col-sources .carte-moi:has(.participant.antenne) { border-color: var(--ui-accent) !important; background: color-mix(in srgb, var(--ui-accent) 10%, var(--ui-panel2)) !important; }
+  body.en-direct.regie-simple #col-sources .carte-moi:has(.participant.antenne) { border-color: var(--ui-red) !important; }
+  body.regie-simple:not(.visuel-ouvert):not(.visuel-creation) #col-sources .carte-moi > #hote-controles > .participant,
+  body.regie-simple:not(.visuel-ouvert):not(.visuel-creation) #col-sources .carte-moi .participant { border: 0 !important; background: none !important; box-shadow: none !important; padding: 0 !important; width: auto !important; flex: 1 1 auto !important; }
+  body.regie-simple #col-sources .carte-moi #ma-camera { box-shadow: none !important; }
+}

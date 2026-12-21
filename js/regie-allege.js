@@ -105,6 +105,23 @@
     const relais = $q('.relais-ligne', diff); if (relais) f.after(relais);
   }
 
+  /* Intro et Outro : un clic sur la scène, et le choix des visuels s'ouvre juste en dessous */
+  const tiroir = $q('#scene-tiroir'), hbI = $q('#hb-intro'), hbF = $q('#hb-fin');
+  if (tiroir && hbI && hbF) {
+    const zone = document.createElement('div'); zone.id = 'choix-scene'; zone.setAttribute('role', 'group'); zone.setAttribute('aria-label', 'Choisir le visuel');
+    zone.append(hbI, hbF); tiroir.append(zone);
+    const majChoix = () => {
+      const sc = typeof etat === 'object' ? etat.scene : '';
+      const on = sc === 'intro' || sc === 'fin';
+      zone.hidden = !on;
+      if (on && typeof montrerOngletHb === 'function') montrerOngletHb(sc);
+    };
+    const avantInfos = window.majInfosScene;
+    if (typeof avantInfos === 'function') window.majInfosScene = function () { const r = avantInfos.apply(this, arguments); majChoix(); return r; };
+    window.ouvrirChoixHabillage = () => { majChoix(); zone.scrollIntoView({ block: 'nearest' }); };
+    majChoix();
+  }
+
   /* « Baisser les autres » n'existe plus : toujours coupé */
   const att = document.getElementById('attenuer');
   if (att) { att.checked = false; if (typeof etat === 'object' && etat.attenuer) { etat.attenuer = false; if (typeof envoyer === 'function') envoyer(); } const l = att.closest('label'); if (l) l.remove(); }
@@ -142,6 +159,63 @@
     setInterval(() => { if ((ic.getAttribute('aria-pressed') === 'true') !== plein.checked) dessiner(); }, 1000);
     dessiner(); cadre.append(ic);
   }
+
+  /* Ta carte, en bas comme celles des invités : micro, caméra, « seul à l'écran », et ⚙ pour tes réglages.
+     Les réglages (caméra, micro, qualité, volume de ta voix, anti-bruit, flou) s'ouvrent dans une fenêtre par-dessus, que toi seul vois. */
+  const IC_REGLAGES = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';
+  const fenetre = document.getElementById('cam-reglage');
+  const ouvrirReglages = () => {
+    if (!document.getElementById('cam-direct').hidden) document.getElementById('btn-cam-changer').click();
+    else { fenetre.hidden = false; if (typeof reglageCam !== 'undefined') reglageCam.ouvrir(); }
+  };
+  // fermer sans rien changer : ta caméra repart avec les réglages d'avant (ou ton micro seul, s'il n'y en a pas encore)
+  const fermerReglages = () => {
+    if (fenetre.hidden) return;
+    const avant = typeof appareilsRetenus === 'function' ? appareilsRetenus(CLE_CAM) : null;
+    if (typeof reglageCam !== 'undefined') reglageCam.arreter();
+    if (avant) demarrerCamera(avant); else fenetre.hidden = true;
+  };
+  const fond = document.createElement('div'); fond.className = 'reglages-fond'; fond.hidden = true; fond.onclick = fermerReglages;
+  document.body.append(fond);
+  const croix = document.createElement('button'); croix.type = 'button'; croix.className = 'reglages-fermer'; croix.textContent = '✕';
+  croix.setAttribute('aria-label', 'Fermer sans rien changer'); croix.title = 'Fermer sans rien changer'; croix.onclick = fermerReglages;
+  const titre = document.createElement('h3'); titre.className = 'reglages-titre'; titre.textContent = 'Tes réglages';
+  // volume de ta voix dans le live : le même réglage que sur ta carte
+  const ajouterVolume = () => {
+    const rm = fenetre.querySelector('.rm'); if (!rm || rm.querySelector('.rm-volume')) return;
+    const curseur = document.querySelector('.carte-moi .participant .vol'); if (!curseur) return;
+    const bloc = document.createElement('div'); bloc.className = 'rm-volume';
+    bloc.innerHTML = '<label class="rm-champ">Volume de ta voix dans le live</label><div class="rm-volume-ligne"><input type="range" min="0" max="200" step="5"><span></span></div>';
+    const r = bloc.querySelector('input'), pct = bloc.querySelector('span');
+    const lire = () => { r.value = curseur.value; pct.textContent = curseur.value + '\u202f%'; };
+    r.oninput = () => { curseur.value = r.value; curseur.dispatchEvent(new Event('input')); lire(); };
+    r.onchange = () => curseur.dispatchEvent(new Event('change'));
+    lire();
+    const apres = rm.querySelector('.rm-vu'); (apres || rm.firstChild).after(bloc);
+  };
+  const majFenetre = () => {
+    const ouverte = !fenetre.hidden && simple();
+    fond.hidden = !ouverte;
+    if (!ouverte) return;
+    if (!fenetre.contains(croix)) fenetre.prepend(titre, croix);
+    ajouterVolume();
+  };
+  new MutationObserver(majFenetre).observe(fenetre, { attributes: true, attributeFilter: ['hidden'], childList: true });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !fenetre.hidden && simple()) fermerReglages(); });
+  majFenetre();
+  const zoneMoi = document.getElementById('hote-controles');
+  const ajouterRoue = () => {
+    const nom = zoneMoi.querySelector('.participant .nom');
+    if (nom && !nom.placeholder) nom.placeholder = 'Ton nom';
+    const actions = zoneMoi.querySelector('.participant .actions');
+    if (!actions || actions.querySelector('.reglages-btn')) return;
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'petit ic-btn reglages-btn';
+    b.title = 'Tes réglages : caméra, micro, qualité, volume'; b.setAttribute('aria-label', 'Tes réglages'); b.innerHTML = IC_REGLAGES;
+    b.onclick = ouvrirReglages;
+    actions.append(b);
+  };
+  new MutationObserver(ajouterRoue).observe(zoneMoi, { childList: true, subtree: true });
+  ajouterRoue();
 
   /* Au passage Essentiel ⇄ Tout : l'onglet ouvert reste cohérent */
   let etaitSimple = simple();

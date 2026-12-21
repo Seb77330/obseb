@@ -32,6 +32,12 @@ function ReglagesMedia({ boite, cle, texteBouton = 'Démarrer ma caméra', surDe
         <option value="fort">Flou fort (on ne voit plus la pièce)</option>
       </select>
       <label class="rm-case"><input type="checkbox" class="rm-cadrage"> <span>Cadrage automatique <small class="rm-cadrage-note">l'image suit ton visage, même si tu bouges</small></span></label>
+      <label class="rm-champ">Qualité de ta vidéo</label>
+      <select class="rm-qualite">
+        <option value="0">1080p, la meilleure</option>
+        <option value="1">720p</option>
+        <option value="2">Basse, pour une connexion faible</option>
+      </select>
       <label class="rm-champ">Anti-bruit</label>
       <select class="rm-antibruit">
         <option value="doux">Doux (conseillé)</option>
@@ -181,6 +187,8 @@ function ReglagesMedia({ boite, cle, texteBouton = 'Démarrer ma caméra', surDe
   if (caseCadrage) { caseCadrage.checked = choix.cadrage === true; majCadrage(); }
   if (selFlou) selFlou.addEventListener('change', majCadrage);
   if (caseBruit) caseBruit.value = niveauAntibruit(choix.antibruit, antibruitDefaut);
+  const selQualite = boite.querySelector('.rm-qualite');
+  if (selQualite) selQualite.value = ['0', '1', '2'].includes(String(choix.qualite)) ? String(choix.qualite) : '0';
   const NOTE_BRUIT = { doux: 'Enlève le souffle et les petits bruits, sans couper une voix qui parle bas.', fort: 'Comme le filtre d\'OBS : quand tu ne parles pas, le micro se coupe (bruit de fond, bruits de bouche, voix derrière toi). Parle près du micro.', aucun: 'Son brut et naturel, sans aucun traitement.' };
   const noteBruit = () => { const n = boite.querySelector('.rm-bruit-note'); if (n && caseBruit) n.textContent = NOTE_BRUIT[caseBruit.value]; };
   if (caseBruit) { caseBruit.onchange = noteBruit; noteBruit(); }
@@ -208,6 +216,7 @@ function ReglagesMedia({ boite, cle, texteBouton = 'Démarrer ma caméra', surDe
     choix.nomCam = appCam; choix.nomMic = appMic; choix.sansCam = sansCam; choix.micDefaut = micDefaut;
     if (selFlou) choix.flou = selFlou.value || '';
     if (caseBruit) choix.antibruit = caseBruit.value;
+    if (selQualite) choix.qualite = +selQualite.value || 0;
     if (caseCadrage) choix.cadrage = caseCadrage.checked;
     try { localStorage.setItem(cle, JSON.stringify(choix)); } catch (e) { /* rien */ }
     arreter();   // libère la caméra avant que la salle l'ouvre (évite le conflit Cam Link)
@@ -215,7 +224,7 @@ function ReglagesMedia({ boite, cle, texteBouton = 'Démarrer ma caméra', surDe
     // téléphone : caméra avant ou arrière dite aussi à la salle ; et on lui laisse un instant pour libérer la caméra (sinon la salle retombe sur la caméra arrière)
     const facing = sansCam ? undefined : /front|avant|user|frontale/i.test(appCam) ? 'user' : /back|rear|arri[eè]re|environment/i.test(appCam) ? 'environment' : undefined;
     const lancer = () => surDemarrer(Object.assign({ facing, vd: sansCam ? '0' : appCam ? paramAppareil(appCam) : '1', sansCam, ad: appMic && !micDefaut ? paramAppareil(appMic) : '1', nomCam: appCam, nomMic: appMic, h: choix.h || 0, eclat },
-      effets ? { flou: choix.flou || '', antibruit: niveauAntibruit(choix.antibruit, antibruitDefaut), cadrage: !choix.flou && choix.cadrage === true } : {}));
+      effets ? { flou: choix.flou || '', antibruit: niveauAntibruit(choix.antibruit, antibruitDefaut), cadrage: !choix.flou && choix.cadrage === true, qualite: [1, 2].includes(choix.qualite) ? choix.qualite : 0 } : {}));
     if (estMobile()) setTimeout(lancer, 800); else lancer();
   };
   return { ouvrir, arreter, choix: () => choix };
@@ -227,6 +236,6 @@ function appareilsRetenus(cle, antibruitDefaut = 'doux') {
     const c = JSON.parse(localStorage.getItem(cle) || '{}');
     if (!c.nomCam && !c.nomMic) return null;
     return { vd: c.sansCam ? '0' : c.nomCam ? paramAppareil(c.nomCam) : '1', sansCam: !!c.sansCam, ad: c.nomMic && !c.micDefaut ? paramAppareil(c.nomMic) : '1', nomCam: c.nomCam, nomMic: c.nomMic, h: c.h || 0, eclat: facteurEclatSur(c.eclat),
-      flou: ['leger', 'fort'].includes(c.flou) ? c.flou : '', antibruit: niveauAntibruit(c.antibruit, antibruitDefaut), cadrage: !c.flou && c.cadrage === true };
+      flou: ['leger', 'fort'].includes(c.flou) ? c.flou : '', antibruit: niveauAntibruit(c.antibruit, antibruitDefaut), cadrage: !c.flou && c.cadrage === true, qualite: [1, 2].includes(c.qualite) ? c.qualite : 0 };
   } catch (e) { return null; }
 }
