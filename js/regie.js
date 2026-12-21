@@ -345,6 +345,7 @@ function creerCarte(id) {
   el.innerHTML = `
     <div class="vignette"><span class="temoin"></span></div>
     <input type="text" class="nom" title="Nom affiché à l'écran" ${cam ? 'placeholder="Sans nom à l\'écran"' : ''}>
+    <input type="text" class="sous-nom" maxlength="60" placeholder="Ligne en dessous (ta chaîne…)" title="Petite ligne sous le nom, à l'écran">
     ${cam ? '' : `<div class="reglages" title="Volume dans le live">${IC_SON}<input type="range" min="0" max="200" step="5" class="vol"><span class="pct"></span></div>
     <div class="vu"><i></i></div>`}
     ${estHote || cam || faux ? '' : '<div class="qualite aide"></div>'}
@@ -368,6 +369,14 @@ function creerCarte(id) {
   const nom = el.querySelector('.nom');
   nom.value = etat.noms[id] || '';
   nom.oninput = () => { etat.noms[id] = nom.value; renommesParMoi.add(id); if (cam && typeof sauverCams === 'function') { cam.nom = nom.value; sauverCams(); } envoyerBientot(); };
+  const sousNom = el.querySelector('.sous-nom');
+  etat.sousNoms = etat.sousNoms || {};
+  sousNom.value = etat.sousNoms[id] || '';
+  sousNom.oninput = () => { etat.sousNoms[id] = sousNom.value.trim() ? sousNom.value : ''; if (!etat.sousNoms[id]) delete etat.sousNoms[id]; envoyerBientot(); };
+  // clic sur le nom : la carte s'ouvre (nom, ligne en dessous, volume) ; elle se referme quand on clique ailleurs
+  el.addEventListener('focusin', e => { if (e.target.matches('.nom, .sous-nom, .vol')) el.classList.add('edition'); });
+  el.addEventListener('focusout', () => setTimeout(() => { if (!el.contains(document.activeElement)) el.classList.remove('edition'); }, 0));
+  el.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('.nom, .sous-nom')) e.target.blur(); });
   const vol = el.querySelector('.vol');
   if (vol) {
     vol.value = Math.round((etat.vol[id] ?? 1) * 100);
