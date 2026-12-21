@@ -7,15 +7,15 @@
 (() => {
   // [id, nom, ce que c'est, famille] ; l'ordre est celui de la grille
   const OUTILS = [
-    ['@visuel', 'Infos et look', 'Nom, date, thème, couleurs, logo', 'Ton live'],
+    ['@visuel', 'Infos et look du live', 'Nom, date, thème, couleurs, logo, finitions', 'Ton live'],
     ['introoutro', 'Intro et outro', 'Le visuel du début et de la fin', 'Ton live'],
     ['comptes', 'Diffusion', 'YouTube, Twitch, OBS', 'Ton live'],
     ['quiz', 'Quiz', 'Une question au public', 'Avec ton public'],
     ['watch', 'Watch party', 'Regarder une vidéo ensemble', 'Avec ton public'],
     ['qr', 'QR code', 'Un lien à scanner', 'Avec ton public'],
+    ['sources', 'Partage d\u2019écran', 'Ton écran ou celui d\u2019un invité', 'Avec ton public'],
     ['musique', 'Musique', 'Fond sonore, intro, outro', 'Pendant le live'],
     ['parties', 'Parties', 'Un minuteur par partie', 'Pendant le live'],
-    ['sources', 'Partage d\u2019écran', 'Ton écran ou celui d\u2019un invité', 'Pendant le live'],
     ['chatecran', 'Chat à l\u2019écran', 'Style, modération, Twitch', 'Le texte à l\u2019écran'],
     ['soustitres', 'Sous-titres', 'Ce qui est dit, écrit à l\u2019écran', 'Le texte à l\u2019écran']
   ];
@@ -124,7 +124,8 @@
     const vrai = id === '@visuel' ? document.getElementById('btn-visuel') : id === 'chatecran' ? nav.querySelector('button[data-tab="chat"]') : nav.querySelector(`button[data-tab="${id}"]`);
     const b = document.createElement('button'); b.type = 'button'; b.dataset.vers = id; b.title = court;
     const ic = ICONES[id] || (vrai && vrai.querySelector('svg') ? vrai.querySelector('svg').outerHTML : '');
-    b.innerHTML = `<span class="outil-ic">${ic}</span><b>${nom}</b>`;
+    if (id === '@visuel') b.className = 'outil-large';
+    b.innerHTML = `${ic}<b>${nom}</b><small>${court}</small>`;
     rangee.appendChild(b);
   });
   const dernier = [...document.querySelectorAll('#col-droite .onglet')].pop();
