@@ -81,7 +81,8 @@
 
   /* Messages des coulisses (main levée dans le « bonjour » toutes les 3 s, réaction envoyée tout de suite) */
   addEventListener('message', ev => {
-    if (ev.source !== maCamera.contentWindow) return;
+    // les coulisses arrivent par ta caméra, ou par l'écoute de la salle quand ta caméra n'est pas démarrée
+    if (ev.source !== maCamera.contentWindow && !(typeof ecouteOk === 'function' && ecouteOk(ev))) return;
     const d = ev.data && ev.data.dataReceived;
     if (!d) return;
     const qui = r => r && typeof r.id === 'string' && r.id.startsWith(session.room + '_') && !(typeof ev.data.streamID === 'string' && ev.data.streamID !== r.id);

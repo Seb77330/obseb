@@ -844,3 +844,10 @@ body.regie-simple #zone-liens-obs { display: none !important; }
 .param-obs .param-pli[open] > summary::before { content: '⌄ '; }
 .param-obs .param-pli > button { display: block; width: 100%; text-align: left; margin-top: 8px; padding: 9px 12px; border-radius: 10px; }
 .param-obs .param-pli > button small { display: block; opacity: .6; font-size: 11.5px; margin-top: 2px; }
+/* Outils : la grande tuile « Infos et look du live » termine la grille */
+.outils-grille button.outil-large { grid-column: 1 / -1; min-height: 64px; }
+.onglet[data-onglet="chatecran"] .chat-ecran-titre { margin: 4px 0 10px; font-size: 15px; }
+.onglet[data-onglet="chatecran"] > * + * { margin-top: 10px; }
+.param-plus details.param-pli-fixe > summary { pointer-events: none; list-style: none; font-weight: 600; margin: 10px 0 4px; }
+.param-plus details.param-pli-fixe > summary::-webkit-details-marker { display: none; }
+.onglet[data-onglet="parties"] #chap-bloc > summary { pointer-events: none; }

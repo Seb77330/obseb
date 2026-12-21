@@ -4,6 +4,8 @@
 (function () {
   const N = 5;
   etat.chap = Object.assign({ slots: [], i: -1, debut: 0, visible: true }, etat.chap || {});
+  // une partie lancée lors d'un live précédent (plus de 6 h) ne reste pas « en cours »
+  if (etat.chap.debut && Date.now() - etat.chap.debut > 6 * 3600e3) { etat.chap.i = -1; etat.chap.debut = 0; }
   while (etat.chap.slots.length < N) etat.chap.slots.push({ t: '', m: 20 });
   const c = etat.chap, lignes = $('#chap-lignes');
   // Live DUNE : le conducteur préparé est posté une seule fois, si les parties sont encore vides (tu peux tout modifier)

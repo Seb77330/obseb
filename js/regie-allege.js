@@ -13,7 +13,9 @@
     ['sources', 'Partage d\u2019écran', 'Ton écran ou celui d\u2019un invité'],
     ['qr', 'QR code', 'Un lien à scanner'],
     ['introoutro', 'Intro et outro', 'Le visuel du début et de la fin'],
-    ['@visuel', 'Style du live', 'Thème, couleurs, logo']
+    ['parties', 'Parties du live', 'Un minuteur par partie'],
+    ['chatecran', 'Chat à l\u2019écran', 'Style, modération, Twitch'],
+    ['@visuel', 'Infos et look du live', 'Nom, date, thème, couleurs, logo, finitions']
   ];
   const estOutil = nom => OUTILS.some(o => o[0] === nom);
   const simple = () => document.body.classList.contains('regie-simple');
@@ -26,6 +28,11 @@
     const x = document.createElement('section'); x.className = 'onglet'; x.dataset.onglet = nom; x.hidden = true; x.innerHTML = html;
     [...document.querySelectorAll('#col-droite .onglet')].pop().after(x); return x;
   };
+  const secChat = nouvelleSection('chatecran', '<h3 class="chat-ecran-titre">Le chat à l\u2019écran</h3>');
+  // « Parties du live » quitte l'onglet Écran : c'est un outil (un minuteur), pas ce que ton public voit
+  const secParties = nouvelleSection('parties', '');
+  const chap = document.getElementById('chap-bloc');
+  if (chap) { secParties.append(chap); chap.open = true; }
   const secIntro = nouvelleSection('introoutro', '<div class="io-onglets"><button type="button" data-io="intro">Intro</button><button type="button" data-io="fin">Outro</button></div><div class="io-liste"></div>');
   // onglet Paramètres, et « Titres » s'appelle maintenant « Écran » (il n'y a pas que des titres)
   const btnParam = document.createElement('button'); btnParam.dataset.tab = 'parametres'; btnParam.className = 'que-allege-param';
@@ -67,6 +74,13 @@
   let fermerParamAvant = null;
   const ouvrirParam = (nomP = 'cam') => { secParam.hidden = false; pageParam(nomP); secParam.querySelector('.param-fermer').focus(); };
   window.ouvrirParametres = ouvrirParam;
+  // Paramètres › Affichage reçoit aussi les webcams sombres et les mains levées (avant dans Écran)
+  ['pli-eclat', 'pli-mains'].forEach(id => {
+    const d = document.getElementById(id); if (!d) return;
+    d.querySelectorAll(':scope > p.aide:not([id])').forEach(p => p.remove());
+    d.open = true; d.classList.add('param-pli-fixe');
+    secParam.querySelector('.param-plus').append(d);
+  });
   const fermerParam = () => { if (secParam.hidden) return; if (fermerParamAvant) fermerParamAvant(); secParam.hidden = true; };
   secParam.querySelector('.param-fermer').onclick = fermerParam;
   secParam.addEventListener('mousedown', e => { if (e.target === secParam) fermerParam(); });
@@ -84,7 +98,10 @@
   OUTILS.forEach(([id, nom, court]) => {
     const vrai = id === '@visuel' ? document.getElementById('btn-visuel') : nav.querySelector(`button[data-tab="${id}"]`);
     const b = document.createElement('button'); b.type = 'button'; b.dataset.vers = id;
-    b.innerHTML = (id === 'introoutro' ? IC_INTRO : vrai && vrai.querySelector('svg') ? vrai.querySelector('svg').outerHTML : '') + `<b>${nom}</b><small>${court}</small>`;
+    if (id === '@visuel') b.className = 'outil-large';
+    if (id === 'chatecran') { const c = nav.querySelector('button[data-tab="chat"] svg'); if (c) b.innerHTML = c.outerHTML; }
+    if (id === 'parties') b.innerHTML = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2.5h5"/></svg>';
+    b.innerHTML = (id === 'introoutro' ? IC_INTRO : (id === 'chatecran' || id === 'parties') ? b.innerHTML : vrai && vrai.querySelector('svg') ? vrai.querySelector('svg').outerHTML : '') + `<b>${nom}</b><small>${court}</small>`;
     grille.appendChild(b);
   });
   const dernier = [...document.querySelectorAll('#col-droite .onglet')].pop();
@@ -140,17 +157,17 @@
     const garder = el => { if (el) { apres.after(el); apres = el; } };
     garder($q('#yt-ecrire', chat));
     const ligne = $q('#chat-masquer', chat); garder(ligne && ligne.closest('.ligne-boutons'));
-    // « Le chat à l'écran » : le style des messages montrés dans le live, tout le chat à l'écran, un message de test
-    let a = boutonFins(chat, apres);
-    a.querySelector('span').textContent = 'Le chat à l\u2019écran';
-    const ranger = el => { if (el) { a.after(el); a = el; } };
+    // tout ce qui règle le chat montré dans le live part dans Outils › « Chat à l'écran » ; l'onglet Chat garde la conversation
+    const ranger = el => { if (el) secChat.append(el); };
     const styles = $q('#chat-styles', chat);
-    if (styles) { ranger(styles.previousElementSibling && styles.previousElementSibling.tagName === 'H3' ? styles.previousElementSibling : null); ranger(styles); ranger(styles.nextElementSibling && styles.nextElementSibling.classList.contains('voir-styles') ? styles.nextElementSibling : null); }
+    if (styles) { ranger(styles.previousElementSibling && styles.previousElementSibling.tagName === 'H3' ? styles.previousElementSibling : null); const n = styles.nextElementSibling; ranger(styles); if (n && n.classList.contains('aide')) ranger(n); }
+    ranger($q('.voir-styles', chat));
     const fil = $q('#chat-fil', chat); ranger(fil && fil.closest('label'));
     const test = $q('#chat-test', chat); if (test) ranger(test);
-    // brancher un chat à la main (Twitch, ou YouTube sans connexion) : tout en bas, replié ; avec YouTube connecté, rien à faire
-    const manuel = document.createElement('details'); manuel.className = 'chat-manuel';
-    manuel.innerHTML = '<summary>Brancher un autre chat (Twitch…)</summary>';
+    ranger($q('#pli-moderation', chat));
+    // Twitch (ou YouTube sans connexion) : seulement si tu lives aussi ailleurs ; avec YouTube connecté, rien à faire
+    const manuel = document.createElement('details'); manuel.className = 'pli chat-manuel';
+    manuel.innerHTML = '<summary>Tu lives aussi sur Twitch\u00a0?</summary><p class="aide">Avec YouTube connecté, son chat arrive tout seul. Ici, seulement pour lire un autre chat.</p>';
     chat.querySelectorAll('.chat-src').forEach(x => manuel.append(x));
     const cle = $q('#chat-cle-bloc', chat); if (cle) manuel.append(cle);
     const web = $q('#pli-webinaire', chat); if (web) manuel.append(web);

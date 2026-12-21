@@ -268,7 +268,7 @@ $('#qz-zero').onclick = () => { if (confirm('Remettre tous les scores à zéro ?
 
 /* Réponses des invités (envoyées par leur page de coulisses) */
 addEventListener('message', e => {
-  if (e.source !== maCamera.contentWindow) return;
+  if (e.source !== maCamera.contentWindow && !(typeof ecouteOk === 'function' && ecouteOk(e))) return;   // aussi quand ta caméra n'est pas démarrée
   const r = e.data && e.data.dataReceived && e.data.dataReceived.studioSebQuiz;
   const a = etat.quiz.active;
   if (!r || !a || a.revele || r.qid !== a.qid || typeof r.id !== 'string' || !r.id.startsWith(session.room + '_')) return;
