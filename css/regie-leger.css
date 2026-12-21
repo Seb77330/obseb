@@ -751,3 +751,9 @@ body.regie-simple .btn-param .ic { width: 18px; height: 18px; }
 @media (min-width: 1001px) {
   body.regie-simple:not(.visuel-ouvert):not(.visuel-creation) #scene-tiroir { flex-basis: 100px; height: 100px; min-height: 100px; max-height: 100px; }
 }
+/* Chat : coulisses et commentaires plus hauts */
+body.regie-simple #cp-liste { max-height: none; height: clamp(160px, 26vh, 300px); min-height: 160px; }
+body.regie-simple #chat-liste { height: clamp(240px, 40vh, 460px); }
+body.regie-simple .chat-manuel { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--ui-line); }
+body.regie-simple .chat-manuel > summary { cursor: pointer; color: var(--ui-muted); font-size: 13px; font-weight: 600; }
+body.regie-simple .chat-manuel[open] > summary { margin-bottom: 10px; color: var(--ui-text); }
