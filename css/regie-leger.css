@@ -962,3 +962,13 @@ body.statut-en-haut .statut-haut .badge-direct { white-space: nowrap; }
 @media (min-width: 1001px) {
   body.regie-simple:not(.visuel-ouvert):not(.visuel-creation) #scene-tiroir > * { width: 100%; justify-content: center !important; }
 }
+/* Inviter : posée dans le vide de la rangée du bas, à droite */
+body.regie-simple #col-sources { position: relative; }
+body.regie-simple #invite-pop.inv-dans-bas { position: absolute; top: 50%; right: 14px; left: auto; bottom: auto; transform: translateY(-50%); width: 340px; max-height: calc(100% - 16px); overflow: auto; margin: 0; z-index: 5; box-shadow: none; }
+body.regie-simple #invite-pop.inv-dans-bas.qr-ouvert { width: 500px; padding: 14px; box-sizing: border-box; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 14px; align-items: start; }
+body.regie-simple #invite-pop.inv-dans-bas.qr-ouvert > * { grid-column: 1; }
+body.regie-simple #invite-pop.inv-dans-bas.qr-ouvert > .inv-corps { grid-column: 2; grid-row: 1 / span 6; margin: 0; padding: 0; border: 0; }
+body.regie-simple #invite-pop.inv-dans-bas.qr-ouvert .inv-qr, body.regie-simple #invite-pop.inv-dans-bas.qr-ouvert .inv-qr svg { width: 128px !important; height: 128px !important; }
+body.regie-simple #invite-pop.inv-dans-bas.qr-ouvert .inv-corps > :not(#inv-qr-bloc) { display: none; }
+body.regie-simple #invite-pop.inv-dans-bas.qr-ouvert #inv-qr-bloc { margin: 0; padding: 0; }
+body.regie-simple #invite-pop.inv-dans-bas.qr-ouvert .inv-qr { border-radius: 8px; overflow: hidden; }
