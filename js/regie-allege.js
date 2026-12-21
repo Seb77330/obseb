@@ -14,6 +14,7 @@
     ['qr', 'QR code', 'Un lien à scanner'],
     ['introoutro', 'Intro et outro', 'Le visuel du début et de la fin'],
     ['parties', 'Parties du live', 'Un minuteur par partie'],
+    ['soustitres', 'Sous-titres', 'Ce qui est dit, écrit à l\u2019écran'],
     ['chatecran', 'Chat à l\u2019écran', 'Style, modération, Twitch'],
     ['@visuel', 'Infos et look du live', 'Nom, date, thème, couleurs, logo, finitions']
   ];
@@ -33,6 +34,10 @@
   const secParties = nouvelleSection('parties', '');
   const chap = document.getElementById('chap-bloc');
   if (chap) { secParties.append(chap); chap.open = true; }
+  // les sous-titres en direct : un outil à part entière (avant, au fond de l'onglet Écran)
+  const secST = nouvelleSection('soustitres', '');
+  const pliST = document.getElementById('pli-st');
+  if (pliST) { secST.append(pliST); pliST.open = true; pliST.classList.add('outil-pli'); }
   const secIntro = nouvelleSection('introoutro', '<div class="io-onglets"><button type="button" data-io="intro">Intro</button><button type="button" data-io="fin">Outro</button></div><div class="io-liste"></div>');
   // onglet Paramètres, et « Titres » s'appelle maintenant « Écran » (il n'y a pas que des titres)
   const btnParam = document.createElement('button'); btnParam.dataset.tab = 'parametres'; btnParam.className = 'que-allege-param';
@@ -53,12 +58,14 @@
         <button type="button" data-p="cameras">Autres caméras</button>
         <button type="button" data-p="obs">OBS</button>
         <button type="button" data-p="affichage">Affichage</button>
+        <button type="button" data-p="parole">Qui parle</button>
       </nav>
       <div class="param-pages">
         <section data-p="cam"><h3>Ta caméra et ton micro</h3><div class="param-cam"><p class="param-resume"></p><button type="button" class="primaire param-changer">Changer ma caméra ou mon micro</button></div><div class="param-reglage"></div></section>
         <section data-p="avatar" hidden><h3>Ton avatar</h3><p class="param-aide">Il s\u2019affiche dans le live quand ta caméra est coupée.</p></section>
         <section data-p="cameras" hidden><h3>Tes autres caméras</h3><p class="param-aide">Une 2<sup>e</sup>, 3<sup>e</sup> ou 4<sup>e</sup> caméra branchée à ce PC, ou un téléphone ailleurs.</p></section>
         <section data-p="obs" hidden><h3>OBS</h3><div class="param-obs"></div></section>
+        <section data-p="parole" hidden><h3>Qui parle</h3><div class="param-parole"></div></section>
         <section data-p="affichage" hidden><h3>Affichage</h3><div class="param-plus"></div></section>
       </div>
     </div>
@@ -75,6 +82,10 @@
   const ouvrirParam = (nomP = 'cam') => { secParam.hidden = false; pageParam(nomP); secParam.querySelector('.param-fermer').focus(); };
   window.ouvrirParametres = ouvrirParam;
   // Paramètres › Affichage reçoit aussi les webcams sombres et les mains levées (avant dans Écran)
+  const camMode = document.querySelector('.onglet[data-onglet="habillage"] .ecran-cam');
+  if (camMode) { camMode.classList.remove('fin'); secParam.querySelector('.param-plus').prepend(camMode); }
+  const pliParole = document.getElementById('pli-parole');
+  if (pliParole) { pliParole.open = true; pliParole.classList.add('param-pli-fixe'); secParam.querySelector('.param-parole').append(pliParole); }
   ['pli-eclat', 'pli-mains'].forEach(id => {
     const d = document.getElementById(id); if (!d) return;
     d.querySelectorAll(':scope > p.aide:not([id])').forEach(p => p.remove());
@@ -100,8 +111,9 @@
     const b = document.createElement('button'); b.type = 'button'; b.dataset.vers = id;
     if (id === '@visuel') b.className = 'outil-large';
     if (id === 'chatecran') { const c = nav.querySelector('button[data-tab="chat"] svg'); if (c) b.innerHTML = c.outerHTML; }
+    if (id === 'soustitres') b.innerHTML = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 15h4M13 15h4M7 11h10"/></svg>';
     if (id === 'parties') b.innerHTML = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2.5h5"/></svg>';
-    b.innerHTML = (id === 'introoutro' ? IC_INTRO : (id === 'chatecran' || id === 'parties') ? b.innerHTML : vrai && vrai.querySelector('svg') ? vrai.querySelector('svg').outerHTML : '') + `<b>${nom}</b><small>${court}</small>`;
+    b.innerHTML = (id === 'introoutro' ? IC_INTRO : (id === 'chatecran' || id === 'parties' || id === 'soustitres') ? b.innerHTML : vrai && vrai.querySelector('svg') ? vrai.querySelector('svg').outerHTML : '') + `<b>${nom}</b><small>${court}</small>`;
     grille.appendChild(b);
   });
   const dernier = [...document.querySelectorAll('#col-droite .onglet')].pop();

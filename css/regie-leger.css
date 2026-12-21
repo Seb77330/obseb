@@ -851,3 +851,8 @@ body.regie-simple #zone-liens-obs { display: none !important; }
 .param-plus details.param-pli-fixe > summary { pointer-events: none; list-style: none; font-weight: 600; margin: 10px 0 4px; }
 .param-plus details.param-pli-fixe > summary::-webkit-details-marker { display: none; }
 .onglet[data-onglet="parties"] #chap-bloc > summary { pointer-events: none; }
+.onglet details.outil-pli > summary { pointer-events: none; list-style: none; }
+.onglet details.outil-pli > summary::-webkit-details-marker { display: none; }
+.param-plus .ecran-cam { display: flex !important; align-items: center; gap: 10px; margin-bottom: 6px; }
+.param-pli-fixe > summary::after, .param-pli-fixe > summary::before, .onglet details.outil-pli > summary::after { display: none !important; }
+.param-parole .param-pli-fixe > summary { display: none; }
