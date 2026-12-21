@@ -92,20 +92,21 @@
   const champTexte = (k, label) => `<label class="vp-champ" data-formule="essentiel"><span>${esc(label)}</span><input type="text" maxlength="60" data-texte="${k}" placeholder="${esc(TEXTES_DEFAUT[k])}"></label>`;
   const paneTextes = places.textes;
   paneTextes.insertAdjacentHTML('beforeend', `
-    <div class="vp-groupe"><h3>Intro</h3>
-      ${champTexte('introSur', 'Au-dessus du titre')}
+    <div class="vp-groupe">
       <div class="vp-place" data-place="titre"></div>
+      <div class="vp-place" data-place="hote"></div>
+      <div class="vp-place" data-place="handle"></div>
+    </div>
+    <details class="vp-groupe vp-plus"><summary>Plus de textes</summary>
+      <h3>Intro</h3>
+      ${champTexte('introSur', 'Au-dessus du titre')}
       ${champTexte('introInfo', 'Sous le titre')}
       ${champTexte('introCompte', 'Avant le compte à rebours')}
       ${champTexte('introAvec', 'Devant ton nom')}
-      <div class="vp-place" data-place="hote"></div>
-    </div>
-    <div class="vp-groupe"><h3>Outro</h3>
+      <h3>Outro</h3>
       ${champTexte('finSur', 'Au-dessus du titre')}
       ${champTexte('finInfo', 'Sous le titre')}
-      <div class="vp-place" data-place="handle"></div>
-    </div>
-    <details class="vp-groupe vp-plus"><summary>Textes de certains visuels</summary>
+      <h3>Certains visuels</h3>
       ${champTexte('introParti', 'Fin du compte à rebours')}
       ${champTexte('introBandeau', 'Bandeau défilant de l\'intro (Plateau TV)')}
       ${champTexte('finBandeau', 'Bandeau défilant de l\'outro (Plateau TV)')}
