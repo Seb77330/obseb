@@ -159,8 +159,7 @@
     l.reglages = Object.assign(reglages(), { titre: b.snippet.title, description: b.snippet.description || '', visibilite: b.status.privacyStatus });
     ecrireJson(localStorage, cleLive(), l);
     try { await demarrageAuto(b.id); } catch (e) { toast(e.message); }
-    // le titre à l'écran suit celui de YouTube : plus de « Mon live » à l'image d'un live qui s'appelle autrement
-    if (b.snippet.title && typeof renommerLive === 'function') renommerLive(b.snippet.title);
+    // le titre à l'écran (intro, bandeau) reste celui de MESA : le titre YouTube ne le remplace jamais
     if (typeof obsMettreCle === 'function') await obsMettreCle();
     toast('Ton live programmé est repris : sa clé est prête, il démarrera tout seul');
   }
