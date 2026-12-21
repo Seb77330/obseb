@@ -119,16 +119,13 @@
   const CHEVRON = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
   let famille = '', rangee = null;
   OUTILS.forEach(([id, nom, court, fam]) => {
-    if (fam !== famille) {
-      famille = fam;
-      const g = document.createElement('div'); g.className = 'outils-groupe teinte-' + (TEINTES[fam] || 'ambre');
-      g.innerHTML = `<span class="outils-famille">${fam}</span><div class="outils-rangee"></div>`;
-      grille.appendChild(g); rangee = g.querySelector('.outils-rangee');
-    }
+    /* Les carrés du début, sans titre de famille : l'ordre des familles suffit */
+    if (!rangee) { rangee = document.createElement('div'); rangee.className = 'outils-rangee'; grille.appendChild(rangee); }
     const vrai = id === '@visuel' ? document.getElementById('btn-visuel') : id === 'chatecran' ? nav.querySelector('button[data-tab="chat"]') : nav.querySelector(`button[data-tab="${id}"]`);
     const b = document.createElement('button'); b.type = 'button'; b.dataset.vers = id; b.title = court;
     const ic = ICONES[id] || (vrai && vrai.querySelector('svg') ? vrai.querySelector('svg').outerHTML : '');
-    b.innerHTML = `<span class="pastille">${ic}</span><span class="txt"><b>${nom}</b><small>${court}</small></span>${CHEVRON}`;
+    if (id === '@visuel') b.className = 'outil-large';
+    b.innerHTML = `${ic}<b>${nom}</b><small>${court}</small>`;
     rangee.appendChild(b);
   });
   const dernier = [...document.querySelectorAll('#col-droite .onglet')].pop();
