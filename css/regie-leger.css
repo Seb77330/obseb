@@ -787,3 +787,8 @@ body.regie-simple #scenes .sc-mod:hover { background: rgba(255,255,255,.28) !imp
 .chap-plus { margin: 6px 0 8px; }
 .chap-plus > summary { cursor: pointer; font-size: 13px; color: var(--ui-dim, #9aa3b2); padding: 4px 0; }
 .chap-plus[open] > summary { margin-bottom: 6px; }
+/* 21/12 : le crayon garde sa place (rien ne bouge au survol) ; toujours visible sur Intro et Outro */
+body.regie-simple #scenes .sc-mod { display: inline-grid !important; visibility: hidden; }
+body.regie-simple #scenes button:hover .sc-mod, body.regie-simple #scenes button:focus-within .sc-mod,
+body.regie-simple #scenes button.actif .sc-mod, body.regie-simple #scenes .sc-mod[data-hb] { visibility: visible; }
+body.regie-simple #scenes > button { transition: none !important; }
