@@ -116,11 +116,15 @@ function dessinerScenes() {
     const VIGNETTE_MEDIA = '<svg viewBox="0 0 64 36" aria-hidden="true"><rect x="4" y="4" width="56" height="28" rx="2"/><path class="q" d="M27 11v14l11-7z"/></svg>';
     const plan = p => estPlanMedia(p) ? `<button data-plan="${esc(p.id)}" data-i="${i++}" title="${esc(p.nom)} : ${p.media ? esc(p.media.nom || 'vidéo') + ' en plein écran' : 'pas encore de vidéo'} (touche ${i})"><span class="sc-vue">${VIGNETTE_MEDIA}</span><b>${esc(p.nom)}</b><kbd>${i}</kbd><span class="sc-mod" role="button" tabindex="0" title="Choisir la vidéo, renommer ou supprimer cette scène">✎</span></button>`
       : `<button data-plan="${esc(p.id)}" data-i="${i++}" title="${auto(p) ? 'Les caméras : tout le monde à l\'antenne. Clique sur la carte d\'un invité pour le mettre à l\'antenne, la mise en page suit toute seule' : esc(p.nom) + ' : ' + descriptionPlan(p)} (touche ${i})"><span class="sc-vue">${vignetteCadrage(p.layout, nbPlan(p))}</span><b>${esc(nomPlan(p))}</b><kbd>${i}</kbd>${auto(p) ? '' : '<span class="sc-mod" role="button" tabindex="0" title="Renommer cette scène, choisir qui elle montre, ou la supprimer">✎</span>'}</button>`;
-    const sceneMode = m => `<button data-modescene="${m}" data-i="${i++}" title="${SCENES_MODE[m][1]} (touche ${i})"><span class="sc-vue">${SCENES_MODE[m][2]}</span><b>${SCENES_MODE[m][0]}</b><kbd>${i}</kbd></button>`;
-    $('#scenes').innerHTML = fixe('intro') + etat.plans.map(plan).join('') + (session.ent ? '' : (etat.extras.includes('reaction') ? sceneMode('reaction') : '') + (etat.extras.includes('jeu') ? sceneMode('jeu') : '') + (etat.extras.includes('watch') ? fixe('watch') : '')) + fixe('fin')   // MESA Entreprises : Accueil, intervenants, Fin
+    const sceneMode = m => `<button data-modescene="${m}" data-i="${i++}" title="${SCENES_MODE[m][1]} (touche ${i})"><span class="sc-vue">${SCENES_MODE[m][2]}</span><b>${SCENES_MODE[m][0]}</b><kbd>${i}</kbd><span class="sc-mod sc-retirer" data-retirer="${m}" role="button" tabindex="0" title="Retirer de la rangée" aria-label="Retirer de la rangée">×</span></button>`;
+    $('#scenes').innerHTML = fixe('intro') + etat.plans.map(plan).join('') + (session.ent ? '' : (etat.extras.includes('reaction') ? sceneMode('reaction') : '') + (etat.extras.includes('jeu') ? sceneMode('jeu') : '') + (etat.extras.includes('watch') ? fixe('watch').replace(/<\/button>$/, '<span class="sc-mod sc-retirer" data-retirer="watch" role="button" tabindex="0" title="Retirer de la rangée" aria-label="Retirer de la rangée">×</span></button>') : '')) + fixe('fin')   // MESA Entreprises : Accueil, intervenants, Fin
       + (true ? '<button class="sc-plus" id="sc-plus" title="Ajouter une scène" aria-label="Ajouter une scène"><span class="sc-vue">+</span><b>Scène</b></button>' : '');
     $$('#scenes [data-scene]').forEach(b => b.onclick = () => { if (b.dataset.scene === 'watch') etat.mode = 'plateau'; changerScene(b.dataset.scene); if (typeof majModes === 'function') majModes(); majInfosScene(); });
     $$('#scenes [data-modescene]').forEach(b => b.onclick = () => allerSceneMode(b.dataset.modescene));
+    $$('#scenes [data-retirer]').forEach(x => {
+      x.onclick = e => { e.stopPropagation(); retirerExtra(x.dataset.retirer); };
+      x.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); x.click(); } };
+    });
     $$('#scenes [data-hb]').forEach(m => {
       m.onclick = e => { e.stopPropagation(); ouvrirChoixHabillage(m.dataset.hb); };
       m.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); m.click(); } };
@@ -294,6 +298,13 @@ const SCENES_PLUS = [
   ['jeu', 'Jeu', 'Ton jeu en grand, ta caméra en petit'],
   ['watch', 'Watch party', 'Regarder un film ensemble']
 ];
+function retirerExtra(t) {
+  etat.extras = etat.extras.filter(x => x !== t);
+  // la scène retirée était à l'écran : retour sur les caméras
+  if ((t === 'watch' && etat.scene === 'watch') || (t !== 'watch' && etat.mode === t)) { etat.mode = 'plateau'; allerPlan((etat.plans.find(p => !estPlanMedia(p)) || etat.plans[0]).id); }
+  toast(`${{ reaction: 'Réaction', jeu: 'Jeu', watch: 'Watch party' }[t]} retirée. Tu peux la remettre avec « + »`);
+  envoyer(); dessinerScenes();
+}
 function ajouterScene() {
   let pop = $('#sc-plus-pop');
   if (pop && !pop.hidden) { pop.hidden = true; return; }
@@ -315,10 +326,7 @@ function ajouterScene() {
     pop.hidden = true;
     if (!EXTRAS.includes(t)) { ajouterSceneDe(t); return; }
     if (etat.extras.includes(t)) {
-      etat.extras = etat.extras.filter(x => x !== t);
-      // la scène retirée était à l'écran : retour sur les caméras
-      if ((t === 'watch' && etat.scene === 'watch') || (t !== 'watch' && etat.mode === t)) { etat.mode = 'plateau'; allerPlan((etat.plans.find(p => !estPlanMedia(p)) || etat.plans[0]).id); }
-      toast(`${b.querySelector('b').textContent} retirée de la rangée`);
+      retirerExtra(t); return;
     } else {
       etat.extras.push(t);
       toast(`${b.querySelector('b').textContent} ajoutée : clique dessus pour y aller`);
