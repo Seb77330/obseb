@@ -570,3 +570,25 @@ body.regie-simple .scene-tiroir .cadrages { justify-content: center; }
 /* le crayon d'une scène : à côté de son nom, plus par-dessus */
 body.regie-simple #scenes .sc-mod { position: static; display: none; width: 18px; height: 18px; margin-left: 2px; }
 body.regie-simple #scenes button:hover .sc-mod, body.regie-simple #scenes button:focus-within .sc-mod, body.regie-simple #scenes button.actif .sc-mod { display: inline-grid; }
+/* 21/12 : tout au même niveau, sans annotations */
+body.regie-simple #scenes > button b { margin: 0 !important; padding: 0 !important; line-height: 1.2; }
+@media (min-width: 1100px) {
+  body.regie-simple #col-sources .carte-moi, body.regie-simple #col-sources .participant { margin: 0 !important; align-self: flex-start; }
+  body.regie-simple #col-sources .carte-moi > :first-child { margin-top: 0 !important; }
+}
+body.regie-simple #cam-attente, body.regie-simple #col-sources .temoin, body.regie-simple #col-sources .parole-temps { display: none !important; }
+@media (min-width: 1100px) {
+  body.regie-simple:not(.visuel-ouvert):not(.visuel-creation) #col-sources > .colonne-corps { align-items: stretch; }
+  body.regie-simple #col-sources .carte-moi, body.regie-simple #col-sources .participant { align-self: stretch; display: flex; flex-direction: column; gap: 6px; }
+  body.regie-simple #col-sources .carte-moi > .participant { flex: 1 1 auto !important; width: auto !important; padding: 0; border: 0; }
+  body.regie-simple #col-sources .participant .actions { margin-top: auto; }
+}
+/* Chat et Diffusion : même principe que les Titres */
+body.regie-simple .onglet:not(.fins-ouverts) .btn-fins ~ * { display: none !important; }
+body.regie-simple #cp-liste { max-height: 150px; min-height: 70px; }
+body.regie-simple #cp-liste .vide { padding: 14px 10px; }
+/* réglages de la scène (style, musique, compte à rebours) : sur une ligne, centrés, champs à leur taille */
+body.regie-simple .scene-infos { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; }
+body.regie-simple .scene-infos label.si-tit { position: static; margin: 0; }
+body.regie-simple .scene-infos select { width: auto !important; min-width: 0; max-width: 240px; flex: 0 0 auto; }
+body.regie-simple .scene-infos .si-sep { display: none; }

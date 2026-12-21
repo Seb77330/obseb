@@ -70,6 +70,41 @@
     if (ancre) ancre.after(fins); else titres.append(fins);
   }
 
+  /* Un bouton « Réglages fins » : tout ce qui le suit dans l'onglet reste replié tant qu'on ne l'ouvre pas */
+  const boutonFins = (section, apres) => {
+    const f = document.createElement('button'); f.type = 'button'; f.className = 'btn-fins'; f.setAttribute('aria-expanded', 'false');
+    f.innerHTML = '<span>Réglages fins</span><span class="signe">+</span>';
+    f.onclick = () => { const o = section.classList.toggle('fins-ouverts'); f.setAttribute('aria-expanded', String(o)); f.querySelector('.signe').textContent = o ? '\u2212' : '+'; };
+    apres.after(f); return f;
+  };
+  const $q = (sel, dans) => (dans || document).querySelector(sel);
+
+  /* Chat : les coulisses, les commentaires et « Masquer » ; les branchements et les styles derrière « Réglages fins » */
+  const chat = $q('.onglet[data-onglet="chat"]');
+  const liste = chat && $q('#chat-liste', chat);
+  if (liste) {
+    let apres = liste;
+    const garder = el => { if (el) { apres.after(el); apres = el; } };
+    garder($q('#yt-ecrire', chat));
+    const ligne = $q('#chat-masquer', chat); garder(ligne && ligne.closest('.ligne-boutons'));
+    let a = boutonFins(chat, apres);
+    const ranger = el => { if (el) { a.after(el); a = el; } };
+    chat.querySelectorAll('.chat-src').forEach(ranger);
+    ranger($q('#chat-cle-bloc', chat)); ranger($q('#pli-webinaire', chat));
+    const styles = $q('#chat-styles', chat);
+    if (styles) { ranger(styles.previousElementSibling && styles.previousElementSibling.tagName === 'H3' ? styles.previousElementSibling : null); ranger(styles); ranger(styles.nextElementSibling && styles.nextElementSibling.classList.contains('voir-styles') ? styles.nextElementSibling : null); }
+    const fil = $q('#chat-fil', chat); ranger(fil && fil.closest('label'));
+    const test = $q('#chat-test', chat); if (test) ranger(test);
+  }
+
+  /* Diffusion : ton live YouTube et où il part ; le reste derrière « Réglages fins » */
+  const diff = $q('.onglet[data-onglet="comptes"]');
+  const cl = diff && $q('#comptes-liste', diff);
+  if (cl) {
+    const f = boutonFins(diff, cl);
+    const relais = $q('.relais-ligne', diff); if (relais) f.after(relais);
+  }
+
   /* « Baisser les autres » n'existe plus : toujours coupé */
   const att = document.getElementById('attenuer');
   if (att) { att.checked = false; if (typeof etat === 'object' && etat.attenuer) { etat.attenuer = false; if (typeof envoyer === 'function') envoyer(); } const l = att.closest('label'); if (l) l.remove(); }
