@@ -103,7 +103,9 @@ function dessinerReglagesMode() {
       const q = bt.getBoundingClientRect();
       pop.style.left = Math.round(q.left + q.width / 2 - pop.offsetWidth / 2) + 'px';
       pop.style.top = Math.round(q.top - pop.offsetHeight - 8) + 'px';
-      setTimeout(() => document.addEventListener('click', function ferme(ev) { if (!pop.contains(ev.target)) { pop.hidden = true; document.removeEventListener('click', ferme); } }), 0);
+      if (bt.ferme) document.removeEventListener('click', bt.ferme);
+      bt.ferme = ev => { if (!pop.contains(ev.target)) { pop.hidden = true; document.removeEventListener('click', bt.ferme); } };
+      setTimeout(() => document.addEventListener('click', bt.ferme), 0);
     };
   }
   box.querySelectorAll('[data-coin]').forEach(b => b.onclick = () => { etat.reaction.coin = b.dataset.coin; envoyer(); dessinerReglagesMode(); });
