@@ -1,22 +1,19 @@
 /* MESA : effets sonores.
-   De vrais sons enregistrés (dossier sons/, licence CC0) ; s'ils ne se chargent pas, le navigateur les fabrique.
+   De vrais enregistrements Freesound (dossier sons/, licence CC0) ; s'ils ne se chargent pas, le navigateur les fabrique.
    Chaque recette reçoit (ctx, sortie, t) : elle branche ses sons sur « sortie » à partir de l'instant t. */
 'use strict';
 
 const EFFETS = [
   ['applaudissements', 'Applaudissements'],
   ['hourra', 'Hourra'],
-  ['rires', 'Rires'],
   ['ooh', 'Ooh'],
-  ['tada', 'Ta-da'],
   ['ding', 'Bonne réponse'],
   ['buzzer', 'Mauvaise réponse'],
   ['whoosh', 'Whoosh'],
 ];
 /* De vrais sons enregistrés (sons/, licence CC0) ; les recettes plus bas ne servent que s'ils ne se chargent pas */
 const FICHIERS_EFFETS = {
-  applaudissements: 'applaudissements', hourra: 'hourra', rires: 'rires', ooh: 'ooh',
-  tada: 'tada', ding: 'bonne-reponse', buzzer: 'mauvaise-reponse', whoosh: 'whoosh',
+  applaudissements: 'applaudissements', hourra: 'hourra', ooh: 'ooh', ding: 'bonne-reponse', buzzer: 'mauvaise-reponse', whoosh: 'whoosh',
 };
 const tamponsEffets = {};
 function chargerEffet(ctx, nom) {
@@ -163,6 +160,8 @@ function jouerEffet(nom, volume = 0.7) {
     const debrancher = ms => setTimeout(() => { try { sortie.disconnect(); limiteur.disconnect(); } catch (e) { /* déjà débranché */ } }, ms);
     chargerEffet(ctxEffets, nom).then(tampon => {
       if (tampon) {
+        // un vrai son passe tel quel, sans le limiteur (qui l'écrasait)
+        sortie.disconnect(); sortie.connect(ctxEffets.destination);
         const src = ctxEffets.createBufferSource(); src.buffer = tampon; src.connect(sortie); src.start();
         debrancher(tampon.duration * 1000 + 500);
       } else if (recette) { recette(ctxEffets, sortie, ctxEffets.currentTime + 0.04); debrancher(6500); }
