@@ -952,3 +952,13 @@ body.statut-en-haut .statut-haut .badge-direct { white-space: nowrap; }
   body.regie-simple:not(.visuel-ouvert):not(.visuel-creation) #col-sources > .colonne-corps { zoom: .85; }
   body.regie-simple:not(.visuel-ouvert):not(.visuel-creation) #scene-tiroir { margin-bottom: 10px; }
 }
+/* 21/12 : sous l'aperçu, le même écart partout (aperçu, scènes, dispositions, cartes) */
+@media (min-width: 1001px) {
+  body.regie-simple:not(.visuel-ouvert):not(.visuel-creation) #scenes { margin-top: 14px !important; margin-bottom: 0 !important; }
+  body.regie-simple:not(.visuel-ouvert):not(.visuel-creation) #scene-tiroir { flex-basis: 42px; height: 42px; min-height: 42px; max-height: 42px; margin: 14px 0 0 !important; padding: 0 !important; display: flex; flex-direction: column; justify-content: flex-start; align-items: center; }
+  body.regie-simple:not(.visuel-ouvert):not(.visuel-creation) #scene-tiroir > * { margin-top: 0 !important; margin-bottom: 0 !important; }
+  body.regie-simple:not(.visuel-ouvert):not(.visuel-creation) #col-programme { padding-bottom: 0 !important; gap: 0 !important; }
+}
+@media (min-width: 1001px) {
+  body.regie-simple:not(.visuel-ouvert):not(.visuel-creation) #scene-tiroir > * { width: 100%; justify-content: center !important; }
+}
