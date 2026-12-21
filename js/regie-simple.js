@@ -5,8 +5,8 @@
 'use strict';
 (() => {
   const CLE = 'studioSeb:regieMode';
-  let mode = 'simple';
-  try { mode = localStorage.getItem(CLE) || 'simple'; } catch (e) { /* rien */ }
+  const mode = 'simple';   // une seule régie, la version allégée (son choix du 21/12) : plus de bouton « Essentiel / Tout »
+  try { localStorage.removeItem(CLE); } catch (e) { /* rien */ }
   const seg = document.createElement('div');
   seg.className = 'segment regie-mode'; seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', 'Affichage de la régie');
   seg.innerHTML = '<button type="button" data-m="simple" title="L\'essentiel pour faire ton live\u00a0: tes invités, l\'antenne, les dispositions, le chat, les titres, le quiz et la diffusion. Le reste se replie, rien n\'est enlevé.">Essentiel</button><button type="button" data-m="complet" title="Tous les outils et tous les réglages">Tout</button>';
@@ -16,7 +16,7 @@
   };
   seg.onclick = e => {
     const b = e.target.closest('button'); if (!b) return;
-    mode = b.dataset.m; try { localStorage.setItem(CLE, mode); } catch (err) { /* rien */ }
+    try { localStorage.setItem(CLE, mode); } catch (err) { /* rien */ }
     appliquer(); majPlis();
     if (typeof toast === 'function') toast(mode === 'simple' ? 'Régie essentielle\u00a0: le reste est replié, rien n\'est enlevé' : 'Tous les outils sont affichés');
     ongletVisible();
@@ -35,11 +35,10 @@
     plus.onclick = () => { cs.classList.toggle('tout'); maj(); };
     cs.after(plus); maj();
   }
-  const visuel = document.getElementById('btn-visuel');
-  if (visuel) visuel.before(seg);
+
   /* En Essentiel, un onglet replié ne reste pas ouvert tout seul : on revient sur le chat */
   const ongletVisible = () => {
-    if (mode !== 'simple') return;
+    if (mode !== 'simple' || document.querySelector('.onglet[data-onglet="outils"]')) return;   // la régie allégée range les outils dans « Outils »
     const actif = document.querySelector('#col-droite .onglets button[data-tab].actif, #col-droite .onglets button[data-tab][aria-selected="true"]');
     if (actif && getComputedStyle(actif).display === 'none' && typeof ouvrirOnglet === 'function') ouvrirOnglet('chat');
   };
