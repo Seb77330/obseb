@@ -22,6 +22,8 @@ if (VERTICAL && Q.get('zones')) addEventListener('DOMContentLoaded', () => {
   ($('#scale') || document.body).appendChild(z);
 });
 const session = lireSession();
+/* OBS change seulement le « #… » quand on passe à un autre live : sans rechargement, la page gardait l'ancien live (titre, look, salle) */
+addEventListener('hashchange', () => location.reload());
 
 const $ = s => document.querySelector(s);
 const tuiles = new Map();   // id -> { el, iframe, niveau, ecran }
