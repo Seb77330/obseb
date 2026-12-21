@@ -45,7 +45,11 @@
   btnParam.innerHTML = IC_PARAM + '<span>Paramètres</span>';
   // pas un onglet : un bouton en haut, qui ouvre la fenêtre Paramètres
   btnParam.removeAttribute('data-tab'); btnParam.type = 'button'; btnParam.className = 'btn-param avec-ic'; btnParam.title = 'Paramètres : caméra, micro, avatar, affichage';
-  (document.getElementById('zone-invite') || nav).before(btnParam);
+  // une simple roue crantée, tout à droite de la barre du haut
+  btnParam.setAttribute('aria-label', 'Paramètres'); btnParam.title = 'Paramètres';
+  btnParam.innerHTML = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Paramètres</span>';
+  const tete = document.querySelector('body > header') || document.querySelector('header');
+  if (tete) tete.append(btnParam); else (document.getElementById('zone-invite') || nav).before(btnParam);
   btnParam.onclick = () => ouvrirParam('cam');
   const nomTitres = nav.querySelector('button[data-tab="habillage"] span'); if (nomTitres) nomTitres.textContent = 'Écran';
   // Paramètres : une vraie fenêtre par-dessus la régie, un menu à gauche et la page à droite
