@@ -446,8 +446,6 @@ body.regie-simple #col-droite .onglets button[data-tab="sources"],
 body.regie-simple #col-droite .onglets button[data-tab="watch"],
 body.regie-simple #col-droite .onglets button[data-tab="qr"],
 body.regie-simple #col-droite .onglets button[data-tab="musique"] { display: none !important; }
-body.regie-simple #scenes [data-modescene="reaction"], body.regie-simple #scenes [data-modescene="jeu"],
-body.regie-simple #scenes [data-scene="watch"] { display: none !important; }
 body.regie-simple #btn-bandeau, body.regie-simple #btn-apercu-format { display: none !important; }
 body.regie-simple label.coche:has(#cam-plein), body.regie-simple label.coche:has(#surbrillance),
 body.regie-simple label.coche:has(#attenuer) { display: none !important; }
@@ -506,7 +504,6 @@ body.regie-simple [data-onglet="habillage"]:not(.fins-ouverts) .btn-fins ~ * { d
 }
 body:not(.regie-simple) #col-droite .onglets button.que-allege { display: none !important; }
 /* Une seule régie : ce qui n'était que dans « Tout » reste à portée */
-body.regie-simple #scenes [data-modescene="reaction"], body.regie-simple #scenes [data-modescene="jeu"] { display: revert !important; }
 body.regie-simple .relais-ligne { display: revert; }
 
 /* ----- 21/12 : une seule régie, plus simple encore (d'après la maquette) ----- */
@@ -1096,3 +1093,21 @@ body.regie-simple #qz-form:not([open]) > summary:hover { border-color: var(--ui-
 .diff-live .yt-ligne > span { margin-right: 2px; }
 /* 21/12 : le cadre du partage d'écran ne montre plus qu'un bouton jaune, sans fond blanc ni défilement */
 .ecran-cadre iframe { width: 100%; height: 64px; border: 0; background: transparent; color-scheme: dark; display: block; }
+/* 21/12 : le menu « + » des scènes, une ligne par scène (vignette, nom, une phrase, Ajouter / Retirer) */
+.sc-plus-pop { position: fixed; z-index: 70; width: 330px; padding: 10px; display: flex; flex-direction: column; gap: 4px;
+  background: var(--ui-panel, #15171c); border: 1px solid var(--ui-line, #2a2e36); border-radius: 14px; box-shadow: 0 16px 40px rgba(0,0,0,.5); }
+.sc-plus-pop[hidden] { display: none; }
+.sc-plus-pop h4 { margin: 2px 6px 6px; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--ui-muted, #9aa3b2); }
+.sc-plus-pop button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px 10px; border: 1px solid transparent; border-radius: 10px; background: transparent; text-align: left; color: inherit; cursor: pointer; }
+.sc-plus-pop button:hover:not(:disabled) { background: rgba(255,255,255,.05); border-color: var(--ui-line, #2a2e36); }
+.sc-plus-pop button:disabled { opacity: .4; cursor: default; }
+.sc-plus-pop .sc-vue { flex: 0 0 52px; width: 52px; height: 30px; display: block; }
+.sc-plus-pop .sc-vue svg { width: 100%; height: 100%; display: block; fill: rgba(255,255,255,.18); }
+.sc-plus-pop .sc-vue svg .q { fill: var(--ui-accent, #f5c518); }
+.sc-plus-pop .spl-txt { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.sc-plus-pop .spl-txt b { font-size: 13.5px; font-weight: 600; }
+.sc-plus-pop .spl-txt small { font-size: 12px; color: var(--ui-muted, #9aa3b2); }
+.sc-plus-pop i { font-style: normal; font-size: 12px; font-weight: 600; color: var(--ui-accent, #f5c518); }
+.sc-plus-pop button.la i { color: var(--ui-muted, #9aa3b2); }
+/* la scène se crée depuis « + » : le choix Caméras / Vidéo ne revient plus dans sa fenêtre */
+body.regie-simple #se-type { display: none !important; }
