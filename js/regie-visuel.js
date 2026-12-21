@@ -33,17 +33,17 @@
   }
 
   let panneau = null, vuAvant = true;
-  function ouvrir(etape) {
+  function ouvrir(etape, edition) {
     const b = bloque();
     if (b) return toast(b === 'direct' ? 'Pendant le direct, le thème et les couleurs restent les mêmes. Tu peux toujours changer les titres, les scènes et la musique.' : 'Arrête d\'abord l\'enregistrement pour changer le thème');
     if (!assurerDansListe()) return toast('Ce navigateur refuse de garder les réglages : le visuel ne peut pas être changé ici');
     if (panneau) return;
     panneau = document.createElement('div');
     panneau.id = 'visuel-panneau';
-    panneau.innerHTML = `<div class="vp-charge">Chargement du visuel…</div><iframe title="Visuel du live" src="index.html?visuel=${encodeURIComponent(session.room)}&embed=1&panneau=1${typeof etape === 'string' ? '&etape=' + encodeURIComponent(etape) : ''}"></iframe>`;
+    panneau.innerHTML = `<div class="vp-charge">Chargement du visuel…</div><iframe title="Visuel du live" src="index.html?visuel=${encodeURIComponent(session.room)}&embed=1&panneau=1${edition ? '&edition=1' : ''}${typeof etape === 'string' ? '&etape=' + encodeURIComponent(etape) : ''}"></iframe>`;
     document.body.appendChild(panneau);
     document.body.classList.add('visuel-ouvert');
-    if (session.choixVisuel && !vuAvant) document.body.classList.add('visuel-creation');
+    if (session.choixVisuel && !vuAvant && !edition) document.body.classList.add('visuel-creation');
     panneau.querySelector('iframe').addEventListener('load', () => panneau && panneau.classList.add('pret'));
   }
   function fermer(applique) {
@@ -54,10 +54,10 @@
     dispatchEvent(new Event('mesa:visuel-ferme'));   // la caméra d'un live tout neuf s'allume maintenant
     if (!applique && essai.actif) revenir();
   }
-  btn.onclick = () => ouvrir();
+  btn.onclick = () => ouvrir(undefined, true);   // Outils › « Infos et look du live » : on règle le live, pas « Ton nouveau live »
   // le titre du live, en haut à gauche : un clic ouvre l'étape « Textes » (où se change le titre)
   const titreEl = $('#titre-session');
-  if (titreEl) { titreEl.classList.add('cliquable'); titreEl.title = 'Changer le titre'; titreEl.onclick = () => ouvrir('textes'); }
+  if (titreEl) { titreEl.classList.add('cliquable'); titreEl.title = 'Changer le titre'; titreEl.onclick = () => ouvrir('textes', true); }
   // un live programmé : sa date sous le titre, un clic ouvre l'étape « Quand »
   if (session.debut && typeof quandTexte === 'function') { const ss = $('#sous-session'); if (ss) { ss.textContent = 'Programmé : ' + quandTexte(session.debut); ss.classList.add('cliquable'); ss.title = 'Changer la date ou la durée'; ss.onclick = () => ouvrir('titre'); } }
 
