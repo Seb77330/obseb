@@ -29,7 +29,7 @@
       <p id="df-texte">Clique sur le bouton, puis sur <b>Partager</b> dans la fenêtre du navigateur. Laisse « Partager aussi le son de l'onglet » coché.</p>
       <button id="df-go" class="df-bouton">Autoriser cette fenêtre</button>
       <ul class="df-conseils">
-        <li>Garde cette fenêtre ouverte pendant tout le live. Tu peux la mettre derrière la régie, mais ne la réduis pas.</li>
+        <li>Garde cette fenêtre ouverte (derrière la régie), sans la réduire.</li>
         <li>Plus elle est grande, plus l'image est nette : agrandis-la au maximum, ou passe en plein écran sur un deuxième écran.</li>
       </ul>
       <div id="df-cibles"></div>
@@ -121,7 +121,8 @@
     sortie = normaliser(piste);
     sortie.audio = capture.getAudioTracks()[0] || null;
     try { verrouEcran = await navigator.wakeLock.request('screen'); } catch (e) { /* facultatif */ }
-    dire('Fenêtre prête', sortie.audio ? 'Retourne dans la régie : démarre le direct ou l\'enregistrement. Rien ne part et rien n\'est enregistré avant.'
+    document.body.classList.toggle('df-sans-son', !sortie.audio);
+    dire(sortie.audio ? 'Prête · retourne dans la régie' : 'Fenêtre prête', sortie.audio ? 'Retourne dans la régie : démarre le direct ou l\'enregistrement. Rien ne part et rien n\'est enregistré avant.'
       : 'Prête, mais <b>sans le son</b> : la case « Partager aussi le son de l\'onglet » était décochée. Clique sur « Arrêter le partage » puis recommence.');
     bouton.hidden = true;
     publier();

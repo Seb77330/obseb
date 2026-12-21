@@ -36,3 +36,15 @@ body.diffusion.df-discret.prete #diffusion-ui { display: none; }
 #replay .replay-badge { position: absolute; top: 4%; left: 3%; padding: .35em .8em; border-radius: .3em; background: var(--accent, #f5c518); color: #000; font: 800 40px/1 system-ui, sans-serif; letter-spacing: .12em; box-shadow: 0 4px 18px rgba(0,0,0,.4); }
 #replay .replay-badge::before { content: ''; display: inline-block; width: .55em; height: .55em; margin-right: .5em; border-radius: 50%; background: #c00; vertical-align: .05em; animation: replay-clign 1s steps(2) infinite; }
 @keyframes replay-clign { 50% { opacity: .2; } }
+
+/* 21/12 : le logo à sa taille (app.css n'est pas chargé ici) */
+#diffusion-ui .marque-ic { width: 18px; height: 18px; vertical-align: -4px; margin-right: 6px; }
+#diffusion-ui .marque-ic rect { fill: #FFD60A; }
+/* une fois prête : plus de carte au milieu, une petite pastille en bas, l'image reste visible */
+body.diffusion.prete:not(.df-sans-son) #diffusion-ui { place-items: end center; padding-bottom: 18px; }
+body.diffusion.prete:not(.df-sans-son) #diffusion-ui .df-carte { width: auto; padding: 10px 18px; border-radius: 999px; display: flex; align-items: center; gap: 10px; }
+body.diffusion.prete:not(.df-sans-son) #diffusion-ui .df-carte > :not(h1):not(#df-cibles) { display: none; }
+body.diffusion.prete:not(.df-sans-son) #diffusion-ui h1 { font-size: 14px; margin: 0; }
+body.diffusion.prete:not(.df-sans-son) #diffusion-ui h1::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #4ade80; margin-right: 8px; vertical-align: 1px; }
+body.diffusion.prete:not(.df-sans-son) #diffusion-ui #df-cibles:empty { display: none; }
+#diffusion-ui .df-beta, #diffusion-ui .df-conseils li + li { display: none; }
