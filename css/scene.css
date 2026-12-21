@@ -727,3 +727,13 @@ body.vertical #chapitre { top: 110px; left: 40px; font-size: 30px; }
 
 /* la petite ligne sous le nom (sa chaîne, son rôle) */
 .tuile .nom .sous-nom { display: block; margin-top: 3px; font: 500 .62em/1.15 var(--font-body); letter-spacing: .02em; text-transform: none; opacity: .85; overflow: hidden; text-overflow: ellipsis; }
+
+/* Ton écran capturé par OBS : un trou dans la page, la capture d'OBS est dessous */
+body.trou-obs { background: transparent; }
+.tuile.capture-obs iframe { display: none; }
+body:not(.trou-obs) .tuile.capture-obs { background: #0d0f14; }
+body:not(.trou-obs) .tuile.capture-obs .attente { display: flex; align-items: center; justify-content: center; font-size: 30px; color: #c9ced8; }
+body:not(.trou-obs) .tuile.capture-obs .attente::after { content: 'Capturé par OBS, qualité native'; }
+body:not(.trou-obs) .tuile.capture-obs .attente { font-size: 0; }
+body:not(.trou-obs) .tuile.capture-obs .attente::after { font-size: 30px; }
+body.trou-obs .tuile.capture-obs { visibility: hidden; }
