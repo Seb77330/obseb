@@ -2,7 +2,7 @@
    Niveau 1, toujours à l'écran : l'aperçu, les scènes, les dispositions et les coulisses (sous l'aperçu).
    Niveau 2, à droite : Chat, Titres et Outils (quiz, diffusion, Watch, musique, QR, partage d'écran).
    Niveau 3 : « Réglages fins » dans les Titres, et le volume d'une personne au survol de sa carte.
-   Rien n'est enlevé : « Tout », en haut, remet la régie complète. */
+   Une seule régie : rien n'est enlevé, tout est rangé un ou deux clics plus loin. */
 'use strict';
 (() => {
   const OUTILS = [
@@ -11,7 +11,8 @@
     ['watch', 'Watch', 'Regarder une vidéo ensemble'],
     ['musique', 'Musique', 'Fond sonore, intro, outro'],
     ['sources', 'Partage d\u2019écran', 'Ton écran ou celui d\u2019un invité'],
-    ['qr', 'QR code', 'Un lien à scanner']
+    ['qr', 'QR code', 'Un lien à scanner'],
+    ['@visuel', 'Style du live', 'Thème, couleurs, logo']
   ];
   const estOutil = nom => OUTILS.some(o => o[0] === nom);
   const simple = () => document.body.classList.contains('regie-simple');
@@ -25,10 +26,10 @@
   nav.appendChild(btn);
   const sec = document.createElement('section');
   sec.className = 'onglet'; sec.dataset.onglet = 'outils'; sec.hidden = true;
-  sec.innerHTML = '<p class="onglet-intro">Tout le reste est rangé ici. Un clic pour l\u2019ouvrir.</p><div class="outils-grille"></div>';
+  sec.innerHTML = '<div class="outils-grille"></div>';
   const grille = sec.querySelector('.outils-grille');
   OUTILS.forEach(([id, nom, court]) => {
-    const vrai = nav.querySelector(`button[data-tab="${id}"]`);
+    const vrai = id === '@visuel' ? document.getElementById('btn-visuel') : nav.querySelector(`button[data-tab="${id}"]`);
     const b = document.createElement('button'); b.type = 'button'; b.dataset.vers = id;
     b.innerHTML = (vrai && vrai.querySelector('svg') ? vrai.querySelector('svg').outerHTML : '') + `<b>${nom}</b><small>${court}</small>`;
     grille.appendChild(b);
@@ -51,7 +52,11 @@
     btn.classList.toggle('actif', nom === 'outils' || (simple() && estOutil(nom)));
   };
   btn.onclick = () => ouvrirOnglet('outils');
-  grille.onclick = e => { const b = e.target.closest('button[data-vers]'); if (b) ouvrirOnglet(b.dataset.vers); };
+  grille.onclick = e => {
+    const b = e.target.closest('button[data-vers]'); if (!b) return;
+    if (b.dataset.vers === '@visuel') { const v = document.getElementById('btn-visuel'); if (v) v.click(); return; }
+    ouvrirOnglet(b.dataset.vers);
+  };
 
   /* Titres : l'essentiel d'abord, le reste derrière « Réglages fins » */
   const titres = document.querySelector('.onglet[data-onglet="habillage"]');

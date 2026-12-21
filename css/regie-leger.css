@@ -505,3 +505,51 @@ body.regie-simple [data-onglet="habillage"]:not(.fins-ouverts) .btn-fins ~ * { d
   body.regie-simple #col-sources .participant .antenne-btn { flex: 1 1 auto; min-width: 0; white-space: nowrap; }
 }
 body:not(.regie-simple) #col-droite .onglets button.que-allege { display: none !important; }
+/* Une seule régie : ce qui n'était que dans « Tout » reste à portée */
+body.regie-simple #scenes [data-modescene="reaction"], body.regie-simple #scenes [data-modescene="jeu"] { display: revert !important; }
+body.regie-simple label.coche:has(#cam-plein), body.regie-simple label.coche:has(#surbrillance),
+body.regie-simple label.coche:has(#attenuer) { display: revert !important; }
+body.regie-simple .relais-ligne { display: revert; }
+
+/* ----- 21/12 : une seule régie, plus simple encore (d'après la maquette) ----- */
+/* pas de phrases d'explication en haut des onglets, pas d'« Essayer comme un invité » */
+body.regie-simple .onglet-intro, body.regie-simple [data-vue-invite] { display: none !important; }
+/* en-tête : le titre, Inviter, l'enregistrement, OBS et « Démarrer le direct » ; le style du live est dans Outils */
+body.regie-simple #btn-visuel, body.regie-simple #btn-aide, body.regie-simple #place-affichage, body.regie-simple .puce-beta { display: none !important; }
+/* scènes : de petites pastilles, sans vignette */
+body.regie-simple #scenes { gap: 8px; flex-wrap: wrap; }
+body.regie-simple #scenes > button { flex: 0 0 auto !important; width: auto !important; min-height: 40px; padding: 0 16px !important; border-radius: 999px !important; border: 1px solid var(--ui-line2, #3A404C) !important; flex-direction: row !important; align-items: center; gap: 6px; }
+body.regie-simple #scenes > button .sc-vue, body.regie-simple #scenes > button kbd { display: none !important; }
+body.regie-simple #scenes > button.actif { background: var(--ui-accent) !important; border-color: var(--ui-accent) !important; }
+body.regie-simple #scenes > button.actif b, body.regie-simple #scenes > button.actif * { color: #14161B !important; }
+body.en-direct.regie-simple #scenes > button.actif { background: var(--ui-red) !important; border-color: var(--ui-red) !important; }
+body.en-direct.regie-simple #scenes > button.actif b { color: #fff !important; }
+/* dispositions : des puces compactes */
+body.regie-simple .scene-tiroir .cadrages { flex: 0 1 auto; gap: 6px; }
+body.regie-simple .scene-tiroir .cadrages button { flex-direction: row; gap: 6px; min-height: 40px; padding: 0 12px; border: 1px solid var(--ui-line); border-radius: 10px; font-size: 12.5px; }
+body.regie-simple .scene-tiroir .cadrages .sc-vue { width: 26px; height: 15px; }
+body.regie-simple .scene-tiroir .cadrages button.actif { border-color: var(--ui-accent); box-shadow: none; color: var(--ui-accent); }
+/* coulisses : des cartes deux fois plus petites, l'écran passe en premier */
+@media (min-width: 1100px) {
+  body.regie-simple:not(.visuel-ouvert):not(.visuel-creation) #col-sources .participant,
+  body.regie-simple:not(.visuel-ouvert):not(.visuel-creation) #col-sources .carte-moi { flex: 0 0 170px !important; width: 170px !important; padding: 6px; }
+  body.regie-simple #col-sources .participant .vignette { height: 70px !important; aspect-ratio: auto !important; min-height: 0; }
+  body.regie-simple #col-sources .participant .qualite, body.regie-simple #col-sources .participant .vu { display: none !important; }
+  body.regie-simple #col-sources .participant .nom { font-size: 12.5px; }
+  body.regie-simple #col-sources .participant .actions { gap: 4px; }
+  body.regie-simple #col-sources .participant .actions button { min-height: 32px; padding: 0 6px; font-size: 12px; }
+  body.regie-simple #col-sources .participant .focus-btn { display: none; }
+  body.regie-simple:not(.visuel-ouvert):not(.visuel-creation) #col-sources > .colonne-corps { padding: 6px 10px; gap: 8px; }
+  body.regie-simple #col-sources .carte-moi #cam-reglage { font-size: 12px; }
+}
+body.regie-simple #scenes { display: flex !important; }
+@media (min-width: 1100px) {
+  body.regie-simple:not(.visuel-ouvert):not(.visuel-creation) #col-sources > .colonne-corps { align-items: flex-start; }
+  body.regie-simple #col-sources .participant .actions { align-items: center; }
+  body.regie-simple #col-sources .participant .actions button { height: 32px; flex: 0 0 auto; }
+  body.regie-simple #col-sources .participant .actions .antenne-btn { flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; }
+  body.regie-simple #col-sources .participant .antenne-btn svg { display: none; }
+  body.regie-simple #col-sources .carte-moi button { font-size: 12.5px; min-height: 36px; padding: 6px 8px; }
+}
+body.regie-simple .outils-haut { display: none !important; }
+@media (min-width: 1100px) { body.regie-simple #col-sources .carte-moi #cam-reglage p, body.regie-simple #cam-attente p { display: none; } }
