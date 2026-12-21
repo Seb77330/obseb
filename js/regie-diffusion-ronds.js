@@ -76,6 +76,14 @@
       carte.querySelector('.diff-regler').onclick = () => ouvrir(p.id);
       if (p.id === 'youtube' && ytPlace) { ytPlace.hidden = false; carte.appendChild(ytPlace); }
       else {
+        const c = compte(p);
+        if (c.serveur && c.cle) {
+          const cp = document.createElement('div'); cp.className = 'diff-copier';
+          cp.innerHTML = '<button type="button" class="petit" data-c="s">Copier le serveur</button><button type="button" class="petit" data-c="k">Copier la clé</button>';
+          cp.querySelector('[data-c="s"]').onclick = () => copier(c.serveur, 'Serveur copié');
+          cp.querySelector('[data-c="k"]').onclick = () => copier(c.cle, 'Clé copiée');
+          carte.appendChild(cp);
+        }
         const t = document.createElement('p'); t.className = 'diff-live-aide';
         t.innerHTML = `Le titre et la visibilité se règlent sur ${esc(p.nom)}${p.page ? ` : <a href="${p.page}" target="_blank" rel="noopener">ouvrir ${esc(p.nom)} ↗</a>` : '.'}`;
         carte.appendChild(t);
@@ -83,6 +91,18 @@
       lives.appendChild(carte);
     }
     if (ytPlace && !compte(pf('youtube')).actif) ytPlace.hidden = true;
+    /* plusieurs plateformes : OBS n'envoie qu'à YouTube, le module gratuit « Multiple RTMP outputs » envoie aux autres */
+    if (actifs.some(p => p.id !== 'youtube')) {
+      const g = document.createElement('details'); g.className = 'diff-multi';
+      g.innerHTML = `<summary>Envoyer à plusieurs plateformes en même temps</summary>
+        <ol>
+          <li>Installe une fois le module gratuit pour OBS : <a href="https://obsproject.com/forum/resources/multiple-rtmp-outputs.964/" target="_blank" rel="noopener">Multiple RTMP outputs ↗</a>.</li>
+          <li>Dans OBS, panneau « Multiple output », clique « Add new target ».</li>
+          <li>Colle le serveur et la clé de chaque live ci-dessus, et coche « Sync start with OBS ».</li>
+        </ol>
+        <p>YouTube reste réglé par MESA. Les autres partent en même temps que « Démarrer le direct ». Chaque plateforme en plus demande environ 6 Mb/s d'envoi.</p>`;
+      lives.appendChild(g);
+    }
   }
 
   /* la fenêtre d'une plateforme : le bloc de js/regie-comptes.js, toujours ouvert, plus « Se connecter » pour YouTube */
