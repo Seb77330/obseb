@@ -77,7 +77,8 @@ function poser(el, niveau, texte, aide) {
   el.querySelector('.voyant').className = 'voyant' + (niveau === 'off' ? '' : ' ' + niveau);
   el.dataset.niveau = niveau;
   // tout va bien, ou pas utilisé : juste le nom. Le détail s'affiche au survol, et en clair dès qu'il y a un souci.
-  const calme = niveau === 'ok' || niveau === 'off', court = el.dataset.court;
+  // régie épurée : le texte ne change jamais (rien ne bouge dans la barre), seul le voyant change de couleur ; le détail est au survol
+  const calme = niveau === 'ok' || niveau === 'off' || document.body.classList.contains('regie-simple'), court = el.dataset.court;
   el.querySelector('.txt').innerHTML = court && calme ? court : texte;
   el.title = [court && calme ? texte.replace(/<[^>]+>/g, '') : '', aide || ''].filter(Boolean).join('. ');
   el.setAttribute('aria-label', el.title || texte.replace(/<[^>]+>/g, ''));
@@ -98,7 +99,7 @@ function majEtatStudio() {
   else if (microEtat === 'ko') poser(elsVoyant.micro, 'off', 'Micro : niveau non mesuré', 'Le micro part dans le live, mais je ne peux pas afficher son niveau ici');
   else if (frais(microVu, 15000)) poser(elsVoyant.micro, 'ok', '<b>Micro</b> · ça capte', 'Ton micro capte du son');
   else if (microCtx && microCtx.state === 'suspended') poser(elsVoyant.micro, 'att', '<b>Micro</b> : clique ici', 'Le navigateur attend un clic pour mesurer ton micro');
-  else poser(elsVoyant.micro, 'att', '<b>Micro</b> : aucun son', 'Rien entendu depuis 15 secondes. Parle un peu ; sinon clique sur « Changer » sous ta caméra et choisis le bon micro');
+  else poser(elsVoyant.micro, 'off', '<b>Micro</b> : silence', 'Rien entendu depuis 15 secondes. Parle un peu ; sinon clique sur « Changer » sous ta caméra et choisis le bon micro');
   majAlerteVoix(micEnvoye);
 
   // Sortie OBS
@@ -171,7 +172,7 @@ function majAlerteVoix(micEnvoye) {
   const public_ = etat.direct || (typeof presents !== 'undefined' && [...presents.keys()].some(id => id !== ID_HOTE && !String(id).endsWith('_regie')));
   let txt = '';
   if (public_ && etat.muet[ID_HOTE]) txt = 'Ton micro est coupé\u00a0: personne ne t\u2019entend. Clique ici pour le rouvrir.';
-  else if (public_ && micEnvoye && microEtat !== 'ko' && !frais(microVu, 30000) && !(microCtx && microCtx.state === 'suspended')) txt = 'On ne t\u2019entend pas\u00a0: ton micro ne capte rien depuis 30\u00a0secondes. Clique ici pour le changer.';
+  else if (false) txt = 'On ne t\u2019entend pas\u00a0: ton micro ne capte rien depuis 30\u00a0secondes. Clique ici pour le changer.';
   const el = elAlerteVoix(); el.hidden = !txt; el.textContent = txt;
 }
 
