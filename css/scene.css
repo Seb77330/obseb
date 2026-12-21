@@ -724,3 +724,6 @@ body.vertical.st-cinema #sous-titres > div { font-size: 42px; white-space: norma
 #chapitre .ch-temps { font: 700 18px/1 var(--font-body, inherit); font-variant-numeric: tabular-nums; padding: 5px 8px; border-radius: 7px; background: var(--accent, #ffd23f); color: #111; }
 #chapitre .ch-temps.fini { background: #e5262b; color: #fff; }
 body.vertical #chapitre { top: 110px; left: 40px; font-size: 30px; }
+
+/* la petite ligne sous le nom (sa chaîne, son rôle) */
+.tuile .nom .sous-nom { display: block; margin-top: 3px; font: 500 .62em/1.15 var(--font-body); letter-spacing: .02em; text-transform: none; opacity: .85; overflow: hidden; text-overflow: ellipsis; }

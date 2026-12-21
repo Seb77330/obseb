@@ -445,7 +445,10 @@ function appliquerEtat(st) {
   for (const t of tuiles.values()) {
     if (!t.ecran) {
       const nom = (st.noms || {})[t.id] || '';
-      t.el.querySelector('.nom').textContent = nom; appliquerCadre(t);
+      const elNom = t.el.querySelector('.nom'), sous = ((st.sousNoms || {})[t.id] || '').trim();
+      elNom.textContent = nom;
+      if (sous && nom) { const s = document.createElement('small'); s.className = 'sous-nom'; s.textContent = sous; elNom.appendChild(s); }
+      appliquerCadre(t);
       // caméra coupée par la régie : l'initiale à la place de l'image (le son, lui, suit le bouton micro)
       t.el.classList.toggle('cam-off', !!(st.camOff || {})[t.id] || (!!st.hoteSansCam && st.hoteSansCam === t.id));
       t.el.dataset.initiale = (nom.trim()[0] || '?').toUpperCase();
