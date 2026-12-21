@@ -9,7 +9,7 @@
   try { mode = localStorage.getItem(CLE) || 'simple'; } catch (e) { /* rien */ }
   const seg = document.createElement('div');
   seg.className = 'segment regie-mode'; seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', 'Affichage de la régie');
-  seg.innerHTML = '<button type="button" data-m="simple" title="L\'essentiel pour faire ton live. Le reste se replie, rien n\'est enlevé.">Simple</button><button type="button" data-m="complet" title="Tous les réglages affichés">Complète</button>';
+  seg.innerHTML = '<button type="button" data-m="simple" title="L\'essentiel pour faire ton live\u00a0: tes invités, l\'antenne, les dispositions, le chat, les titres, le quiz et la diffusion. Le reste se replie, rien n\'est enlevé.">Essentiel</button><button type="button" data-m="complet" title="Tous les outils et tous les réglages">Tout</button>';
   const appliquer = () => {
     document.body.classList.toggle('regie-simple', mode === 'simple');
     seg.querySelectorAll('button').forEach(b => { const on = b.dataset.m === mode; b.classList.toggle('actif', on); b.setAttribute('aria-pressed', String(on)); });
@@ -18,7 +18,8 @@
     const b = e.target.closest('button'); if (!b) return;
     mode = b.dataset.m; try { localStorage.setItem(CLE, mode); } catch (err) { /* rien */ }
     appliquer(); majPlis();
-    if (typeof toast === 'function') toast(mode === 'simple' ? 'Régie simple : l\'essentiel, le reste est replié' : 'Régie complète : tout est affiché');
+    if (typeof toast === 'function') toast(mode === 'simple' ? 'Régie essentielle\u00a0: le reste est replié, rien n\'est enlevé' : 'Tous les outils sont affichés');
+    ongletVisible();
   };
   /* Les plis : fermés en Simple, ouverts en Complète (un clic les ouvre toujours) */
   const plis = () => document.querySelectorAll('#col-droite details.pli-simple');
@@ -36,6 +37,12 @@
   }
   const visuel = document.getElementById('btn-visuel');
   if (visuel) visuel.before(seg);
-  appliquer(); majPlis(); bulles();
+  /* En Essentiel, un onglet replié ne reste pas ouvert tout seul : on revient sur le chat */
+  const ongletVisible = () => {
+    if (mode !== 'simple') return;
+    const actif = document.querySelector('#col-droite .onglets button[data-tab].actif, #col-droite .onglets button[data-tab][aria-selected="true"]');
+    if (actif && getComputedStyle(actif).display === 'none' && typeof ouvrirOnglet === 'function') ouvrirOnglet('chat');
+  };
+  appliquer(); majPlis(); bulles(); setTimeout(ongletVisible, 0);
   new MutationObserver(bulles).observe(document.getElementById('sources') || document.body, { childList: true, subtree: true });
 })();

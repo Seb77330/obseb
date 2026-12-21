@@ -450,7 +450,7 @@ async function salleDepuisCle(cle) {
 }
 function nouvelleSession(titre, preset = 'minimal') {
   return {
-    v: 1, titre: titre ?? 'Mon live', hote: identiteRetenue().hote, handle: identiteRetenue().handle, limite: 135,
+    v: 1, titre: titre ?? 'Mon live', hote: identiteRetenue().hote, handle: identiteRetenue().handle, limite: 0,   // jamais d'arrêt tout seul par défaut (le live DUNE du 20/12 le rappelle : rien ne doit couper sans toi)
     room: 'sebcs' + rnd(10), theme: { preset }, cree: Date.now()
   };
 }
@@ -678,7 +678,11 @@ function vdo(params) {
    de ce qu'elle sait faire.
    JAMAIS de width / height ni de qualité choisie d'après une mesure : imposés, ils bloquent la caméra qui ne sait
    pas les faire (panne du 17/11 au matin) ; devinés, ils brident celle qui sait faire mieux. */
+/* Relais vidéo (bêta, gratuit, service Meshcast de VDO.Ninja) : la vidéo de chaque personne part une seule fois vers un serveur,
+   qui la redistribue (régie, OBS, autres invités) ; le son reste en direct, plus rapide. Allumé par l'animateur, suivi par tous. */
+var RELAIS_VIDEO = false;
 function urlPublier(session, streamId, label, opts = {}) {
+  if (RELAIS_VIDEO && !transportSession() && opts.vd !== '0' && !opts.datamode) opts = Object.assign({ meshcast: 'video' }, opts);
   return vdo(Object.assign({
     room: session.room, push: streamId, label, webcam: true, quality: 0, ln: 'fr',
     novideo: true,          // ne reçoit pas la vidéo des autres (économise la connexion)

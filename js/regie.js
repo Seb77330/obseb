@@ -86,7 +86,7 @@ const reglageCam = ReglagesMedia({ boite: $('#cam-reglage'), cle: CLE_CAM, texte
 let appHote = null;
 const enrHote = EnregistreurCamera();   // ta caméra enregistrée chez toi pendant « Enregistrer » (pistes séparées)
 function demarrerCamera(app) {
-  appHote = app;
+  appHote = app; micSeulActif = false;
   // pas de caméra (micro seul) : OBS montre ton initiale au lieu de « Connexion… »
   etat.hoteSansCam = app.sansCam || app.vd === '0' ? ID_HOTE : null; if (typeof envoyerBientot === 'function') envoyerBientot();
   if (typeof eclatRecu === 'function') eclatRecu(ID_HOTE, app.eclat);
@@ -120,7 +120,18 @@ if (!(typeof transportSession === 'function' && transportSession())) {
   document.body.appendChild(ecouteSalle);
 }
 const ecouteOk = e => !!ecouteSalle.contentWindow && e.source === ecouteSalle.contentWindow;
-function ecouterSalle() { maCamera.src = 'about:blank'; if (etat.hoteSansCam !== ID_HOTE) { etat.hoteSansCam = ID_HOTE; envoyerBientot(); } }
+/* Ta voix part toujours, même sans caméra : tant que la caméra n'est pas démarrée (ou pendant « Changer »),
+   la fenêtre de ta caméra envoie ton micro seul (micro retenu la dernière fois, sinon celui par défaut).
+   Le micro n'est pas « exclusif » comme la Cam Link : le réglage peut l'ouvrir en même temps. */
+function publierMicSeul() {
+  const r = appHote || appareilsRetenus(CLE_CAM) || {};
+  const ad = r.ad && r.ad !== '0' ? r.ad : '1';
+  const nb = niveauAntibruit(r.antibruit || 'doux', 'aucun');
+  maCamera.src = urlPublier(session, ID_HOTE, session.hote, { noaudio: true, vd: '0', ad, autostart: true, proaudio: nb === 'aucun', antibruit: nb, gain: gainVoulu(etat.vol[ID_HOTE]) });
+  micSeulActif = true;
+}
+var micSeulActif = false;
+function ecouterSalle() { publierMicSeul(); if (etat.hoteSansCam !== ID_HOTE) { etat.hoteSansCam = ID_HOTE; envoyerBientot(); } }
 $('#btn-cam-changer').onclick = () => {
   if (etat.direct && etat.onair.includes(ID_HOTE) && !confirm('Ta caméra va se couper quelques secondes pendant le changement. Continuer ?')) return;
   ecouterSalle();
@@ -684,3 +695,16 @@ if ('BroadcastChannel' in window) { const ici = new BroadcastChannel('obseb-regi
 
 envoyer();
 garderEcranAllume();
+
+/* Relais vidéo (bêta) : l'animateur l'allume, tout le monde suit (les invités relancent leur caméra une fois) */
+(() => {
+  const c = document.getElementById('relais-video'); if (!c) return;
+  RELAIS_VIDEO = !!etat.relais; c.checked = RELAIS_VIDEO;
+  if (RELAIS_VIDEO && appHote && !$('#cam-direct').hidden) demarrerCamera(appHote);   // live rechargé avec le relais allumé
+  c.onchange = () => {
+    if (etat.direct && !confirm('Les caméras vont se couper quelques secondes pendant le changement. Continuer\u00a0?')) { c.checked = !c.checked; return; }
+    etat.relais = c.checked; RELAIS_VIDEO = c.checked; envoyer();
+    if (appHote && !$('#cam-direct').hidden) demarrerCamera(appHote);
+    toast(c.checked ? 'Relais vidéo allumé\u00a0: chaque invité relance sa caméra une fois' : 'Relais vidéo éteint\u00a0: retour au direct de PC à PC');
+  };
+})();

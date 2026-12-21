@@ -9,6 +9,7 @@ function majHorloge() { elHorloge.textContent = new Date().toLocaleTimeString('f
 setInterval(majHorloge, 500); majHorloge();
 
 /* ----- Niveau de ton micro (mesuré ici, sans rien changer à ce qui part dans le live) ----- */
+var alerteVoix = null;   // gros avertissement « on ne t’entend pas » (créé au premier besoin)
 let microFlux = null, microCtx = null, microVu = 0, microEtat = 'off', microBoucle = null;
 async function ecouterMicro() {
   if (microFlux || microEtat === 'ouverture') return;
@@ -83,20 +84,22 @@ function poser(el, niveau, texte, aide) {
 }
 function majEtatStudio() {
   // le micro n'est écouté que quand ta caméra tourne (et relâché si tu changes d'appareil)
-  if (cameraDemarree()) ecouterMicro(); else if (microFlux) lacherMicro();
+  const micEnvoye = cameraDemarree() || (typeof micSeulActif !== 'undefined' && micSeulActif);
+  if (micEnvoye) ecouterMicro(); else if (microFlux) lacherMicro();
 
   // Caméra
-  if (!cameraDemarree()) poser(elsVoyant.camera, 'off', 'Caméra : pas démarrée', 'Démarre ta caméra dans la colonne de gauche');
+  if (!cameraDemarree()) poser(elsVoyant.camera, 'off', 'Caméra : pas démarrée', 'Ta voix part déjà\u00a0; démarre ta caméra pour qu\u2019on te voie');
   else if (!statsCamera || !frais(statsCamera.vu, 10000)) poser(elsVoyant.camera, 'att', 'Caméra : démarrage…', 'En attente des premières mesures');
   else poser(elsVoyant.camera, 'ok', '<b>Caméra</b>', infoEnvoiCamera() + (statsCamera.kbps ? ' (' + (statsCamera.kbps / 1000).toFixed(1).replace('.', ',') + ' Mb/s)' : ''));
 
   // Micro
-  if (!cameraDemarree()) poser(elsVoyant.micro, 'off', 'Micro : pas démarré');
+  if (!micEnvoye) poser(elsVoyant.micro, 'off', 'Micro : pas démarré');
   else if (etat.muet[ID_HOTE]) poser(elsVoyant.micro, 'ko', '<b>Micro coupé</b>', 'Tu es en muet : clique pour remettre le son');
   else if (microEtat === 'ko') poser(elsVoyant.micro, 'off', 'Micro : niveau non mesuré', 'Le micro part dans le live, mais je ne peux pas afficher son niveau ici');
   else if (frais(microVu, 15000)) poser(elsVoyant.micro, 'ok', '<b>Micro</b> · ça capte', 'Ton micro capte du son');
   else if (microCtx && microCtx.state === 'suspended') poser(elsVoyant.micro, 'att', '<b>Micro</b> : clique ici', 'Le navigateur attend un clic pour mesurer ton micro');
   else poser(elsVoyant.micro, 'att', '<b>Micro</b> : aucun son', 'Rien entendu depuis 15 secondes. Parle un peu ; sinon clique sur « Changer » sous ta caméra et choisis le bon micro');
+  majAlerteVoix(micEnvoye);
 
   // Sortie OBS
   const h = frais(sortieVue.horizontal, 10000), v = frais(sortieVue.vertical, 10000);
@@ -150,3 +153,49 @@ elsVoyant.chat.onclick = () => ouvrirOnglet('chat');
 elsVoyant.diffusion.onclick = () => ouvrirOnglet('comptes');
 elsVoyant.serveur.onclick = () => toast(session.serveur ? 'Ce live passe par ton serveur' : 'Sans serveur, c\'est OBS qui envoie le direct aux plateformes');
 setInterval(majEtatStudio, 1000); majEtatStudio();
+
+/* Gros avertissement, impossible à rater, quand ta voix ne part pas alors que des gens peuvent t'entendre
+   (invités présents ou direct lancé) : micro coupé, ou rien capté depuis 30 secondes. Un clic règle le cas simple. */
+function elAlerteVoix() {
+  if (alerteVoix) return alerteVoix;
+  alerteVoix = document.createElement('button');
+  alerteVoix.type = 'button'; alerteVoix.id = 'alerte-voix'; alerteVoix.hidden = true;
+  $('#moniteur').appendChild(alerteVoix);
+  alerteVoix.onclick = () => {
+    if (etat.muet[ID_HOTE]) { etat.muet[ID_HOTE] = false; envoyer(); majEtatStudio(); toast('Micro rouvert'); }
+    else { montrerPlateau(); $('.carte-moi')?.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
+  };
+  return alerteVoix;
+}
+function majAlerteVoix(micEnvoye) {
+  const public_ = etat.direct || (typeof presents !== 'undefined' && [...presents.keys()].some(id => id !== ID_HOTE && !String(id).endsWith('_regie')));
+  let txt = '';
+  if (public_ && etat.muet[ID_HOTE]) txt = 'Ton micro est coupé\u00a0: personne ne t\u2019entend. Clique ici pour le rouvrir.';
+  else if (public_ && micEnvoye && microEtat !== 'ko' && !frais(microVu, 30000) && !(microCtx && microCtx.state === 'suspended')) txt = 'On ne t\u2019entend pas\u00a0: ton micro ne capte rien depuis 30\u00a0secondes. Clique ici pour le changer.';
+  const el = elAlerteVoix(); el.hidden = !txt; el.textContent = txt;
+}
+
+/* Vérification avant le direct : ce qui fait rater un live, en clair, avec quoi faire.
+   « important » = on te le dit en rouge et le bouton devient « Démarrer quand même ». */
+function verifsAvantDirect() {
+  majEtatStudio();
+  const v = [];
+  const micEnvoye = cameraDemarree() || (typeof micSeulActif !== 'undefined' && micSeulActif);
+  if (etat.muet[ID_HOTE]) v.push({ nom: 'Ta voix', ok: false, important: true, aide: 'Ton micro est coupé\u00a0: clique sur l\u2019icône micro sous ta case pour le rouvrir.' });
+  else if (!micEnvoye) v.push({ nom: 'Ta voix', ok: false, important: true, aide: 'Ton micro ne part pas encore. Recharge la régie.' });
+  else if (microEtat !== 'ko' && !frais(microVu, 20000)) v.push({ nom: 'Ta voix', ok: false, important: true, aide: 'Rien capté depuis 20\u00a0secondes. Dis quelques mots\u00a0; si rien ne bouge, clique sur «\u00a0Changer\u00a0» sous ta case.' });
+  else v.push({ nom: 'Ta voix', ok: true, aide: 'Ton micro capte et part vers tout le monde.' });
+  const nomDe = id => (etat.noms && etat.noms[id]) || 'Un invité';
+  const invites = (etat.onair || []).filter(id => id !== ID_HOTE && !(typeof camsLocales !== 'undefined' && camsLocales.has(id)) && !(typeof estEcran === 'function' && estEcran(id)));
+  const sourds = invites.filter(id => { const c = cartes.get(id); const coupe = (typeof coupesInvites !== 'undefined' && coupesInvites.get(id) || {}).mic; return c && !coupe && !c.sonRecu; });
+  if (!invites.length) v.push({ nom: 'Invités', ok: true, aide: 'Personne à l\u2019antenne pour l\u2019instant.' });
+  else if (sourds.length) v.push({ nom: 'Invités', ok: false, important: true, aide: 'Aucun son reçu de\u00a0: ' + sourds.map(nomDe).join(', ') + '. Demande-lui de parler\u00a0; sinon, sur sa page, «\u00a0Changer\u00a0» puis le micro de son casque.' });
+  else v.push({ nom: 'Invités', ok: true, aide: invites.length + ' à l\u2019antenne, tous entendus.' });
+  const so = elsVoyant.sortie.dataset.niveau;
+  v.push({ nom: 'OBS', ok: so === 'ok', important: so !== 'ok', aide: so === 'ok' ? 'OBS reçoit l\u2019image.' : 'OBS ne reçoit pas encore l\u2019image\u00a0: ouvre OBS et vérifie la source MESA (bouton OBS en haut).' });
+  const di = elsVoyant.diffusion.dataset.niveau;
+  if (di && di !== 'off') v.push({ nom: 'Diffusion', ok: di === 'ok', important: di === 'ko', aide: elsVoyant.diffusion.title || '' });
+  const lim = +session.limite || 0;
+  if (lim) v.push({ nom: 'Arrêt automatique', ok: false, important: false, aide: 'Le live s\u2019arrêtera tout seul au bout de ' + dureeTexte(lim).trim() + '. Pour l\u2019éviter\u00a0: Visuel › Nom et date › «\u00a0Jamais\u00a0».' });
+  return v;
+}

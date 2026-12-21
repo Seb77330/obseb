@@ -243,6 +243,7 @@ function recevoirEtat(st) {
   dernierEtatTs = st.ts || dernierEtatTs;
   ordre(apercu, { [CANAL]: st });
   calerHorloge(st.ts);
+  if (!!st.relais !== RELAIS_VIDEO) { RELAIS_VIDEO = !!st.relais; if (maCamera && monApp && relancerCamera) relancerCamera(monApp); }
   suivreGain(st.vol && st.vol[moi.id]);
   gererQuiz(st.quiz);
   gererEnr(st.enrCams);
@@ -452,36 +453,18 @@ addEventListener('message', e => {
   if (!maCamera || e.source !== maCamera.contentWindow || !e.data || e.data.action !== 'loudness') return;
   const n = typeof e.data.value === 'number' ? e.data.value : niveauSonore(e.data);
   micEtat.dernier = Date.now(); micEtat.max = Math.max(micEtat.max, n || 0);
-  if (n > 3 && !micEtat.fini && micEtat.essayes.size) { micEtat.fini = true; setTimeout(() => micMessage(''), 8000); }
+  if (n > 3 && micEtat.alerte) { micEtat.alerte = false; micMessage(''); }
 });
-async function micSuivant() {
-  const MAINS_LIBRES = /hands[- ]?free|mains[- ]libres|\bAG Audio\b/i;
-  let liste = [];
-  try { liste = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'audioinput' && d.label && !['default', 'communications'].includes(d.deviceId)); } catch (e) { /* rien */ }
-  const actuel = monApp.ad || '1';
-  micEtat.essayes.add(actuel);
-  // d'abord le micro par défaut de l'appareil (un nom de micro que la salle ne retrouve pas = aucun son), puis les autres, Bluetooth « mains libres » en dernier
-  const candidats = [{ ad: '1', nom: '' }, ...liste.filter(d => !MAINS_LIBRES.test(d.label)), ...liste.filter(d => MAINS_LIBRES.test(d.label))]
-    .map(d => d.ad ? d : { ad: paramAppareil(d.label), nom: nomAppareil(d.label) })
-    .filter(d => !micEtat.essayes.has(d.ad));
-  return candidats[0] || null;
-}
-setInterval(async () => {
-  if (!maCamera || !monApp || !relancerCamera || ESSAI || CAM_DISTANTE || coupe.mic || micEtat.fini || monApp.ad === '0') { micEtat.fenetre = Date.now(); micEtat.max = 0; return; }
+/* Micro qui ne capte rien depuis 30 s : on le dit, sans jamais changer de micro tout seul
+   (un invité qui écoute sans parler n'a pas un micro en panne ; changer à sa place pouvait le basculer sur un micro mort). */
+setInterval(() => {
+  if (!maCamera || !monApp || ESSAI || CAM_DISTANTE || coupe.mic || monApp.ad === '0') { micEtat.fenetre = Date.now(); micEtat.max = 0; return; }
   if (!micEtat.debut || Date.now() - micEtat.debut < 15000) return;
-  if (!micEtat.dernier) { ordre(maCamera, { getLoudness: true }); return; }   // demandé tant que la fenêtre n'a rien donné (au chargement, elle n'est pas toujours prête) ; sans niveau, on ne juge pas
-  if (micEtat.max > 0.5) { micEtat.fenetre = Date.now(); micEtat.max = 0; if (micEtat.essayes.size) { micEtat.fini = true; setTimeout(() => micMessage(''), 8000); } return; }
-  if (Date.now() - micEtat.fenetre < 12000) return;
-  const suivant = await micSuivant();
-  if (!suivant) {
-    micEtat.fini = true;
-    micMessage('On ne t\u2019entend pas\u202f: ton micro ne capte rien. Vérifie qu\u2019il n\u2019est pas coupé (bouton sur le casque, ou dans Windows), puis clique sur «\u00a0Changer\u00a0».', true);
-    return;
-  }
-  micEtat.essayes.add(suivant.ad);
-  monApp = Object.assign({}, monApp, { ad: suivant.ad, nomMic: suivant.nom || 'micro par défaut' });
-  micMessage(`Ton micro ne captait rien\u202f: on essaie ${suivant.nom ? '«\u00a0' + suivant.nom + '\u00a0»' : 'le micro par défaut'}. Dis quelques mots\u2026`, false);
-  relancerCamera(monApp);
+  if (!micEtat.dernier) { ordre(maCamera, { getLoudness: true }); return; }
+  if (micEtat.max > 0.5) { micEtat.fenetre = Date.now(); micEtat.max = 0; if (micEtat.alerte) { micEtat.alerte = false; micMessage(''); } return; }
+  if (micEtat.alerte || Date.now() - micEtat.fenetre < 30000) return;
+  micEtat.alerte = true;
+  micMessage('Ton micro ne capte rien pour l\u2019instant. Dis quelques mots\u00a0: si la barre ne bouge pas, vérifie qu\u2019il n\u2019est pas coupé (sur le casque ou dans Windows), puis clique sur «\u00a0Changer\u00a0».', false);
 }, 2000);
 
 /* Régie ouverte dans ce même navigateur : même PC, même micro. On le dit une fois, sans rien bloquer. */
