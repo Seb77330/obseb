@@ -27,8 +27,8 @@ async function lancerDirect(ids) {
   if (ids.length && rienNePart(ids)) {
     const obsCo = typeof obsBranche === 'function' && obsBranche();
     if (!confirm((obsCo ? 'OBS est connecté, mais MESA ne le pilote pas.' : 'OBS n\'est pas connecté à MESA.') + ' Rien ne partira vers ' + (ids.length > 1 ? 'tes plateformes' : 'YouTube') + ' depuis MESA.\n\n'
-      + 'Clique « Annuler », puis « Connecter OBS » (bouton OBS en haut).\nClique « OK » seulement si tu lances toi-même le streaming dans OBS.')) {
-      pop.hidden = true; if (!obsCo) $('#menu-liens').hidden = false; return;
+      + 'Clique « Annuler », puis « Se connecter avec OBS » (Paramètres, en haut).\nClique « OK » seulement si tu lances toi-même le streaming dans OBS.')) {
+      pop.hidden = true; if (!obsCo) { $('#menu-liens').hidden = false; if (window.ouvrirParametres) ouvrirParametres('obs'); } return;
     }
   }
   if (go) { go.disabled = true; go.textContent = 'Connexion…'; }

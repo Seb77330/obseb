@@ -44,12 +44,14 @@
         <button type="button" data-p="cam">Caméra et micro</button>
         <button type="button" data-p="avatar">Mon avatar</button>
         <button type="button" data-p="cameras">Autres caméras</button>
+        <button type="button" data-p="obs">OBS</button>
         <button type="button" data-p="affichage">Affichage</button>
       </nav>
       <div class="param-pages">
         <section data-p="cam"><h3>Ta caméra et ton micro</h3><div class="param-cam"><p class="param-resume"></p><button type="button" class="primaire param-changer">Changer ma caméra ou mon micro</button></div><div class="param-reglage"></div></section>
         <section data-p="avatar" hidden><h3>Ton avatar</h3><p class="param-aide">Il s\u2019affiche dans le live quand ta caméra est coupée.</p></section>
         <section data-p="cameras" hidden><h3>Tes autres caméras</h3><p class="param-aide">Une 2<sup>e</sup>, 3<sup>e</sup> ou 4<sup>e</sup> caméra branchée à ce PC, ou un téléphone ailleurs.</p></section>
+        <section data-p="obs" hidden><h3>OBS</h3><div class="param-obs"></div></section>
         <section data-p="affichage" hidden><h3>Affichage</h3><div class="param-plus"></div></section>
       </div>
     </div>
@@ -64,6 +66,7 @@
   secParam.querySelectorAll('.param-menu [data-p]').forEach(b => b.onclick = () => pageParam(b.dataset.p));
   let fermerParamAvant = null;
   const ouvrirParam = (nomP = 'cam') => { secParam.hidden = false; pageParam(nomP); secParam.querySelector('.param-fermer').focus(); };
+  window.ouvrirParametres = ouvrirParam;
   const fermerParam = () => { if (secParam.hidden) return; if (fermerParamAvant) fermerParamAvant(); secParam.hidden = true; };
   secParam.querySelector('.param-fermer').onclick = fermerParam;
   secParam.addEventListener('mousedown', e => { if (e.target === secParam) fermerParam(); });
@@ -294,16 +297,30 @@
   new MutationObserver(majParam).observe(document.getElementById('cam-appareils'), { childList: true, characterData: true, subtree: true });
   majParam();
   const zoneMoi = document.getElementById('hote-controles');
+  // ta carte : plus de roue (Paramètres est en haut) ; juste « Ton nom » quand il est vide
   const ajouterRoue = () => {
     const nom = zoneMoi.querySelector('.participant .nom');
     if (nom && !nom.placeholder) nom.placeholder = 'Ton nom';
-    const actions = zoneMoi.querySelector('.participant .actions');
-    if (!actions || actions.querySelector('.reglages-btn')) return;
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'petit ic-btn reglages-btn';
-    b.title = 'Tes réglages : caméra, micro, qualité, volume'; b.setAttribute('aria-label', 'Tes réglages'); b.innerHTML = IC_REGLAGES;
-    b.onclick = () => ouvrirParam('cam');
-    actions.append(b);
   };
+  /* OBS : le menu de l'icône d'écran passe dans Paramètres › OBS.
+     En haut : « Se connecter avec OBS » (MESA pose alors tout seul la bonne page dans OBS).
+     Plus bas, replié : les liens à coller à la main, et « caméras seules » pour qui garde son propre décor. */
+  const menuObs = document.getElementById('menu-liens'), pageObs = secParam.querySelector('.param-obs');
+  if (menuObs && pageObs) {
+    const pli = document.createElement('details'); pli.className = 'param-pli';
+    pli.innerHTML = '<summary>Liens à coller à la main dans OBS</summary>';
+    ['btn-obs', 'btn-vertical', 'btn-sortie'].forEach(id => { const x = document.getElementById(id); if (x) pli.append(x); });
+    const pli2 = document.createElement('details'); pli2.className = 'param-pli';
+    pli2.innerHTML = '<summary>Tu gardes ton propre décor dans OBS</summary>';
+    ['btn-cameras', 'btn-cameras-v'].forEach(id => { const x = document.getElementById(id); if (x) pli2.append(x); });
+    menuObs.querySelector('.menu-titre')?.remove();
+    menuObs.classList.remove('menu'); menuObs.hidden = false;
+    menuObs.append(pli, pli2);
+    pageObs.append(menuObs);
+    // le bouton « Vérifier » du menu du direct ouvre cette page
+    document.addEventListener('click', e => { if (e.target.closest('[data-obs-pop]')) setTimeout(() => ouvrirParam('obs'), 0); });
+    new MutationObserver(() => { if (menuObs.hidden) menuObs.hidden = false; }).observe(menuObs, { attributes: true, attributeFilter: ['hidden'] });
+  }
   new MutationObserver(ajouterRoue).observe(zoneMoi, { childList: true, subtree: true });
   ajouterRoue();
 
