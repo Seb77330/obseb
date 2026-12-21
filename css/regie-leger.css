@@ -835,3 +835,12 @@ body.regie-simple #col-sources .participant.edition:not(:has(.reglages)) .sous-n
 /* pendant qu'on modifie un nom, le panneau peut dépasser au-dessus de la rangée des cartes */
 body.regie-simple #col-sources:has(.participant.edition), body.regie-simple #col-sources:has(.participant.edition) .colonne-corps { overflow: visible; }
 body.regie-simple #col-sources .participant.edition .sous-nom, body.regie-simple #col-sources .participant.edition .reglages { right: auto; width: max(calc(100% - 12px), 260px); }
+/* 21/12 : le menu OBS vit dans Paramètres › OBS ; plus d'icône d'écran en haut */
+body.regie-simple #zone-liens-obs { display: none !important; }
+.param-obs #menu-liens { position: static; display: flex; flex-direction: column; gap: 10px; padding: 0; background: none; border: 0; box-shadow: none; min-width: 0; }
+.param-obs .param-pli { border-top: 1px solid var(--ui-line); padding-top: 10px; }
+.param-obs .param-pli > summary { cursor: pointer; color: var(--ui-muted); font-size: 13px; list-style: none; }
+.param-obs .param-pli > summary::before { content: '› '; }
+.param-obs .param-pli[open] > summary::before { content: '⌄ '; }
+.param-obs .param-pli > button { display: block; width: 100%; text-align: left; margin-top: 8px; padding: 9px 12px; border-radius: 10px; }
+.param-obs .param-pli > button small { display: block; opacity: .6; font-size: 11.5px; margin-top: 2px; }
