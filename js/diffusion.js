@@ -122,7 +122,7 @@
     sortie.audio = capture.getAudioTracks()[0] || null;
     try { verrouEcran = await navigator.wakeLock.request('screen'); } catch (e) { /* facultatif */ }
     document.body.classList.toggle('df-sans-son', !sortie.audio);
-    dire(sortie.audio ? 'Prête · retourne dans la régie' : 'Fenêtre prête', sortie.audio ? 'Retourne dans la régie : démarre le direct ou l\'enregistrement. Rien ne part et rien n\'est enregistré avant.'
+    dire(sortie.audio ? 'Prête' : 'Fenêtre prête', sortie.audio ? 'Retourne dans la régie : démarre le direct ou l\'enregistrement. Rien ne part et rien n\'est enregistré avant.'
       : 'Prête, mais <b>sans le son</b> : la case « Partager aussi le son de l\'onglet » était décochée. Clique sur « Arrêter le partage » puis recommence.');
     bouton.hidden = true;
     publier();
@@ -234,6 +234,7 @@
     recorder.onstop = () => terminerRec();
     recorder.onerror = ev => { if (rec) rec.erreur = (ev.error && ev.error.message) || 'Erreur pendant l\'enregistrement'; };
     recorder.start(2000);    // un morceau toutes les 2 s
+    dire('Enregistrement en cours', 'Tu peux revenir dans la régie et mettre cette fenêtre derrière. Ne la ferme pas avant d\'avoir arrêté.');
     publier();
   }
   function arreterRec() { if (rec && rec.recorder.state !== 'inactive') rec.recorder.stop(); }
@@ -258,6 +259,7 @@
       } catch (e) { /* la fiche est facultative */ }
     }
     if (blob && blob.size) telecharger(blob, r.nom);
+    dire(r.erreur ? 'Enregistrement interrompu' : 'Vidéo enregistrée', r.erreur ? r.erreur : 'Elle est dans ton dossier Téléchargements. Tu peux fermer cette fenêtre.');
     publier();
   }
   function telecharger(blob, nom) {

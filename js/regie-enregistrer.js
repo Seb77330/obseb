@@ -21,6 +21,7 @@
     return `${(session.titre || 'MESA').slice(0, 40)} ${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())} ${z(d.getHours())}h${z(d.getMinutes())}`;
   };
   let nomChoisi = '';
+  let armer = 0;   // « Démarrer » cliqué avant que la fenêtre soit prête : on démarre dès qu'elle l'est
   const CLE_CAMS = 'studioSeb:recCams';
   let camsAPart = false;
   try { camsAPart = localStorage.getItem(CLE_CAMS) === '1'; } catch (e) { /* rien */ }
@@ -74,11 +75,11 @@
       <label class="rec-nom"><span class="aide">Nom du fichier</span><input type="text" id="rec-nom" maxlength="60" value="${esc(nomChoisi || nomParDefaut())}"></label>
       ${voulus.map(f => `<div class="rec-ligne">${fenetrePrete(f) ? '<i class="rec-ok"></i>' : '<i class="rec-att"></i>'}<b>Fenêtre ${f === 'vertical' ? 'verticale' : 'horizontale'}</b><small>${fenetrePrete(f) ? 'prête' : 'pas encore ouverte'}</small></div>`).join('')}
       <label class="rec-cams"><input type="checkbox" id="rec-cams" ${camsAPart ? 'checked' : ''}> <span>Aussi chaque caméra à part <small class="aide">Chacun enregistre sa caméra et son micro chez lui, en pleine qualité, pour le montage. Le fichier reste sur son ordinateur.</small></span></label>
-      ${prets.length < voulus.length ? '<p class="aide">La fenêtre s\'ouvre à côté : clique sur « Autoriser cette fenêtre », choisis <b>cet onglet</b> et laisse le son coché. Garde-la ouverte pendant l\'enregistrement.</p>' : ''}
-      <div class="menu-bas">${prets.length < voulus.length ? `<button class="primaire" id="rec-ouvrir">Ouvrir ${voulus.length - prets.length > 1 ? 'les fenêtres' : 'la fenêtre'} d'enregistrement</button>` : '<button class="primaire" id="rec-go">⏺ Démarrer l\'enregistrement</button>'}</div>
+      ${prets.length < voulus.length ? (armer ? '<p class="aide rec-armer">Dans la fenêtre qui s\'est ouverte, clique sur « Autoriser cette fenêtre », choisis <b>cet onglet</b> puis « Partager ». L\'enregistrement démarre tout seul.</p>' : '<p class="aide">Une fenêtre va s\'ouvrir pour filmer le live : tu choisis cet onglet, et l\'enregistrement démarre tout seul.</p>') : ''}
+      <div class="menu-bas">${prets.length < voulus.length ? `<button class="primaire" id="rec-ouvrir">⏺ Démarrer l'enregistrement</button>` : '<button class="primaire" id="rec-go">⏺ Démarrer l\'enregistrement</button>'}</div>
       <details class="rec-liste" id="rec-liste"><summary>Mes enregistrements</summary><div class="rec-fichiers"><p class="aide">Chargement…</p></div></details>`;
     pop.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { formatRec = b.dataset.f; try { localStorage.setItem(CLE, formatRec); } catch (e) { /* rien */ } dessiner(); });
-    if (pop.querySelector('#rec-ouvrir')) pop.querySelector('#rec-ouvrir').onclick = () => voulus.filter(f => !fenetrePrete(f)).forEach(ouvrirFenetreDiffusion);
+    if (pop.querySelector('#rec-ouvrir')) pop.querySelector('#rec-ouvrir').onclick = () => { armer = Date.now(); voulus.filter(f => !fenetrePrete(f)).forEach(ouvrirFenetreDiffusion); dessiner(); };
     pop.querySelector('#rec-cams').onchange = e => { camsAPart = e.target.checked; try { localStorage.setItem(CLE_CAMS, camsAPart ? '1' : '0'); } catch (err) { /* rien */ } };
     pop.querySelector('#rec-nom').oninput = e => { nomChoisi = e.target.value; };
     if (pop.querySelector('#rec-go')) pop.querySelector('#rec-go').onclick = demarrer;
@@ -134,6 +135,8 @@
   addEventListener('keydown', e => { if (e.key === 'Escape') pop.hidden = true; });
 
   function majBouton() {
+    if (armer && Date.now() - armer > 300000) armer = 0;
+    if (armer && !occupe() && formatsVoulus().every(f => fenetrePrete(f))) { armer = 0; demarrer(); try { window.focus(); } catch (e) { /* rien */ } }
     const actifs = enCours();
     btn.classList.toggle('on', occupe());
     const e = actifs.length ? etatRec(actifs[0]) : null;
