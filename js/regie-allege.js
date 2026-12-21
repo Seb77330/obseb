@@ -260,10 +260,7 @@
     if (tete) tete.innerHTML = '<b>Ton lien d\'invitation est copié</b><span>Colle-le à tes invités, où tu veux.</span>';
     if (tete && ligne) tete.after(ligne);
     const envoyer = document.createElement('div'); envoyer.className = 'inv-envoyer';
-    envoyer.innerHTML = '<span>Ou envoie-le par</span>';
-    const wa = document.getElementById('inv-whatsapp'), mail = document.getElementById('inv-mail');
-    if (wa) envoyer.append(wa);
-    if (mail) envoyer.append(mail);
+    // WhatsApp et e-mail : retirés (21/12), le lien se colle où on veut
     const qrBtn = document.createElement('button'); qrBtn.type = 'button'; qrBtn.className = 'inv-qr-btn'; qrBtn.textContent = 'Code à scanner';
     qrBtn.onclick = e => { e.stopPropagation(); pop.classList.toggle('qr-ouvert'); };
     if (!document.getElementById('inv-qr-bloc')?.hidden) envoyer.append(qrBtn);

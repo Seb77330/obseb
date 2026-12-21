@@ -677,3 +677,5 @@ body.regie-simple #choix-scene .hb-plus:hover { border-color: var(--ui-accent); 
   body.regie-simple:not(.visuel-ouvert):not(.visuel-creation) #scene-tiroir .scene-infos { row-gap: 6px; }
   body.regie-simple #choix-scene .hb-choix > .hb-carte { flex-basis: 118px; }
 }
+body.regie-simple #invite-pop #inv-whatsapp, body.regie-simple #invite-pop #inv-mail { display: none !important; }
+body.regie-simple #invite-pop.qr-ouvert .inv-corps { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--ui-line); }
