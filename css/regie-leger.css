@@ -867,3 +867,40 @@ body.regie-simple #zone-liens-obs { display: none !important; }
 .outils-rangee button b { font-size: 14px; }
 .outils-rangee button small { font-size: 12px; color: var(--ui-muted); line-height: 1.3; }
 .outils-rangee button.outil-large { grid-column: 1 / -1; min-height: 64px; }
+/* 21/12 : « Ce que ton public voit » en liste d'interrupteurs ; le bandeau d'abord, ses morceaux en retrait */
+.ecran-elements { display: flex !important; flex-direction: column; gap: 2px !important; }
+.ecran-elements button {
+  display: flex !important; align-items: center; gap: 10px; width: 100%; padding: 8px 4px 8px 6px !important;
+  border: 0 !important; border-radius: 8px !important; background: none !important; color: var(--ui-text, #fff) !important; font-size: 13.5px !important; text-align: left;
+}
+.ecran-elements button:hover { background: color-mix(in srgb, var(--ui-accent) 6%, transparent) !important; }
+.ecran-elements button::after {
+  content: ''; margin-left: auto; flex: 0 0 34px; height: 20px; border-radius: 20px; background: var(--ui-line);
+  box-shadow: inset 0 0 0 2px transparent; transition: background .15s;
+  background-image: radial-gradient(circle at 10px 10px, #fff 7px, transparent 7.5px);
+}
+.ecran-elements button[aria-pressed="true"]::after { background-color: var(--ui-accent); background-image: radial-gradient(circle at 24px 10px, #111 7px, transparent 7.5px); }
+.ecran-elements button .ic { opacity: .7; }
+.ecran-elements button[data-el="bandeau"] { order: 1; font-weight: 600; }
+.ecran-elements button[data-el="titre"] { order: 2; }
+.ecran-elements button[data-el="message"] { order: 3; }
+.ecran-elements button[data-el="logo"] { order: 4; }
+.ecran-elements button[data-el="direct"] { order: 5; }
+.ecran-elements button[data-el="noms"] { order: 6; margin-top: 6px; font-weight: 600; }
+.ecran-elements button[data-el="titre"], .ecran-elements button[data-el="message"], .ecran-elements button[data-el="logo"], .ecran-elements button[data-el="direct"] { padding-left: 26px !important; }
+.ecran-elements button.masque { color: var(--ui-muted) !important; }
+@media (prefers-reduced-motion: reduce) { .ecran-elements button::after { transition: none; } }
+/* les bandeaux du bas : une carte par bandeau, ses scènes en puces */
+.bdb { display: flex; flex-direction: column; gap: 8px; }
+.bdb-carte { display: flex; flex-direction: column; gap: 6px; padding: 10px; border-radius: 12px; border: 1px solid var(--ui-line); background: var(--ui-bg); }
+.bdb-carte.actif { border-color: var(--ui-accent); }
+.bdb-tete { display: flex; align-items: center; gap: 6px; }
+.bdb-num { flex: 0 0 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; font-size: 11px; font-weight: 700; background: var(--ui-line); color: var(--ui-muted); }
+.bdb-carte.actif .bdb-num { background: var(--ui-accent); color: #111; }
+.bdb-titre { flex: 1; min-width: 0; font-weight: 600; }
+.bdb-ic { flex: 0 0 28px; height: 28px; min-height: 28px; padding: 0; border-radius: 8px; font-size: 13px; }
+.bdb-scenes { display: flex; flex-wrap: wrap; gap: 4px; }
+.bdb-scenes button { padding: 3px 9px; min-height: 0; border-radius: 999px; font-size: 11.5px; border: 1px solid var(--ui-line); background: none; color: var(--ui-muted); }
+.bdb-scenes button[aria-pressed="true"] { border-color: var(--ui-accent); color: var(--ui-accent); background: color-mix(in srgb, var(--ui-accent) 10%, transparent); }
+.bdb-plus { align-self: flex-start; padding: 7px 12px; border-radius: 10px; border: 1px dashed var(--ui-line); background: none; color: var(--ui-muted); font-size: 13px; }
+.bdb-plus:hover { border-color: var(--ui-accent); color: var(--ui-accent); }
