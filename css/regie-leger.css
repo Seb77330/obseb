@@ -454,3 +454,54 @@ body.regie-simple label.coche:has(#attenuer) { display: none !important; }
 
 .relais-ligne { display: flex; gap: 8px; align-items: flex-start; margin: 0 0 12px; padding: 10px 12px; border-radius: 10px; background: rgba(255,255,255,.04); font-size: 13px; line-height: 1.4; }
 body.regie-simple .relais-ligne { display: none; }
+
+/* ----- Régie « Essentiel » en poupées russes (js/regie-allege.js) ----- */
+.que-allege, .retour-outils, .btn-fins { display: none; }
+body.regie-simple .que-allege { display: flex; }
+body.regie-simple #col-droite .onglets button[data-tab="quiz"],
+body.regie-simple #col-droite .onglets button[data-tab="comptes"] { display: none !important; }
+body.regie-simple #col-droite .onglets button[data-tab="chat"] { order: -2; }
+body.regie-simple #col-droite .onglets button[data-tab="habillage"] { order: -1; }
+body.regie-simple #col-droite .onglets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.outils-grille { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.outils-grille button { min-height: 84px; padding: 12px; border-radius: 12px; border: 1px solid var(--ui-line); background: var(--ui-bg); color: inherit; text-align: left; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; cursor: pointer; }
+.outils-grille button:hover, .outils-grille button:focus-visible { border-color: var(--ui-accent); }
+.outils-grille button .ic { width: 20px; height: 20px; color: var(--ui-accent); margin-bottom: 2px; }
+.outils-grille button b { font-size: 14px; }
+.outils-grille button small { color: var(--ui-muted, #A3A9B5); font-size: 12px; line-height: 1.35; }
+body.regie-simple .retour-outils { display: inline-flex; align-items: center; min-height: 36px; padding: 0 8px; margin: 0 0 6px -6px; border: 0; background: transparent; color: var(--ui-accent); font-weight: 600; cursor: pointer; }
+body.regie-simple .btn-fins { display: flex; width: 100%; justify-content: space-between; align-items: center; min-height: 44px; margin-top: 14px; padding: 0 12px; border-radius: 10px; border: 1px dashed var(--ui-line); background: transparent; color: inherit; cursor: pointer; }
+body.regie-simple [data-onglet="habillage"]:not(.fins-ouverts) .fin { display: none !important; }
+
+/* Les coulisses sous l'aperçu, en rangée (grand écran) */
+@media (min-width: 1100px) {
+  body.regie-simple:not(.visuel-ouvert):not(.visuel-creation) main { grid-template-columns: minmax(0, 1fr) clamp(360px, 27vw, 420px); grid-template-rows: minmax(0, 1fr) auto; }
+  body.regie-simple:not(.visuel-ouvert):not(.visuel-creation) #col-programme { grid-column: 1; grid-row: 1; min-height: 0; }
+  body.regie-simple:not(.visuel-ouvert):not(.visuel-creation) #col-droite { grid-column: 2; grid-row: 1 / span 2; }
+  body.regie-simple:not(.visuel-ouvert):not(.visuel-creation) #col-sources { grid-column: 1; grid-row: 2; min-height: 0; }
+  body.regie-simple:not(.visuel-ouvert):not(.visuel-creation) #col-sources > .colonne-corps { display: flex; flex-direction: row; align-items: stretch; gap: 12px; overflow-x: auto; overflow-y: hidden; padding: 10px 12px; }
+  body.regie-simple:not(.visuel-ouvert):not(.visuel-creation) #col-sources #liste,
+  body.regie-simple:not(.visuel-ouvert):not(.visuel-creation) #col-sources #cams { display: contents; }
+  body.regie-simple:not(.visuel-ouvert):not(.visuel-creation) #col-sources .carte-moi,
+  body.regie-simple:not(.visuel-ouvert):not(.visuel-creation) #col-sources #arrivees,
+  body.regie-simple:not(.visuel-ouvert):not(.visuel-creation) #col-sources .participant { flex: 0 0 230px; width: 230px; margin: 0; }
+  body.regie-simple:not(.visuel-ouvert):not(.visuel-creation) #col-sources .sous-tete,
+  body.regie-simple:not(.visuel-ouvert):not(.visuel-creation) #col-sources #cam-ajout,
+  body.regie-simple:not(.visuel-ouvert):not(.visuel-creation) #col-sources .pli-avatar { display: none !important; }
+  /* le volume d'une personne : au survol de sa carte, par-dessus l'image */
+  body.regie-simple #col-sources .participant { position: relative; }
+  body.regie-simple #col-sources .participant .reglages { position: absolute; left: 8px; right: 8px; top: 8px; z-index: 2; padding: 4px 8px; border-radius: 8px; background: rgba(10, 12, 16, .86); opacity: 0; pointer-events: none; transition: opacity .15s; }
+  body.regie-simple #col-sources .participant:hover .reglages, body.regie-simple #col-sources .participant:focus-within .reglages { opacity: 1; pointer-events: auto; }
+}
+@media (min-width: 1100px) and (prefers-reduced-motion: reduce) { body.regie-simple #col-sources .participant .reglages { transition: none; } }
+
+/* L'en-tête : les boutons rares en icône seule */
+body.regie-simple #btn-visuel > span, body.regie-simple #btn-liens > span, body.regie-simple #btn-rec > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+body.regie-simple [data-onglet="habillage"]:not(.fins-ouverts) .btn-fins ~ * { display: none !important; }
+@media (min-width: 1100px) {
+  body.regie-simple:not(.visuel-ouvert):not(.visuel-creation) #col-sources #arrivees { display: none !important; }   /* chaque carte a déjà son bouton « Mettre à l'antenne » */
+  body.regie-simple:not(.visuel-ouvert):not(.visuel-creation) #col-sources .participant, body.regie-simple:not(.visuel-ouvert):not(.visuel-creation) #col-sources .carte-moi { flex-basis: 250px; width: 250px; }
+  body.regie-simple #col-sources .participant .camoff-btn { display: none; }
+  body.regie-simple #col-sources .participant .antenne-btn { flex: 1 1 auto; min-width: 0; white-space: nowrap; }
+}
+body:not(.regie-simple) #col-droite .onglets button.que-allege { display: none !important; }

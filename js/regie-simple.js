@@ -39,7 +39,7 @@
   if (visuel) visuel.before(seg);
   /* En Essentiel, un onglet replié ne reste pas ouvert tout seul : on revient sur le chat */
   const ongletVisible = () => {
-    if (mode !== 'simple') return;
+    if (mode !== 'simple' || document.querySelector('.onglet[data-onglet="outils"]')) return;   // la régie allégée range les outils dans « Outils »
     const actif = document.querySelector('#col-droite .onglets button[data-tab].actif, #col-droite .onglets button[data-tab][aria-selected="true"]');
     if (actif && getComputedStyle(actif).display === 'none' && typeof ouvrirOnglet === 'function') ouvrirOnglet('chat');
   };

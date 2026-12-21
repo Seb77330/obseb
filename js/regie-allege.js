@@ -1,0 +1,78 @@
+/* MESA : la régie « Essentiel », en poupées russes.
+   Niveau 1, toujours à l'écran : l'aperçu, les scènes, les dispositions et les coulisses (sous l'aperçu).
+   Niveau 2, à droite : Chat, Titres et Outils (quiz, diffusion, Watch, musique, QR, partage d'écran).
+   Niveau 3 : « Réglages fins » dans les Titres, et le volume d'une personne au survol de sa carte.
+   Rien n'est enlevé : « Tout », en haut, remet la régie complète. */
+'use strict';
+(() => {
+  const OUTILS = [
+    ['quiz', 'Quiz', 'Une question au public'],
+    ['comptes', 'Diffusion', 'YouTube, Twitch, OBS'],
+    ['watch', 'Watch', 'Regarder une vidéo ensemble'],
+    ['musique', 'Musique', 'Fond sonore, intro, outro'],
+    ['sources', 'Partage d\u2019écran', 'Ton écran ou celui d\u2019un invité'],
+    ['qr', 'QR code', 'Un lien à scanner']
+  ];
+  const estOutil = nom => OUTILS.some(o => o[0] === nom);
+  const simple = () => document.body.classList.contains('regie-simple');
+  const nav = document.querySelector('#col-droite .onglets');
+  if (!nav || typeof ouvrirOnglet !== 'function') return;
+
+  /* L'onglet Outils et sa grille */
+  const btn = document.createElement('button');
+  btn.dataset.tab = 'outils'; btn.className = 'que-allege';
+  btn.innerHTML = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg><span>Outils</span>';
+  nav.appendChild(btn);
+  const sec = document.createElement('section');
+  sec.className = 'onglet'; sec.dataset.onglet = 'outils'; sec.hidden = true;
+  sec.innerHTML = '<p class="onglet-intro">Tout le reste est rangé ici. Un clic pour l\u2019ouvrir.</p><div class="outils-grille"></div>';
+  const grille = sec.querySelector('.outils-grille');
+  OUTILS.forEach(([id, nom, court]) => {
+    const vrai = nav.querySelector(`button[data-tab="${id}"]`);
+    const b = document.createElement('button'); b.type = 'button'; b.dataset.vers = id;
+    b.innerHTML = (vrai && vrai.querySelector('svg') ? vrai.querySelector('svg').outerHTML : '') + `<b>${nom}</b><small>${court}</small>`;
+    grille.appendChild(b);
+  });
+  const dernier = [...document.querySelectorAll('#col-droite .onglet')].pop();
+  dernier.after(sec);
+
+  /* « ‹ Outils » en haut de chaque outil, pour revenir à la grille */
+  OUTILS.forEach(([id]) => {
+    const s = document.querySelector(`.onglet[data-onglet="${id}"]`); if (!s) return;
+    const r = document.createElement('button'); r.type = 'button'; r.className = 'retour-outils'; r.textContent = '\u2039 Outils';
+    r.onclick = () => ouvrirOnglet('outils');
+    s.prepend(r);
+  });
+
+  /* Quand un outil est ouvert, c'est l'onglet Outils qui reste allumé */
+  const avant = ouvrirOnglet;
+  window.ouvrirOnglet = function (nom, auDepart) {
+    avant(nom, auDepart);
+    btn.classList.toggle('actif', nom === 'outils' || (simple() && estOutil(nom)));
+  };
+  btn.onclick = () => ouvrirOnglet('outils');
+  grille.onclick = e => { const b = e.target.closest('button[data-vers]'); if (b) ouvrirOnglet(b.dataset.vers); };
+
+  /* Titres : l'essentiel d'abord, le reste derrière « Réglages fins » */
+  const titres = document.querySelector('.onglet[data-onglet="habillage"]');
+  if (titres) {
+    ['.ecran-cam', '.hb-tete', '.hb-apercu', '.hb-compte', '#pli-hb-style', '#pli-bandeaux', '#pli-defilant', '#pli-st']
+      .forEach(q => { const el = titres.querySelector(q); if (el) el.classList.add('fin'); });
+    const fins = document.createElement('button'); fins.type = 'button'; fins.className = 'btn-fins'; fins.setAttribute('aria-expanded', 'false');
+    fins.innerHTML = '<span>Réglages fins</span><span class="signe">+</span>';
+    fins.onclick = () => { const o = titres.classList.toggle('fins-ouverts'); fins.setAttribute('aria-expanded', String(o)); fins.querySelector('.signe').textContent = o ? '\u2212' : '+'; };
+    const ancre = titres.querySelector('.grille2');
+    if (ancre) ancre.after(fins); else titres.append(fins);
+  }
+
+  /* Au passage Essentiel ⇄ Tout : l'onglet ouvert reste cohérent */
+  let etaitSimple = simple();
+  new MutationObserver(() => {
+    if (simple() === etaitSimple) return;
+    etaitSimple = simple();
+    const actif = nav.querySelector('button[data-tab].actif');
+    const nom = actif ? actif.dataset.tab : 'chat';
+    if (!simple() && nom === 'outils') ouvrirOnglet('chat');
+    else ouvrirOnglet(nom);
+  }).observe(document.body, { attributes: true, attributeFilter: ['class'], attributeOldValue: false });
+})();
