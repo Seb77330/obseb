@@ -1,2 +1,9 @@
-Effets sonores : SFXMint (https://sfxmint.com), licence CC0 1.0 (domaine public, usage commercial libre, sans attribution).
-Source : jeu de données Hugging Face flreey/sfxmint-cc0-sound-effects. Sons générés par IA (Stable Audio), puis coupés et mis au même volume pour MESA.
+Effets sonores : de vrais enregistrements publiés sur Freesound (https://freesound.org) sous licence CC0 1.0
+(domaine public : usage commercial libre, sans attribution). Coupés et mis au même volume pour MESA.
+- applaudissements.mp3 : « Applause, enthusiastic, with cheering and some foot stamping 2 », peridactyloptrix (freesound 196089)
+- hourra.mp3 : « yay », dr_skitz (freesound 353923)
+- ooh.mp3 : « gasp », dr_skitz (freesound 353924)
+- bonne-reponse.mp3 : « Correct Bell », Fupicat (freesound 538147)
+- mauvaise-reponse.mp3 : « buzzer sportif », Naïma (freesound 510026)
+- whoosh.mp3 : « Swoosh », florianreichelt (freesound 459999)
+Source : jeu de données Hugging Face MoamenElSayed/freesound-commercial-50k (licence de chaque son vérifiée : CC0).
