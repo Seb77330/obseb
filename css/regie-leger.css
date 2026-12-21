@@ -935,3 +935,8 @@ body.regie-simple .ecran-defilant input { flex: 1; min-width: 0; }
 body.regie-simple .btn-param { order: 99; margin-left: 6px; padding: 7px; border-radius: 10px; }
 body.regie-simple .btn-param span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 body.regie-simple .btn-param .ic { width: 20px; height: 20px; }
+/* 21/12 : l'écran d'abord — moins de vide autour de l'aperçu */
+@media (min-width: 1001px) {
+  body.regie-simple:not(.visuel-ouvert):not(.visuel-creation) #scene-tiroir { flex-basis: 48px; height: 48px; min-height: 48px; max-height: 48px; }
+  body.regie-simple:not(.visuel-ouvert):not(.visuel-creation) #col-programme > .colonne-tete { min-height: 0; padding-top: 4px; padding-bottom: 4px; }
+}
