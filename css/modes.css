@@ -163,14 +163,13 @@ body.visuel-ouvert #cam-appel { display: none !important; }
   body.visuel-creation main { grid-template-columns: 0 minmax(0, 1fr) clamp(380px, 31vw, 470px); }
   body.visuel-creation #col-sources { visibility: hidden; overflow: hidden; padding: 0; border: 0; }
 }
-/* 21/12 : 8 places pour ce qui est en petit (les 4 coins + le milieu de chaque bord) : un bouton montre la place choisie,
-   un clic ouvre une petite grille 3 × 3 au-dessus (la case du centre reste vide) */
-.md-coin-pop { position: fixed; z-index: 60; display: grid; grid-template-columns: repeat(3, auto); gap: 6px; padding: 10px;
-  background: var(--ui-panel, #15171c); border: 1px solid var(--ui-line, #2a2e36); border-radius: 12px; box-shadow: 0 12px 32px rgba(0,0,0,.45); }
-.md-coin-pop[hidden] { display: none; }
-.md-coin-pop button { padding: 5px 6px; border-radius: 8px; }
-.md-coin-pop svg { width: 32px; height: 19px; display: block; }
-.md-coin-pop .f { fill: none; stroke: currentColor; stroke-width: 1.5; opacity: .7; }
-.md-coin-pop .q { fill: currentColor; opacity: .55; }
-.md-coin-pop button.actif { border-color: var(--ui-accent); background: transparent !important; color: inherit !important; }
-.md-coin-pop button.actif .q { fill: var(--ui-accent); opacity: 1; }
+/* 21/12 : la place de ce qui est en petit se choisit sur l'aperçu : 8 cadres en pointillé, celui en cours en jaune */
+.place-voile { position: absolute; inset: 0; z-index: 30; background: rgba(8,9,12,.55); border-radius: inherit; cursor: default; }
+.place-voile p { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); margin: 0; padding: 8px 14px; border-radius: 999px;
+  background: rgba(0,0,0,.6); color: #fff; font-size: 14px; font-weight: 600; pointer-events: none; white-space: nowrap; }
+.place-voile button { position: absolute; width: 22%; aspect-ratio: 16 / 9; padding: 0; border: 2px dashed rgba(255,255,255,.55); border-radius: 8px;
+  background: rgba(255,255,255,.06); cursor: pointer; transition: background .12s, border-color .12s; }
+.place-voile button:hover { background: rgba(245,197,24,.22); border-color: var(--ui-accent, #f5c518); }
+.place-voile button.actif { border-style: solid; border-color: var(--ui-accent, #f5c518); background: rgba(245,197,24,.3); }
+.place-voile [data-place^="h"] { top: 4%; } .place-voile [data-place^="b"] { bottom: 4%; } .place-voile [data-place^="m"] { top: 50%; transform: translateY(-50%); }
+.place-voile [data-place$="g"] { left: 3%; } .place-voile [data-place$="d"] { right: 3%; } .place-voile [data-place$="m"] { left: 50%; transform: translateX(-50%); }

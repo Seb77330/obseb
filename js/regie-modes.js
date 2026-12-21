@@ -86,7 +86,6 @@ function dessinerReglagesMode() {
     ${video}
     <span class="md-sep" aria-hidden="true"></span>
     <div class="md-groupe md-coins"><button type="button" class="md-coin-btn actif" aria-haspopup="true" title="${quoi} ${NOMS_COINS[r.coin] || ''} : clique pour changer de place">${coinSvg(r.coin)}</button></div>
-    <div class="md-coin-pop" hidden role="group" aria-label="Place de ce qui est en petit">${['hg', 'hm', 'hd', 'mg', '', 'md', 'bg', 'bm', 'bd'].map(c => c ? `<button type="button" data-coin="${c}" class="${r.coin === c ? 'actif' : ''}" title="${quoi} ${NOMS_COINS[c]}">${coinSvg(c)}</button>` : '<span></span>').join('')}</div>
     <div class="md-groupe md-tailles" role="group" aria-label="Taille de ce qui est en petit">${[['p', 'S', 'petite'], ['m', 'M', 'moyenne'], ['g', 'L', 'grande']].map(([t, n, l]) => `<button type="button" data-taille="${t}" class="${r.taille === t ? 'actif' : ''}" title="${quoi} : taille ${l}">${n}</button>`).join('')}</div>
     <div class="md-groupe md-cotes" role="group" aria-label="En vertical (TikTok, Reels, Shorts)">${[['haut', `En vertical : ${nomVideo.toLowerCase()} en haut, ta caméra en bas, sous la zone du profil TikTok`], ['bas', `En vertical : ta caméra en haut, ${nomVideo.toLowerCase()} en bas, au-dessus des commentaires`], ['coin', `En vertical : ${quoi.toLowerCase()} en petit dans le coin choisi`]].map(([c, t]) => `<button type="button" data-cote="${c}" class="${r.vchoix && (c === 'coin' ? r.vdispo === 'coin' : r.vdispo !== 'coin' && r.cote === c) ? 'actif' : ''}" title="${t}">${coteSvg(c)}</button>`).join('')}</div>
     <button type="button" class="md-inverser${inv ? ' actif' : ''}" aria-pressed="${inv}" title="${inv ? 'Ta caméra est en grand, ' + nomVideo.toLowerCase() + ' en petit' : nomVideo + ' est en grand, ta caméra en petit'}. Clique pour échanger (en vertical empilé : la vidéo et ta caméra échangent le haut et le bas)">${petitSvg(r.petit === 'partage' ? 'partage' : 'camera')}<span>Inverser</span></button>`;
@@ -94,21 +93,8 @@ function dessinerReglagesMode() {
   box.insertAdjacentHTML('beforeend', `<button type="button" class="md-plus-btn" aria-expanded="${!!dessinerReglagesMode.tout}" title="${dessinerReglagesMode.tout ? 'Moins de réglages' : 'Le coin, la taille, le vertical'}">${dessinerReglagesMode.tout ? '×' : '⋯'}</button>`);
   box.querySelector('.md-plus-btn').onclick = () => { dessinerReglagesMode.tout = !dessinerReglagesMode.tout; dessinerReglagesMode(); };
   box.querySelector('.md-inverser').onclick = inverserReaction;
-  { // la place se choisit dans une petite grille qui s'ouvre au-dessus du bouton (8 places : coins et milieux des bords)
-    const pop = box.querySelector('.md-coin-pop'), bt = box.querySelector('.md-coin-btn');
-    bt.onclick = e => {
-      e.stopPropagation();
-      if (!pop.hidden) { pop.hidden = true; return; }
-      pop.hidden = false;
-      const q = bt.getBoundingClientRect();
-      pop.style.left = Math.round(q.left + q.width / 2 - pop.offsetWidth / 2) + 'px';
-      pop.style.top = Math.round(q.top - pop.offsetHeight - 8) + 'px';
-      if (bt.ferme) document.removeEventListener('click', bt.ferme);
-      bt.ferme = ev => { if (!pop.contains(ev.target)) { pop.hidden = true; document.removeEventListener('click', bt.ferme); } };
-      setTimeout(() => document.addEventListener('click', bt.ferme), 0);
-    };
-  }
-  box.querySelectorAll('[data-coin]').forEach(b => b.onclick = () => { etat.reaction.coin = b.dataset.coin; envoyer(); dessinerReglagesMode(); });
+  // la place se choisit sur l'écran lui-même : 8 cadres en pointillé posés sur l'aperçu, un clic sur celui qu'on veut
+  box.querySelector('.md-coin-btn').onclick = e => { e.stopPropagation(); choisirPlaceSurEcran(quoi); };
   box.querySelectorAll('[data-taille]').forEach(b => b.onclick = () => { etat.reaction.taille = b.dataset.taille; envoyer(); dessinerReglagesMode(); });
   box.querySelectorAll('[data-cote]').forEach(b => b.onclick = () => {
     const c = b.dataset.cote, r = etat.reaction;
@@ -142,3 +128,24 @@ function majModes() {
 }
 majModes();
 setInterval(majModes, 800);   // une source branchée ou retirée dans l'onglet Partage met à jour le raccourci
+
+/* Choisir la place de ce qui est en petit directement sur l'aperçu (21/12) */
+function choisirPlaceSurEcran(quoi) {
+  const cadre = document.querySelector('#moniteur .cadre169');
+  if (!cadre) return;
+  let voile = cadre.querySelector('.place-voile');
+  if (voile) { voile.remove(); return; }
+  voile = document.createElement('div');
+  voile.className = 'place-voile';
+  voile.innerHTML = `<p>Où va ${quoi === 'Ta caméra' ? 'ta caméra' : quoi.toLowerCase()} ?</p>` + ['hg', 'hm', 'hd', 'mg', 'md', 'bg', 'bm', 'bd']
+    .map(c => `<button type="button" data-place="${c}" class="${etat.reaction.coin === c ? 'actif' : ''}" title="${NOMS_COINS[c]}" aria-label="${NOMS_COINS[c]}"></button>`).join('');
+  cadre.append(voile);
+  const fermer = () => { voile.remove(); document.removeEventListener('keydown', echap); };
+  const echap = ev => { if (ev.key === 'Escape') fermer(); };
+  document.addEventListener('keydown', echap);
+  voile.onclick = ev => {
+    const b = ev.target.closest('[data-place]');
+    if (b) { etat.reaction.coin = b.dataset.place; envoyer(); dessinerReglagesMode(); }
+    fermer();
+  };
+}
