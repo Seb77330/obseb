@@ -197,6 +197,49 @@
   const demande = ETAPES.findIndex(e => e.id === Q.get('etape') || e.ids.includes(Q.get('etape')));
   aller(demande >= 0 ? demande : 0);
 
+  /* Un live déjà créé : une seule page, deux plis (Infos, Visuel) qu'on ouvre et referme d'un clic, sans étapes */
+  if (!nouveau) {
+    document.body.classList.add('vp-plis');
+    tete.querySelector('h1').textContent = 'Infos et visuel du live';
+    nav.hidden = true; prec.hidden = true; suiv.hidden = true;
+    creer.classList.add('primaire'); creer.classList.remove('vp-terminer'); creer.textContent = 'Appliquer au live';
+    const NOMS = { infos: 'Infos', look: 'Visuel' };
+    $$('.vp-pane').forEach((p, i) => {
+      p.hidden = false; p.classList.add('vp-acc');
+      const h = p.querySelector('h2'), aide = p.querySelector(':scope > p.aide');
+      if (aide) aide.hidden = true;
+      const corpsPli = document.createElement('div'); corpsPli.className = 'vp-acc-corps';
+      [...p.children].filter(x => x !== h && x !== aide).forEach(x => corpsPli.appendChild(x));
+      p.appendChild(corpsPli);
+      const bt = document.createElement('button'); bt.type = 'button'; bt.className = 'vp-acc-tete';
+      bt.innerHTML = `<span>${esc(NOMS[ETAPES[i].id] || ETAPES[i].nom)}</span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>`;
+      h.replaceWith(bt);
+      bt.onclick = () => p.classList.toggle('ouvert');
+    });
+    // « Plus de textes » : sur deux colonnes, sans les pastilles de formule, pour qu'il descende moins
+    const plusTextes = $('.vp-groupe.vp-plus');
+    if (plusTextes) { const g = document.createElement('div'); g.className = 'vp-plus-grille'; [...plusTextes.children].filter(x => x.tagName !== 'SUMMARY').forEach(x => g.appendChild(x)); plusTextes.appendChild(g); }
+    const ouvrirPli = i => { const p = $$('.vp-pane')[i]; if (p) p.classList.add('ouvert'); };
+    ouvrirPli(demande >= 0 ? demande : 0);
+    const st = document.createElement('style');
+    st.textContent = `
+      body.vp-plis .vp-pane.vp-acc { border: 1px solid rgba(255,255,255,.1); border-radius: 14px; margin: 0 0 12px; padding: 0; overflow: hidden; }
+      body.vp-plis .vp-acc-tete { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 16px 18px; border: 0; background: none; color: inherit; font: inherit; font-size: 17px; font-weight: 700; cursor: pointer; }
+      body.vp-plis .vp-acc-tete svg { transition: transform .2s; opacity: .7; }
+      body.vp-plis .vp-acc.ouvert .vp-acc-tete svg { transform: rotate(180deg); }
+      body.vp-plis .vp-acc-corps { display: none; padding: 0 18px 18px; }
+      body.vp-plis .vp-acc.ouvert .vp-acc-corps { display: block; }
+      body.vp-plis .vp-plus-grille { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; align-items: end; margin-top: 6px; }
+      body.vp-plis .vp-plus-grille > h3 { grid-column: 1 / -1; }
+      body.vp-plis .vp-plus-grille .badge-formule { display: none; }
+      body.vp-plis .vp-groupe.vp-plus h3 { margin: 8px 0 0; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; opacity: .6; }
+      body.vp-plis .vp-groupe.vp-plus .vp-champ { margin: 0; }
+      body.vp-plis .vp-groupe.vp-plus .vp-champ span { font-size: 11.5px; }
+      body.vp-plis .vp-groupe.vp-plus input { padding: 7px 10px; font-size: 13px; min-height: 0; }
+      @media (prefers-reduced-motion: reduce) { body.vp-plis .vp-acc-tete svg { transition: none; } }`;
+    document.head.appendChild(st);
+  }
+
   // le test du matériel pour les visuels 3D se faisait au clic sur « Nouveau live » : on le fait ici
   if (typeof verifierMateriel3D === 'function') verifierMateriel3D();
   apercu();
