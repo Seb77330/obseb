@@ -757,3 +757,13 @@ body.regie-simple #chat-liste { height: clamp(240px, 40vh, 460px); }
 body.regie-simple .chat-manuel { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--ui-line); }
 body.regie-simple .chat-manuel > summary { cursor: pointer; color: var(--ui-muted); font-size: 13px; font-weight: 600; }
 body.regie-simple .chat-manuel[open] > summary { margin-bottom: 10px; color: var(--ui-text); }
+/* Paramètres : chaque page tient sans défiler */
+.param-fenetre #cam-reglage .rm { display: grid !important; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 0 24px; align-items: start; }
+.param-fenetre #cam-reglage .rm > .rm-col { grid-column: auto !important; grid-row: auto !important; position: static !important; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.param-fenetre #cam-reglage .rm-col .rm-champ { margin: 6px 0 0; font-size: 12.5px; }
+.param-fenetre #cam-reglage .rm-col select { min-height: 38px; }
+.param-fenetre #cam-reglage .rm-note, .param-fenetre #cam-reglage .rm-cadrage-note { display: none !important; }
+.param-fenetre #cam-reglage .rm-go { margin-top: 12px; }
+.param-fenetre .param-cam { display: none !important; }
+.param-pages { padding: 18px 24px; }
+.param-pages h3 { margin-bottom: 10px; }
