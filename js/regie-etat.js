@@ -10,7 +10,7 @@ setInterval(majHorloge, 500); majHorloge();
 
 /* ----- Niveau de ton micro (mesuré ici, sans rien changer à ce qui part dans le live) ----- */
 var alerteVoix = null;   // gros avertissement « on ne t’entend pas » (créé au premier besoin)
-let microFlux = null, microCtx = null, microVu = 0, microEtat = 'off', microBoucle = null;
+let microFlux = null, microCtx = null, microVu = 0, microEtat = 'off', microBoucle = null, microDebut = 0;
 async function ecouterMicro() {
   if (microFlux || microEtat === 'ouverture') return;
   microEtat = 'ouverture';
@@ -26,7 +26,7 @@ async function ecouterMicro() {
     const an = microCtx.createAnalyser(); an.fftSize = 1024;
     microCtx.createMediaStreamSource(microFlux).connect(an);
     const d = new Float32Array(an.fftSize);
-    microEtat = 'ok';
+    microEtat = 'ok'; microDebut = Date.now();
     microBoucle = setInterval(() => {
       an.getFloatTimeDomainData(d);
       let s = 0; for (const v of d) s += v * v;
@@ -172,7 +172,7 @@ function majAlerteVoix(micEnvoye) {
   const public_ = etat.direct || (typeof presents !== 'undefined' && [...presents.keys()].some(id => id !== ID_HOTE && !String(id).endsWith('_regie')));
   let txt = '';
   if (public_ && etat.muet[ID_HOTE]) txt = 'Ton micro est coupé\u00a0: personne ne t\u2019entend. Clique ici pour le rouvrir.';
-  else if (false) txt = 'On ne t\u2019entend pas\u00a0: ton micro ne capte rien depuis 30\u00a0secondes. Clique ici pour le changer.';
+  else if (public_ && micEnvoye && microEtat === 'ok' && microCtx && microCtx.state === 'running' && microDebut && Date.now() - microDebut > 30000 && !frais(microVu, 30000)) txt = 'On ne t\u2019entend pas\u00a0: ton micro ne capte rien depuis 30\u00a0secondes. Clique ici pour le changer.';
   const el = elAlerteVoix(); el.hidden = !txt; el.textContent = txt;
 }
 
